@@ -14,7 +14,7 @@ from unittest import mock
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ / "app"))
 import estado  # noqa: E402
-from catalogo import CHAVES, Catalogo, ler_cabecalho, pendentes, tamanho_legivel  # noqa: E402
+from catalogo import CHAVES, Catalogo, contagem, ler_cabecalho, pendentes, tamanho_legivel  # noqa: E402
 
 
 class TestCatalogo(unittest.TestCase):
@@ -104,6 +104,14 @@ class TestDisponibilidade(unittest.TestCase):
         self.assertEqual(gimp.impedimento, "", "o que já está instalado continua podendo ser removido")
         self.assertEqual(pendentes([vlc, gimp], "instalar"), [])
         self.assertEqual(pendentes([vlc, gimp], "remover"), [gimp])
+
+    def test_contagem_so_do_que_da_para_ter(self):
+        c = Catalogo()
+        vlc, gimp, obs = c.achar("vlc"), c.achar("gimp"), c.achar("obs")
+        acao = next(i for i in c.itens.values() if i.acao)
+        c.aplicar_estado({gimp.id: True}, {vlc.id: "motivo", gimp.id: "motivo"})
+        self.assertEqual(contagem([vlc, gimp, obs, acao]), (1, 2))
+        self.assertEqual(contagem([vlc, acao]), (0, 0))
 
     def test_requer_tem_explicacao(self):
         for item in Catalogo().itens.values():
