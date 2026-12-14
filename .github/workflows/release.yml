@@ -1,0 +1,40 @@
+# Publica uma release a cada push na main que mude o aplicativo.
+name: Release
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "legado/**", "tests/**", ".github/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: release
+jobs:
+  testes:
+    uses: ./.github/workflows/testes.yml
+  publicar:
+    needs: testes
+    # O botão "Run workflow" deixa escolher outra branch; só a main publica.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Calcular versão e empacotar
+        run: |
+          versao="$(./dev/proxima-versao.sh)"
+          echo "versao=$versao" >> "$GITHUB_ENV"
+          ./empacotar.sh "$versao"
+          cd dist
+          # Nome fixo: o instalar.sh baixa sempre de releases/latest/download.
+          mv "linix_${versao}_all.deb" linix.deb
+          sha256sum linix.deb > linix.deb.sha256
+      - name: Publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v$versao" dist/linix.deb dist/linix.deb.sha256 \
+            --target "$GITHUB_SHA" --title "Linix $versao" --generate-notes

@@ -1,0 +1,12 @@
+# nome: Essencial
+# descricao: Para quem acabou de formatar
+sistema/atualizar
+multimidia/codecs
+sistema/firewall
+sistema/timeshift
+internet/chrome
+multimidia/vlc
+escritorio/libreoffice
+utilitarios/compactadores
+aparencia/gnome-ajustes
+utilitarios/gparted

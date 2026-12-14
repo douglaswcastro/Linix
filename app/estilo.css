@@ -1,0 +1,42 @@
+/* Paleta tirada do logo */
+@define-color roxo #8b45e6;
+@define-color magenta #c03bd8;
+@define-color rosa #ff5c8a;
+
+.titulo { font-size: 22px; font-weight: 800; }
+.chamada { font-size: 25px; font-weight: 800; }
+.marca { font-size: 19px; font-weight: 800; }
+.secao { font-size: 15px; font-weight: 700; }
+.nome { font-weight: 700; }
+.miudo { font-size: 12px; }
+
+.lateral { background-color: mix(@theme_bg_color, @roxo, 0.07); border-right: 1px solid alpha(@theme_fg_color, 0.1); min-width: 236px; }
+.lateral list, .lateral viewport { background: none; }
+.lateral row { margin: 1px 10px; padding: 7px 10px; border-radius: 10px; }
+.lateral row:hover { background-color: alpha(@theme_fg_color, 0.07); }
+.lateral row:selected { background-color: alpha(@magenta, 0.22); color: @theme_fg_color; font-weight: 700; }
+
+.painel { color: white; border-radius: 18px; padding: 22px 28px; background-image: linear-gradient(115deg, #4c2499, #8a2aa8 60%, #b8326f); }
+
+.cartao {
+  background-image: none;
+  background-color: @theme_base_color;
+  border: 1px solid alpha(@theme_fg_color, 0.12);
+  border-radius: 14px;
+  padding: 14px;
+  box-shadow: none;
+}
+button.cartao:hover { background-color: mix(@theme_base_color, @magenta, 0.1); border-color: alpha(@magenta, 0.6); }
+button.cartao:focus { border-color: @magenta; }
+.cartao.marcado { border-color: @magenta; background-color: mix(@theme_base_color, @magenta, 0.12); }
+.selo { font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 99px; background-color: alpha(@theme_fg_color, 0.1); }
+.selo.instalado { color: white; background-color: #26794a; }
+.emblema { color: white; font-weight: 800; font-size: 17px; }
+.barra { padding: 10px 16px; border-top: 1px solid alpha(@theme_fg_color, 0.12); }
+flowboxchild { padding: 0; background: none; outline: none; }
+
+button.suggested-action { color: white; background-color: @roxo; background-image: none; border-color: transparent; }
+button.suggested-action:hover { background-color: shade(@roxo, 0.88); }
+button.suggested-action:disabled { opacity: 0.5; }
+check:checked { color: white; background-color: @roxo; background-image: none; border-color: @roxo; }
+progressbar progress { background-image: linear-gradient(90deg, @roxo, @magenta, @rosa); border-color: transparent; }

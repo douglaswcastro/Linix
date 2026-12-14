@@ -1,0 +1,9 @@
+# nome: Jogos
+# descricao: Steam, lojas e ferramentas
+jogos/steam
+jogos/protonup
+jogos/heroic
+jogos/wine
+jogos/mangohud
+jogos/gamemode
+internet/discord

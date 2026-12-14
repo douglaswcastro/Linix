@@ -1,0 +1,208 @@
+"""Lê o catálogo (scripts/<categoria>/<id>.sh) e descobre o que está instalado."""
+import os
+import re
+import subprocess
+import unicodedata
+from dataclasses import dataclass, field
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parent.parent
+FILA = RAIZ / "lib" / "fila.sh"
+
+CHAVES = {"nome", "descricao", "icone", "apt", "flatpak", "snap", "verificar",
+          "confirmar", "reiniciar", "acao", "remover", "palavras"}
+
+
+def normalizar(texto):
+    """Minúsculas e sem acento, para a busca."""
+    texto = unicodedata.normalize("NFD", texto.lower())
+    return "".join(c for c in texto if unicodedata.category(c) != "Mn")
+
+
+def ler_cabecalho(caminho):
+    """Pares "# chave: valor" do topo do arquivo, até a primeira linha sem #."""
+    meta = {}
+    for linha in Path(caminho).read_text(encoding="utf-8").splitlines():
+        if not linha.startswith("#"):
+            break
+        achado = re.match(r"#\s*(\w+):\s*(.*)", linha)
+        if achado:
+            meta.setdefault(achado[1], achado[2].strip())
+    return meta
+
+
+@dataclass
+class Categoria:
+    id: str
+    nome: str
+    descricao: str
+    icone: str
+    cor: str
+    ordem: int
+    itens: list = field(default_factory=list)
+
+
+@dataclass
+class Item:
+    id: str
+    categoria: Categoria
+    meta: dict
+    removivel: bool
+    instalado: bool = False
+
+    @property
+    def nome(self):
+        return self.meta["nome"]
+
+    @property
+    def descricao(self):
+        return self.meta["descricao"]
+
+    @property
+    def acao(self):
+        """Ação avulsa (atualizar, limpar): executa, mas nunca fica "instalada"."""
+        return self.meta.get("acao") == "sim"
+
+    @property
+    def reiniciar(self):
+        return self.meta.get("reiniciar") == "sim"
+
+    @property
+    def confirmar(self):
+        return self.meta.get("confirmar", "")
+
+    @property
+    def origem(self):
+        for chave, rotulo in (("flatpak", "Flatpak"), ("snap", "Snap"), ("apt", "APT")):
+            if chave in self.meta:
+                return rotulo
+        return ""
+
+    def combina(self, consulta):
+        alvo = normalizar(" ".join((self.nome, self.descricao, self.id, self.categoria.nome,
+                                    self.meta.get("palavras", ""))))
+        return all(termo in alvo for termo in normalizar(consulta).split())
+
+
+@dataclass
+class Perfil:
+    id: str
+    nome: str
+    descricao: str
+    itens: list
+
+
+class Catalogo:
+    def __init__(self, raiz=RAIZ):
+        self.raiz = Path(raiz)
+        self.categorias = []
+        self.itens = {}
+        for conf in (self.raiz / "scripts").glob("*/categoria.conf"):
+            dados = dict(l.split(": ", 1) for l in conf.read_text(encoding="utf-8").splitlines() if ": " in l)
+            categoria = Categoria(conf.parent.name, dados["nome"], dados["descricao"],
+                                  dados["icone"], dados["cor"], int(dados["ordem"]))
+            for script in conf.parent.glob("*.sh"):
+                item = self._ler_item(script, categoria)
+                categoria.itens.append(item)
+                self.itens[item.id] = item
+            categoria.itens.sort(key=lambda i: normalizar(i.nome))
+            self.categorias.append(categoria)
+        self.categorias.sort(key=lambda c: c.ordem)
+        self.perfis = [self._ler_perfil(p) for p in sorted((self.raiz / "perfis").glob("*.txt"))]
+
+    @staticmethod
+    def _ler_item(script, categoria):
+        meta = ler_cabecalho(script)
+        faltam = {"nome", "descricao"} - meta.keys()
+        if faltam:
+            raise ValueError(f"{script}: falta no cabeçalho: {', '.join(sorted(faltam))}")
+        declarativo = bool({"apt", "flatpak", "snap"} & meta.keys())
+        tem_funcao = re.search(r"^remover\(\)", script.read_text(encoding="utf-8"), re.M)
+        removivel = meta.get("remover") != "nao" and bool(declarativo or tem_funcao)
+        return Item(f"{categoria.id}/{script.stem}", categoria, meta, removivel)
+
+    def _ler_perfil(self, caminho):
+        meta = ler_cabecalho(caminho)
+        itens, _ = self.ler_lista(caminho)
+        return Perfil(caminho.stem, meta.get("nome", caminho.stem), meta.get("descricao", ""), itens)
+
+    def ler_lista(self, caminho):
+        """Lê um perfil (um id por linha). Devolve (itens, ids desconhecidos)."""
+        itens, desconhecidos = [], []
+        for linha in Path(caminho).read_text(encoding="utf-8").splitlines():
+            ident = linha.split("#", 1)[0].strip()
+            if not ident:
+                continue
+            if ident in self.itens:
+                itens.append(self.itens[ident])
+            else:
+                desconhecidos.append(ident)
+        return itens, desconhecidos
+
+    def salvar_lista(self, caminho, itens):
+        texto = "# nome: Meu perfil\n# Aplique com: linix aplicar ARQUIVO\n"
+        Path(caminho).write_text(texto + "".join(f"{i.id}\n" for i in itens), encoding="utf-8")
+
+    def achar(self, ident):
+        """Aceita "categoria/id" ou só "id", se não for ambíguo."""
+        if ident in self.itens:
+            return self.itens[ident]
+        iguais = [i for i in self.itens.values() if i.id.split("/")[1] == ident]
+        return iguais[0] if len(iguais) == 1 else None
+
+    def buscar(self, consulta):
+        return [i for c in self.categorias for i in c.itens if i.combina(consulta)]
+
+    def detectar_estado(self):
+        """Consulta APT, Flatpak e Snap uma vez cada. Devolve {id: instalado}."""
+        apt = {l.split()[1] for l in _linhas("dpkg-query", "-W", "-f=${db:Status-Status} ${Package}\n")
+               if l.startswith("installed ")}
+        flatpak = set(_linhas("flatpak", "list", "--app", "--columns=application"))
+        snap = {l.split()[0] for l in _linhas("snap", "list")[1:] if l.split()}
+        estado = {}
+        for item in self.itens.values():
+            meta = item.meta
+            if item.acao:
+                estado[item.id] = False
+            elif "verificar" in meta:
+                estado[item.id] = _verificar(meta["verificar"])
+            else:
+                estado[item.id] = (
+                    all(p in apt for p in meta.get("apt", "").split())
+                    and all(p in flatpak for p in meta.get("flatpak", "").split())
+                    and ("snap" not in meta or meta["snap"].split()[0] in snap))
+        return estado
+
+    def aplicar_estado(self, estado):
+        for ident, instalado in estado.items():
+            self.itens[ident].instalado = instalado
+
+
+def _linhas(*comando):
+    try:
+        saida = subprocess.run(comando, capture_output=True, text=True, timeout=30,
+                               env={**os.environ, "LC_ALL": "C.UTF-8"})
+    except (OSError, subprocess.TimeoutExpired):
+        return []
+    return [l.strip() for l in saida.stdout.splitlines()]
+
+
+def _verificar(teste):
+    roteiro = f'. "{RAIZ}/lib/linix.lib.sh"\n{teste}'
+    try:
+        return subprocess.run(["bash", "-c", roteiro], stdout=subprocess.DEVNULL,
+                              stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL,
+                              timeout=15).returncode == 0
+    except subprocess.TimeoutExpired:
+        return False
+
+
+def pendentes(itens, acao):
+    """Tira da fila o que já está no estado pedido, preservando a ordem."""
+    if acao == "instalar":
+        return [i for i in itens if not i.instalado]
+    return [i for i in itens if i.instalado and i.removivel]
+
+
+def comando_fila(acao, itens):
+    return ["bash", str(FILA), acao, *(i.id for i in itens)]
