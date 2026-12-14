@@ -3,6 +3,7 @@
 # descricao: Atualiza pacotes APT, Flatpaks e Snaps
 # icone: software-update-available-symbolic
 # acao: sim
+# destaque: sim
 
 instalar() {
   apt_atualizar --forcar
