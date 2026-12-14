@@ -107,6 +107,8 @@ class Janela(Gtk.ApplicationWindow):
         tudo.pack_start(self._lateral(), False, False, 0)
         tudo.pack_start(corpo, True, True, 0)
         self.add(tudo)
+        # Quem voltou para a janela já viu o resultado: tira o aviso e o número do ícone na dock.
+        self.connect("notify::is-active", lambda *_: self.is_active() and app.withdraw_notification("fim"))
         self.connect("delete-event", self._ao_fechar)
         self.connect("key-press-event", self._ao_teclar)
         self.show_all()
