@@ -1,114 +1,93 @@
-<p align="center"><img src="dados/io.github.douglaswcastro.linix.svg" width="160" alt="Logo do Linix: um pinguim piscando, com os olhos em forma de prompt de terminal"></p>
+<p align="center">
+  <img src="dados/io.github.douglaswcastro.linix.svg" width="160" alt="Logo do Linix: um pinguim piscando, com os olhos em forma de prompt de terminal">
+</p>
 
 <h1 align="center">Linix</h1>
 
-Pós-instalação para Ubuntu e derivados, com interface gráfica: programas, drivers, jogos, temas e ajustes do sistema em um catálogo só. A organização é inspirada no [LinuxToys](https://github.com/psygreg/linuxtoys).
+<p align="center"><b>Seu Ubuntu pronto em poucos cliques.</b><br>
+Programas, drivers, jogos, temas e ajustes do sistema em um aplicativo só.</p>
 
-## Recursos
+<p align="center">
+  <a href="https://github.com/douglaswcastro/Linix/releases/latest"><img src="https://img.shields.io/github/v/release/douglaswcastro/Linix?label=vers%C3%A3o&color=8b45e6" alt="Última versão"></a>
+  <a href="https://github.com/douglaswcastro/Linix/actions/workflows/release.yml"><img src="https://github.com/douglaswcastro/Linix/actions/workflows/release.yml/badge.svg?branch=main" alt="Situação da última publicação"></a>
+</p>
 
-- Catálogo por categorias, com busca e indicação do que já está instalado
-- Instalação de vários itens de uma vez; se um falhar, os outros continuam
-- Terminal embutido: você vê tudo o que está sendo feito
-- Remoção dos itens que permitem voltar atrás
-- Perfis prontos (Essencial, Jogos, Desenvolvimento, Criação) e perfis seus, para repetir a configuração em outra máquina
-- Uso completo também pelo terminal
+## Instalar
 
-## Como usar
-
-Requisitos: Ubuntu 22.04 ou superior (ou derivado), usuário com sudo e internet. Alguns itens dependem de versões mais novas do Ubuntu.
-
-Instale a última versão (o mesmo comando atualiza):
+Abra o terminal e cole:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/douglaswcastro/Linix/main/instalar.sh | bash
 ```
 
-Ou baixe o `linix.deb` em [Releases](https://github.com/douglaswcastro/Linix/releases/latest).
+Depois, procure por **Linix** no menu de aplicativos.
 
-Para rodar direto do código:
+Se preferir, baixe o `linix.deb` na página de [Releases](https://github.com/douglaswcastro/Linix/releases/latest) e instale com `sudo apt install ./linix.deb`.
 
-```bash
-git clone https://github.com/douglaswcastro/Linix.git
-cd Linix
-./linix.sh
-```
+**Requisitos:** Ubuntu 22.04 ou superior (ou um derivado), internet e um usuário com permissão de administrador. Alguns itens só existem para versões mais novas do Ubuntu; nesse caso o Linix avisa e segue com os outros.
 
-### Pelo terminal
+## O que dá para instalar
 
-```bash
-./linix.sh listar                # catálogo; ● = instalado
-./linix.sh buscar navegador
-./linix.sh instalar vlc steam    # -s responde "sim" às confirmações
-./linix.sh remover vlc
-./linix.sh aplicar jogos         # perfil pronto ou arquivo
-./linix.sh exportar meu-pc.txt   # salva o que está instalado
-./linix.sh menu                  # menu de texto
-```
-
-## Como adicionar um item
-
-Crie `scripts/<categoria>/<id>.sh`. Ele aparece sozinho no app. Para um programa comum, basta o cabeçalho:
-
-```bash
-#!/usr/bin/env bash
-# nome: VLC
-# descricao: Toca praticamente qualquer vídeo
-# apt: vlc
-```
-
-| Chave | Para que serve |
+| Categoria | Alguns exemplos |
 |---|---|
-| `nome`, `descricao` | Obrigatórias |
-| `apt`, `flatpak`, `snap` | Pacotes; geram instalar, remover e detectar automaticamente |
-| `github` | `dono/repo pacote`: instala o `.deb` da última release, conferindo o `SHA256SUMS.txt` |
-| `verificar` | Comando que retorna 0 se o item está instalado |
-| `confirmar` | Aviso mostrado antes de instalar |
-| `reiniciar: sim` | Avisa que é preciso reiniciar |
-| `acao: sim` | Ação avulsa, como limpeza; nunca fica "instalada" |
-| `destaque: sim` | Coloca o item no topo da categoria, com fundo colorido |
-| `remover: nao` | Esconde o botão Remover |
-| `icone` | Ícone do tema; sem ela, usa o do programa ou a inicial |
-| `palavras` | Termos extras para a busca |
+| **Sistema** | atualização geral, limpeza, zram, firewall, economia de bateria |
+| **Internet** | Chrome, Brave, Telegram, Discord, ZapZap, Onedriver |
+| **Multimídia e criação** | codecs, VLC, Spotify, GIMP, Blender, OBS, DaVinci Resolve |
+| **Craft Apps** | FilmCraft, PhotoCraft, WordCraft, MailCraft e o resto da suíte do ArtCraft |
+| **Escritório** | LibreOffice, ONLYOFFICE, Thunderbird, Obsidian |
+| **Jogos** | Steam, Heroic, Lutris, Wine, MangoHud |
+| **Desenvolvimento** | VS Code, Cursor, Claude Code, Python, Node.js, Rust, Docker |
+| **Drivers** | NVIDIA, AMD, firmware |
+| **Aparência** | WhiteSur, Dracula, ícones Papirus, dock flutuante |
+| **Utilitários** | GParted, btop, compactadores, instalador de `.deb` |
 
-Se precisar de mais, defina `instalar()` e `remover()` no arquivo, usando as funções de [lib/linix.lib.sh](lib/linix.lib.sh). Uma categoria nova é uma pasta com `categoria.conf`. Um perfil é um `.txt` em `perfis/` com um id por linha.
+## Como funciona
 
-Depois rode os testes, que não instalam nada:
+- **Escolha vários de uma vez.** Marque o que quiser e instale tudo junto. Se um item falhar, os outros continuam.
+- **Veja cada passo.** Um terminal dentro da janela mostra os comandos enquanto rodam. É nele que você digita a senha, que não aparece enquanto é digitada.
+- **Saiba o que já tem.** O Linix reconhece os programas instalados, mesmo os que não vieram por ele.
+- **Volte atrás.** A maioria dos itens tem o botão Remover.
+- **Comece por um perfil.** Essencial, Jogos, Desenvolvimento e Criação já vêm prontos.
+- **Leve para outra máquina.** Pelo menu, exporte o que está instalado e abra o arquivo no outro computador.
+
+## Pelo terminal
+
+Tudo também funciona sem a janela:
 
 ```bash
-python3 -m unittest discover tests
+linix listar                # catálogo completo; ● = instalado
+linix buscar navegador
+linix instalar vlc steam    # acrescente -s para responder "sim" às confirmações
+linix remover vlc
+linix aplicar jogos         # um perfil pronto ou um arquivo exportado
+linix exportar meu-pc.txt
+linix menu                  # menu de texto
 ```
 
-## Estrutura
+## Dúvidas comuns
 
-```
-linix.sh        ponto de entrada
-app/            interface gráfica, linha de comando e leitura do catálogo
-lib/            funções de shell e fila de execução
-scripts/        catálogo, uma pasta por categoria
-perfis/         listas prontas de itens
-legado/         scripts da versão 1, só para consulta
-empacotar.sh    gera o .deb
-instalar.sh     instala a última release
-dev/            cálculo da versão das releases
-```
+**Como atualizo o Linix?**
+Em Sistema, use "Atualizar o Linix", ou rode de novo o comando de instalação.
 
-## Releases automáticas
+**"Atualizar tudo" atualiza mesmo tudo?**
+Ele cobre APT, Flatpak e Snap. Os Craft Apps são baixados do GitHub e têm um item próprio: "Atualizar os Craft Apps".
 
-Cada push na `main` que muda o aplicativo roda os testes e, se passarem, publica uma release com o `.deb`. O número sai das mensagens de commit desde a última release:
+**Uma instalação parou no meio. E agora?**
+Use Sistema > "Reparar pacotes" e tente de novo.
 
-| Mensagem | Exemplo | Versão |
-|---|---|---|
-| `feat: ...` | `feat: adicionar Kdenlive` | 2.0.0 → 2.1.0 |
-| `feat!: ...` (ou outro tipo com `!`) | `feat!: novo formato de perfil` | 2.0.0 → 3.0.0 |
-| qualquer outra | `corrigir busca` | 2.0.0 → 2.0.1 |
+**O que a "Otimização completa" faz?**
+Ajusta a memória, desliga serviços em segundo plano e muda o visual do GNOME. Ela pergunta antes quais serviços manter. Para mudar uma coisa por vez, prefira os outros itens de Sistema.
 
-Para forçar um número, escreva-o em `VERSAO`. Para publicar na hora, use **Actions > Release > Run workflow**.
+**Por que o DaVinci Resolve não baixa sozinho?**
+A Blackmagic exige cadastro. Baixe o `.zip` para Linux no site dela, deixe na pasta Downloads e rode o item.
 
-## Observações
+**Como desinstalo o Linix?**
+Com `sudo apt remove linix`. Os programas que você instalou por ele continuam no sistema.
 
-- **DaVinci Resolve:** a Blackmagic exige cadastro para baixar. Baixe o `.zip` para Linux na pasta Downloads e depois rode o item.
-- **AMD:** o driver já vem no kernel; o item instala Vulkan, OpenCL e aceleração de vídeo do próprio Ubuntu.
+## Contribuir
 
-## Licença
+Adicionar um programa comum leva um arquivo de 4 linhas. Veja como no [guia de contribuição](CONTRIBUTING.md), ou sugira programas em uma [issue](https://github.com/douglaswcastro/Linix/issues).
 
-MIT. Sugestões e Pull Requests são bem-vindos.
+## Créditos e licença
+
+Criado por Douglas Castro e inspirado no [LinuxToys](https://github.com/psygreg/linuxtoys). Licença MIT.
