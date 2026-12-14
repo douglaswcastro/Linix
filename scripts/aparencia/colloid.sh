@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # nome: Colloid
 # descricao: Tema moderno de cantos arredondados
+# icone: applications-graphics-symbolic
 # verificar: test -d "$HOME/.themes/Colloid-Dark"
 
 instalar() {

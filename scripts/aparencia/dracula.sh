@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # nome: Dracula
 # descricao: Tema escuro com roxo e rosa
+# icone: weather-clear-night-symbolic
 # verificar: test -d "$HOME/.themes/Dracula"
 
 instalar() {

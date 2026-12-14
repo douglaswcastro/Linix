@@ -36,6 +36,11 @@ class TestCatalogo(unittest.TestCase):
         craft = next(c for c in self.c.categorias if c.id == "craft")
         self.assertEqual(craft.itens[0].id, "craft/atualizar")
 
+    def test_todo_item_tem_icone(self):
+        for item in self.c.itens.values():
+            with self.subTest(item.id):
+                self.assertTrue(item.icone_simbolico or item.icone_proprio, "rode dev/baixar-icones.py")
+
     def test_sintaxe_bash(self):
         for s in [*RAIZ.glob("scripts/*/*.sh"), *RAIZ.glob("lib/*.sh"), *RAIZ.glob("*.sh")]:
             with self.subTest(s.name):
@@ -62,6 +67,23 @@ class TestCatalogo(unittest.TestCase):
         with tempfile.NamedTemporaryFile() as f:
             self.c.salvar_lista(f.name, itens)
             self.assertEqual(self.c.ler_lista(f.name), (itens, []))
+
+
+class TestInterface(unittest.TestCase):
+    def test_gtk_encontra_os_icones(self):
+        try:
+            import gui
+        except (ImportError, ValueError):
+            self.skipTest("GTK 3 e VTE não estão instalados")
+        tema = gui.Gtk.IconTheme()
+        for pasta in gui.PASTAS_ICONES:
+            tema.append_search_path(str(pasta))
+        for item in Catalogo().itens.values():
+            if not item.icone_simbolico:
+                with self.subTest(item.id):
+                    nome = gui.nome_do_icone(item, tema)
+                    self.assertIsNotNone(nome)
+                    self.assertIsNotNone(tema.load_icon(nome, 44, 0))
 
 
 class TestVersao(unittest.TestCase):

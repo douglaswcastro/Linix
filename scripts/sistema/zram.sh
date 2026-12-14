@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # nome: Memória comprimida (zram)
 # descricao: Swap comprimida na RAM: mais folga em máquinas com pouca memória
+# icone: media-flash-symbolic
 # verificar: apt_instalado zram-tools && systemctl is-enabled --quiet zramswap.service
 
 instalar() {

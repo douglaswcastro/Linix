@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # nome: Dock flutuante
 # descricao: Dock embaixo, que se esconde, e minimiza ao clicar no ícone
+# icone: view-dual-symbolic
 # verificar: test "$(gsettings get org.gnome.shell.extensions.dash-to-dock extend-height)" = false
 
 D=org.gnome.shell.extensions.dash-to-dock

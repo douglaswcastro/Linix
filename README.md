@@ -91,3 +91,5 @@ Adicionar um programa comum leva um arquivo de 4 linhas. Veja como no [guia de c
 ## Créditos e licença
 
 Criado por Douglas Castro e inspirado no [LinuxToys](https://github.com/psygreg/linuxtoys). Licença [MIT](LICENSE).
+
+Os ícones e nomes dos programas pertencem aos seus donos e aparecem só para identificá-los. Eles vêm do [Flathub](https://flathub.org), do [Simple Icons](https://simpleicons.org), do Ubuntu e dos próprios projetos, e não são cobertos pela licença do Linix.

@@ -18,6 +18,7 @@ APP_ID = "io.github.douglaswcastro.linix"
 AQUI = Path(__file__).resolve().parent
 RAIZ = AQUI.parent
 VERSAO = (RAIZ / "VERSAO").read_text().strip()
+PASTAS_ICONES = (RAIZ / "dados", RAIZ / "dados" / "icones")
 ACOES_RAPIDAS = ("sistema/atualizar", "sistema/limpar", "sistema/reparar-apt", "sistema/otimizar-notebook")
 FILTROS = (("todos", "Todos"), ("faltam", "Não instalados"), ("instalados", "Instalados"))
 
@@ -53,20 +54,26 @@ def emblema(categoria, letra=None, lado=44, icone=None):
     return caixa
 
 
+def nome_do_icone(item, tema):
+    """Ícone do programa instalado; senão, o que vem com o Linix; None se não houver.
+
+    Usa lookup_icon porque has_icon ignora arquivos que não pertencem a um tema."""
+    if item.icone_simbolico:
+        candidatos = [item.icone_simbolico]
+    else:
+        candidatos = [item.meta.get("icone"), item.meta.get("flatpak"), item.nome_icone]
+    return next((n for n in candidatos if n and tema.lookup_icon(n, 44, 0)), None)
+
+
 def icone_item(item):
-    """Ícone real do programa, se o tema tiver; senão, a inicial colorida."""
-    meta = item.meta
-    if meta.get("icone", "").endswith("-symbolic"):
-        return emblema(item.categoria, icone=meta["icone"])
-    nomes = [meta.get("icone", ""), meta.get("flatpak", ""), item.id.split("/")[1],
-             *meta.get("snap", "").split()[:1], *meta.get("apt", "").split()[:1]]
-    tema = Gtk.IconTheme.get_default()
-    for nome in filter(None, nomes):
-        if tema.has_icon(nome):
-            imagem = Gtk.Image.new_from_icon_name(nome, Gtk.IconSize.DIALOG)
-            imagem.set_pixel_size(44)
-            return imagem
-    return emblema(item.categoria, item.nome[0].upper())
+    nome = nome_do_icone(item, Gtk.IconTheme.get_default())
+    if item.icone_simbolico:
+        return emblema(item.categoria, icone=nome)  # sem o símbolo, usa o da categoria
+    if not nome:
+        return emblema(item.categoria, item.nome[0].upper())
+    imagem = Gtk.Image.new_from_icon_name(nome, Gtk.IconSize.DIALOG)
+    imagem.set_pixel_size(44)
+    return imagem
 
 
 def logo(lado):
@@ -752,7 +759,8 @@ class Aplicativo(Gtk.Application):
         css.load_from_path(str(AQUI / "estilo.css"))
         Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), css,
                                                  Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
-        Gtk.IconTheme.get_default().append_search_path(str(RAIZ / "dados"))
+        for pasta in PASTAS_ICONES:
+            Gtk.IconTheme.get_default().append_search_path(str(pasta))
         Gtk.Window.set_default_icon_name(APP_ID)
 
     def do_activate(self):

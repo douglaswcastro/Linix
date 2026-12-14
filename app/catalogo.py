@@ -76,6 +76,23 @@ class Item:
         return self.meta.get("confirmar", "")
 
     @property
+    def icone_simbolico(self):
+        """Símbolo do tema, para ajustes que não são um programa."""
+        nome = self.meta.get("icone", "")
+        return nome if nome.endswith("-symbolic") else ""
+
+    @property
+    def nome_icone(self):
+        return "linix-" + self.id.replace("/", "-")
+
+    @property
+    def icone_proprio(self):
+        """Arquivo em dados/icones/, usado quando o programa não está instalado."""
+        pasta = RAIZ / "dados"
+        achados = [*pasta.glob(f"icones/{self.nome_icone}.*"), *pasta.glob(f"{self.meta.get('icone') or '-'}.svg")]
+        return achados[0] if achados else None
+
+    @property
     def origem(self):
         for chave, rotulo in (("flatpak", "Flatpak"), ("snap", "Snap"), ("apt", "APT"), ("github", "GitHub")):
             if chave in self.meta:

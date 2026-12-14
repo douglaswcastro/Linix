@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # nome: Onedriver
 # descricao: Monta o OneDrive como uma pasta do sistema
+# icone: folder-remote-symbolic
 # palavras: onedrive microsoft nuvem
 # verificar: command -v onedriver
 
