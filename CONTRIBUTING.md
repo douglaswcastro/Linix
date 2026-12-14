@@ -47,7 +47,6 @@ app/            interface gráfica, linha de comando e leitura do catálogo
 lib/            funções de shell e fila de execução
 scripts/        catálogo, uma pasta por categoria
 perfis/         listas prontas de itens
-legado/         scripts da versão 1, só para consulta
 empacotar.sh    gera o .deb
 instalar.sh     instala a última release
 dev/            cálculo da versão das releases
