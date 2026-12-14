@@ -177,6 +177,7 @@ class TestTemas(unittest.TestCase):
 
     def test_conjuntos_citam_itens_e_cores_que_existem(self):
         itens = Catalogo().itens
+        self.assertLessEqual(self.t.MINIATURAS.keys(), {c[0] for c in self.t.CONJUNTOS})
         for conjunto in self.t.CONJUNTOS:
             self.assertIn(conjunto[3], self.t.CORES)
             self.assertTrue(conjunto[7] is None or conjunto[7] in itens, conjunto[7])

@@ -42,6 +42,15 @@ CONJUNTOS = (
     ("Arc claro", "Clássico, com barra azulada", False, "blue", "Arc", "Yaru", "Yaru", "aparencia/arc"),
 )
 
+# Fundo e destaque de cada conjunto na miniatura, tirados dos próprios temas.
+MINIATURAS = {
+    "Roxo escuro": ("#2c2c2c", "#7764d8"), "macOS claro": ("#f5f5f5", "#0860f2"), "macOS escuro": ("#333333", "#0860f2"),
+    "Colloid escuro": ("#2c2c2c", "#3c84f7"), "Dracula": ("#282a36", "#bd93f9"), "Nordic": ("#2e3440", "#88c0d0"),
+    "Tokyo Night": ("#1a1b26", "#7aa2f7"), "Catppuccin": ("#1e1e2e", "#cba6f7"), "Gruvbox": ("#282828", "#d79921"),
+    "Everforest": ("#2d353b", "#a7c080"), "Orchis claro": ("#ffffff", "#1a73e8"), "Fluent claro": ("#f2f2f2", "#0078d4"),
+    "Graphite escuro": ("#0f0f0f", "#e0e0e0"), "Arc claro": ("#f5f6f7", "#5294e2"),
+}
+
 
 def _pastas(tipo):
     casa = Path.home()

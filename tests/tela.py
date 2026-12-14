@@ -49,6 +49,7 @@ app.activate()
 janela = app.get_active_window()
 janela.resize(1160, 780)
 esperar(lambda: janela.detectado, 60, True)
+assert not janela.catalogo.achar("vlc").impedimento
 foto("1-inicio")
 
 janela.abrir_categoria(next(c for c in janela.catalogo.categorias if c.id == "multimidia"))

@@ -11,7 +11,14 @@ instalar() {
   printf 'vm.swappiness=150\nvm.page-cluster=0\n' | sudo tee /etc/sysctl.d/99-linix-zram.conf >/dev/null
   sudo sysctl --system >/dev/null
   sudo systemctl enable zramswap.service
-  sudo systemctl restart zramswap.service
+  # O pacote acabou de ligar a zram sozinho; religar sem pausa às vezes encontra o dispositivo ocupado.
+  sudo systemctl stop zramswap.service || true
+  sudo udevadm settle || true
+  if ! sudo systemctl start zramswap.service; then
+    sleep 3
+    sudo systemctl reset-failed zramswap.service || true
+    sudo systemctl start zramswap.service || { sudo journalctl -u zramswap.service -n 20 --no-pager; falhar "A zram não iniciou."; }
+  fi
   zramctl
 }
 remover() {

@@ -6,6 +6,7 @@
 # verificar: test -d "$HOME/.themes/Catppuccin-Dark"
 
 instalar() {
+  export BATCH_MODE=true  # sem isto, o instalador para e pergunta se deve aplicar
   tema_do_github Fausto-Korpsvart/Catppuccin-GTK-Theme themes/install.sh -d "$HOME/.themes"
   usar_tema gtk-theme Catppuccin-Light Catppuccin-Dark
 }

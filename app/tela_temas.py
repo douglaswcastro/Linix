@@ -2,10 +2,16 @@
 from gi.repository import GLib, Gtk
 
 from componentes import grade, rolavel, rotulo
-from temas import CONJUNTOS, CORES, Aparencia, disponivel, familias, variante
+from temas import CONJUNTOS, CORES, MINIATURAS, Aparencia, disponivel, familias, variante
 
 AMOSTRAS = ("folder", "user-trash", "utilities-terminal", "text-x-generic")
 TAMANHOS = ((0.9, "Pequeno"), (1.0, "Normal"), (1.15, "Grande"), (1.3, "Muito grande"))
+
+
+def _pintar(widget, cor):
+    css = Gtk.CssProvider()
+    css.load_from_data(f"* {{ background-color: {cor}; }}".encode())
+    widget.get_style_context().add_provider(css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 1)
 
 
 class TelaTemas(Gtk.Box):
@@ -82,9 +88,7 @@ class TelaTemas(Gtk.Box):
             botao.set_tooltip_text(nome)
             botao.get_accessible().set_name(f"Cor de destaque: {nome}")
             botao.get_style_context().add_class("bolinha")
-            css = Gtk.CssProvider()
-            css.load_from_data(f"* {{ background-color: {hexadecimal}; }}".encode())
-            botao.get_style_context().add_provider(css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 1)
+            _pintar(botao, hexadecimal)
             botao.connect("toggled", lambda b, c=cor: b.get_active() and self._mudar(lambda: a.aplicar(cor=c)))
             primeiro = primeiro or botao
             self.cores[cor] = botao
@@ -161,12 +165,11 @@ class TelaTemas(Gtk.Box):
         falta = self.aparencia.falta(conjunto)
         miniatura = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         miniatura.get_style_context().add_class("miniatura")
-        miniatura.get_style_context().add_class("escura" if escuro else "clara")
         faixa = Gtk.Box()
         faixa.get_style_context().add_class("faixa")
-        css = Gtk.CssProvider()
-        css.load_from_data(f"* {{ background-color: {CORES[cor][1]}; }}".encode())
-        faixa.get_style_context().add_provider(css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 1)
+        fundo, destaque = MINIATURAS.get(nome, ("#242428" if escuro else "#f6f5f4", CORES[cor][1]))
+        for widget, tom in ((miniatura, fundo), (faixa, destaque)):
+            _pintar(widget, tom)
         miniatura.pack_start(faixa, False, False, 0)
         textos = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=1)
         textos.add(rotulo(nome, "nome"))

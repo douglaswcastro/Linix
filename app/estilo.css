@@ -55,6 +55,4 @@ button.bolinha:checked { border-color: @theme_fg_color; }
 button.bolinha:focus { border-color: alpha(@theme_fg_color, 0.5); }
 button.bolinha:checked:focus { border-color: @theme_fg_color; }
 .miniatura { min-height: 52px; padding: 10px; border-radius: 9px; border: 1px solid alpha(@theme_fg_color, 0.15); }
-.miniatura.clara { background-color: #f6f5f4; }
-.miniatura.escura { background-color: #242428; }
 .faixa { min-height: 12px; border-radius: 6px; }

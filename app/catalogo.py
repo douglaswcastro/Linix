@@ -100,7 +100,9 @@ class Item:
 
     @property
     def origem(self):
-        for chave, rotulo in (("extensao", "Extensão"), ("flatpak", "Flatpak"), ("snap", "Snap"), ("apt", "APT"), ("github", "GitHub")):
+        if "extensao" in self.meta:
+            return ""  # a categoria já diz
+        for chave, rotulo in (("flatpak", "Flatpak"), ("snap", "Snap"), ("apt", "APT"), ("github", "GitHub")):
             if chave in self.meta:
                 return rotulo
         return ""
