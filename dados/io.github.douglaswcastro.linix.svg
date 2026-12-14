@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <title>Linix</title>
+  <defs>
+    <linearGradient id="fundo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8b5cf6"/>
+      <stop offset="0.55" stop-color="#c03bd8"/>
+      <stop offset="1" stop-color="#ff5c8a"/>
+    </linearGradient>
+    <linearGradient id="corpo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b2148"/>
+      <stop offset="1" stop-color="#150f28"/>
+    </linearGradient>
+    <linearGradient id="bico" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd24a"/>
+      <stop offset="1" stop-color="#ff9a1f"/>
+    </linearGradient>
+    <clipPath id="quadro"><rect x="12" y="12" width="232" height="232" rx="56"/></clipPath>
+  </defs>
+  <rect x="12" y="12" width="232" height="232" rx="56" fill="url(#fundo)"/>
+  <g clip-path="url(#quadro)">
+    <!-- cabeça e ombros -->
+    <path d="M128 34c-51 0-85 37-85 88 0 30-3 48-13 70-8 18-12 40-12 64h220c0-24-4-46-12-64-10-22-13-40-13-70 0-51-34-88-85-88z" fill="url(#corpo)"/>
+    <!-- rosto: dois lóbulos que se encontram na testa -->
+    <path d="M128 98c-11-16-26-21-39-17-19 6-28 25-28 47 0 30-9 48-9 76v52h152v-52c0-28-9-46-9-76 0-22-9-41-28-47-13-4-28 1-39 17z" fill="#fff"/>
+  </g>
+  <!-- olhos: o prompt do terminal, que também é uma piscada -->
+  <path d="M83 110l21 17-21 17" fill="none" stroke="#1d1535" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M149 141h27" fill="none" stroke="#1d1535" stroke-width="13" stroke-linecap="round"/>
+  <!-- bico -->
+  <path d="M128 148c14 0 27 9 27 16 0 9-17 25-27 25s-27-16-27-25c0-7 13-16 27-16z" fill="url(#bico)"/>
+</svg>

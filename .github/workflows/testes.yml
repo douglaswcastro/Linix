@@ -1,0 +1,25 @@
+name: Testes
+on:
+  pull_request:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  testes:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Testes automáticos
+        run: python3 -m unittest discover tests
+      - name: ShellCheck
+        run: shellcheck -S error linix.sh instalar.sh empacotar.sh dev/*.sh lib/*.sh scripts/*/*.sh
+      - name: O pacote instala e abre
+        run: |
+          ./empacotar.sh
+          # Repositório que já vem na máquina do GitHub, não é usado aqui e às vezes cai.
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.*
+          sudo apt-get update
+          sudo apt-get install -y ./dist/linix_*_all.deb
+          linix perfis
+          linix listar
+          python3 -c 'import sys; sys.path.insert(0, "/usr/share/linix/app"); import gui'

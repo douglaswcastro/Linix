@@ -1,0 +1,11 @@
+# nome: Desenvolvimento
+# descricao: Ambiente completo para programar
+desenvolvimento/basico
+desenvolvimento/vscode
+desenvolvimento/python
+desenvolvimento/node
+desenvolvimento/java
+desenvolvimento/docker
+desenvolvimento/github-cli
+desenvolvimento/zsh
+aparencia/fontes

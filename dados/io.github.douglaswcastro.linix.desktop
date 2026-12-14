@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Linix
+Comment=Pós-instalação, programas e ajustes para o Ubuntu
+Exec=linix
+Icon=io.github.douglaswcastro.linix
+Terminal=false
+Categories=System;
+Keywords=instalar;programas;drivers;jogos;tema;
+StartupNotify=true

@@ -1,0 +1,10 @@
+# nome: Criação
+# descricao: Imagem, áudio, vídeo e 3D
+multimidia/codecs
+multimidia/gimp
+multimidia/krita
+multimidia/inkscape
+multimidia/blender
+multimidia/audacity
+multimidia/kdenlive
+multimidia/obs

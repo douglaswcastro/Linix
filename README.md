@@ -1,86 +1,93 @@
-# 🐧 LINIX
+<p align="center">
+  <img src="dados/io.github.douglaswcastro.linix.svg" width="160" alt="Logo do Linix: um pinguim piscando, com os olhos em forma de prompt de terminal">
+</p>
 
-Script de pós-instalação para distribuições baseadas em Ubuntu. Automatiza a instalação de programas essenciais, PPAs, Flatpaks, Snaps, temas, configurações e muito mais. Ideal para quem acabou de formatar o sistema e quer tudo pronto em poucos minutos.
+<h1 align="center">Linix</h1>
 
----
+<p align="center"><b>Seu Ubuntu pronto em poucos cliques.</b><br>
+Programas, drivers, jogos, temas e ajustes do sistema em um aplicativo só.</p>
 
-## 🚀 Funcionalidades
+<p align="center">
+  <a href="https://github.com/douglaswcastro/Linix/releases/latest"><img src="https://img.shields.io/github/v/release/douglaswcastro/Linix?label=vers%C3%A3o&color=8b45e6" alt="Última versão"></a>
+  <a href="https://github.com/douglaswcastro/Linix/actions/workflows/release.yml"><img src="https://github.com/douglaswcastro/Linix/actions/workflows/release.yml/badge.svg?branch=main" alt="Situação da última publicação"></a>
+</p>
 
-- ✅ Verificação de conexão com a internet
-- ✅ Correção de travas do APT
-- ✅ Adição de arquitetura i386
-- ✅ Instalação de pacotes `.deb`, `apt`, `flatpak` e `snap`
-- ✅ Adição de repositórios PPA
-- ✅ Instalação de programas como:
-  - Google Chrome
-  - Visual Studio Code
-  - Onedriver
-  - DaVinci Resolve (manual)
-  - VLC, GIMP, Thunderbird, Git, etc.
-- ✅ Instalação de temas dark e ícones
-- ✅ Configuração de Steam para jogos
-- ✅ Instalação de drivers AMD GPU
-- ✅ Instalação de MangoHud
-- ✅ Configuração de ZSH com Oh My Zsh
-- ✅ Ambiente de desenvolvimento completo (Python, Node.js, Java, Docker, etc.)
-- ✅ **Interface gráfica** com Zenity para seleção fácil de opções
-- ✅ Menu interativo textual para execução por etapas
-- ✅ Verificação de pacotes já instalados para evitar duplicações
-- ✅ **Todos os scripts centralizados** em um único arquivo executável
+## Instalar
 
----
-
-## 📦 Requisitos
-
-- Ubuntu 22.04 ou superior
-- Acesso root (sudo)
-- Conexão com a internet
-- Zenity (instalado automaticamente se necessário)
-
----
-
-## 🛠️ Como usar
+Abra o terminal e cole:
 
 ```bash
-# Clone o repositório
-git clone https://github.com/douglaswcastro/linix.git
-
-# Acesse a pasta
-cd linix
-
-# Dê permissão de execução
-chmod +x linix.sh
-
-# Execute o script
-./linix.sh
+curl -fsSL https://raw.githubusercontent.com/douglaswcastro/Linix/main/instalar.sh | bash
 ```
 
-O script detectará automaticamente se você está em um ambiente gráfico e oferecerá a interface gráfica com Zenity. Nela, você pode marcar múltiplas opções para instalar simultaneamente.
+Depois, procure por **Linix** no menu de aplicativos.
 
----
+Se preferir, baixe o `linix.deb` na página de [Releases](https://github.com/douglaswcastro/Linix/releases/latest) e instale com `sudo apt install ./linix.deb`.
 
-## 🖥️ Interface Gráfica
+**Requisitos:** Ubuntu 22.04 ou superior (ou um derivado), internet e um usuário com permissão de administrador. Alguns itens só existem para versões mais novas do Ubuntu; nesse caso o Linix avisa e segue com os outros.
 
-Se Zenity estiver disponível e você estiver em um ambiente gráfico (DISPLAY definido), o script perguntará se deseja usar a interface gráfica. Nela, você pode marcar múltiplas opções para instalar simultaneamente.
+## O que dá para instalar
 
----
+| Categoria | Alguns exemplos |
+|---|---|
+| **Sistema** | atualização geral, limpeza, zram, firewall, economia de bateria |
+| **Internet** | Chrome, Brave, Telegram, Discord, ZapZap, Onedriver |
+| **Multimídia e criação** | codecs, VLC, Spotify, GIMP, Blender, OBS, DaVinci Resolve |
+| **Craft Apps** | FilmCraft, PhotoCraft, WordCraft, MailCraft e o resto da suíte do ArtCraft |
+| **Escritório** | LibreOffice, ONLYOFFICE, Thunderbird, Obsidian |
+| **Jogos** | Steam, Heroic, Lutris, Wine, MangoHud |
+| **Desenvolvimento** | VS Code, Cursor, Claude Code, Python, Node.js, Rust, Docker |
+| **Drivers** | NVIDIA, AMD, firmware |
+| **Aparência** | WhiteSur, Dracula, ícones Papirus, dock flutuante |
+| **Utilitários** | GParted, btop, compactadores, instalador de `.deb` |
 
-## 🧠 Observações
+## Como funciona
 
-- O DaVinci Resolve requer extração e instalação manual após o download.
-- Alguns drivers (como NVIDIA) podem requerer reinicialização.
-- O script instala automaticamente o Zenity se necessário.
+- **Escolha vários de uma vez.** Marque o que quiser e instale tudo junto. Se um item falhar, os outros continuam.
+- **Veja cada passo.** Um terminal dentro da janela mostra os comandos enquanto rodam. É nele que você digita a senha, que não aparece enquanto é digitada.
+- **Saiba o que já tem.** O Linix reconhece os programas instalados, mesmo os que não vieram por ele.
+- **Volte atrás.** A maioria dos itens tem o botão Remover.
+- **Comece por um perfil.** Essencial, Jogos, Desenvolvimento e Criação já vêm prontos.
+- **Leve para outra máquina.** Pelo menu, exporte o que está instalado e abra o arquivo no outro computador.
 
-Flatpaks e Snaps precisam que seus respectivos gerenciadores estejam instalados.
+## Pelo terminal
 
-Caso você utilize outra versão do Ubuntu, edite as URLs e comandos conforme necessário.
+Tudo também funciona sem a janela:
 
----
+```bash
+linix listar                # catálogo completo; ● = instalado
+linix buscar navegador
+linix instalar vlc steam    # acrescente -s para responder "sim" às confirmações
+linix remover vlc
+linix aplicar jogos         # um perfil pronto ou um arquivo exportado
+linix exportar meu-pc.txt
+linix menu                  # menu de texto
+```
 
-## 🤝 Contribuições
-Pull Requests e sugestões são bem-vindas! Sinta-se à vontade para abrir uma Issue com ideias, bugs ou melhorias.
+## Dúvidas comuns
 
----
+**Como atualizo o Linix?**
+Em Sistema, use "Atualizar o Linix", ou rode de novo o comando de instalação.
 
-📜 Licença
-Este projeto está licenciado sob a MIT License.
+**"Atualizar tudo" atualiza mesmo tudo?**
+Ele cobre APT, Flatpak e Snap. Os Craft Apps são baixados do GitHub e têm um item próprio: "Atualizar os Craft Apps".
+
+**Uma instalação parou no meio. E agora?**
+Use Sistema > "Reparar pacotes" e tente de novo.
+
+**O que a "Otimização completa" faz?**
+Ajusta a memória, desliga serviços em segundo plano e muda o visual do GNOME. Ela pergunta antes quais serviços manter. Para mudar uma coisa por vez, prefira os outros itens de Sistema.
+
+**Por que o DaVinci Resolve não baixa sozinho?**
+A Blackmagic exige cadastro. Baixe o `.zip` para Linux no site dela, deixe na pasta Downloads e rode o item.
+
+**Como desinstalo o Linix?**
+Com `sudo apt remove linix`. Os programas que você instalou por ele continuam no sistema.
+
+## Contribuir
+
+Adicionar um programa comum leva um arquivo de 4 linhas. Veja como no [guia de contribuição](CONTRIBUTING.md), ou sugira programas em uma [issue](https://github.com/douglaswcastro/Linix/issues).
+
+## Créditos e licença
+
+Criado por Douglas Castro e inspirado no [LinuxToys](https://github.com/psygreg/linuxtoys). Licença [MIT](LICENSE).
