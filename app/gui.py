@@ -12,7 +12,7 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("Vte", "2.91")
 from gi.repository import Gdk, Gio, GLib, Gtk, Pango, Vte  # noqa: E402
 
-from catalogo import Catalogo, comando_fila, pendentes, tamanho_legivel  # noqa: E402
+from catalogo import Catalogo, comando_fila, contagem, pendentes, tamanho_legivel  # noqa: E402
 from componentes import emblema, grade, rolavel, rotulo  # noqa: E402
 from estado import VERSAO, montar_registro, pasta_registros, salvar_registro, versao_nova  # noqa: E402
 from tela_temas import TelaTemas  # noqa: E402
@@ -546,14 +546,13 @@ class Janela(Gtk.ApplicationWindow):
             del self.selecao[ident]
         self._redesenhar()
         self._mostrar_selecao()
-        possiveis = [i for i in self.catalogo.itens.values() if not i.acao]
-        instalados = sum(i.instalado for i in possiveis)
-        self.total_instalado.set_text(f"{instalados} de {len(possiveis)} instalados")
-        self.barra_instalado.set_fraction(instalados / len(possiveis))
+        instalados, total = contagem(self.catalogo.itens.values())
+        self.total_instalado.set_text(f"{instalados} de {total} instalados")
+        self.barra_instalado.set_fraction(instalados / total if total else 0)
         for c in self.catalogo.categorias:
-            n = sum(i.instalado for i in c.itens)
-            self.contadores[c.id].set_text(str(n) if n else "")
-            self.contadores[c.id].set_tooltip_text(f"{n} instalado{'s' * (n != 1)}")
+            instalados, total = contagem(c.itens)
+            self.contadores[c.id].set_text(f"{instalados}/{total}" if total else "")
+            self.contadores[c.id].set_tooltip_text(f"{instalados} de {total} instalados")
         return False
 
     # ---------- execução ----------

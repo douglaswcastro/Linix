@@ -265,6 +265,12 @@ def pendentes(itens, acao):
     return [i for i in itens if i.instalado and i.removivel]
 
 
+def contagem(itens):
+    """(instalados, total) do que dá para ter neste computador: sem ações avulsas nem itens indisponíveis."""
+    possiveis = [i for i in itens if not i.acao and not i.impedimento]
+    return sum(i.instalado for i in possiveis), len(possiveis)
+
+
 def comando_fila(acao, itens):
     return ["bash", str(FILA), acao, *(i.id for i in itens)]
 
