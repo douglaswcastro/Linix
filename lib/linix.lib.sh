@@ -70,6 +70,33 @@ snap_remover() { sudo snap remove "$1"; }
 
 baixar() { info "Baixando $1"; curl -fL --retry 3 --progress-bar -o "$2" "$1"; }
 
+# github_localizar dono/repo -> define GH_ARQUIVO com o .deb da última release para esta máquina.
+# Lê o SHA256SUMS.txt da release em vez da API, que limita a 60 consultas por hora.
+github_localizar() {
+  local arq
+  case "$(dpkg --print-architecture)" in
+    amd64) arq=x86_64 ;;
+    arm64) arq=aarch64 ;;
+    *) falhar "Não há pacote para esta arquitetura." ;;
+  esac
+  curl -fsSL --retry 3 -o "$LINIX_TMP/github.sums" "https://github.com/$1/releases/latest/download/SHA256SUMS.txt" ||
+    falhar "Não foi possível consultar a última versão de $1."
+  GH_ARQUIVO="$(sed -nE "s/^[0-9a-f]{64} [ *]([A-Za-z0-9._+-]+-[0-9][A-Za-z0-9._+-]*-linux-$arq\.deb)\$/\1/p" "$LINIX_TMP/github.sums" | sed -n 1p)"
+  [ -n "$GH_ARQUIVO" ] || falhar "A última versão de $1 não traz um .deb para $arq."
+}
+
+# github_instalar dono/repo: baixa, confere o SHA-256 e instala.
+github_instalar() {
+  github_localizar "$1"
+  baixar "https://github.com/$1/releases/latest/download/$GH_ARQUIVO" "$LINIX_TMP/$GH_ARQUIVO"
+  info "Conferindo o arquivo baixado"
+  ( cd "$LINIX_TMP" && grep -F -- "$GH_ARQUIVO" github.sums | grep -E '\.deb$' | sha256sum -c - ) ||
+    falhar "O arquivo baixado não confere com o original."
+  chmod 755 "$LINIX_TMP"
+  apt_instalar "$LINIX_TMP/$GH_ARQUIVO"
+  rm -f "$LINIX_TMP/$GH_ARQUIVO"
+}
+
 # Codinome do Ubuntu de base (funciona também em Mint, Zorin, Pop...)
 codinome() { ( . /etc/os-release; echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}" ); }
 url_existe() { curl -fsIL -o /dev/null "$1"; }
@@ -103,20 +130,22 @@ clonar() { info "Clonando $1"; git clone --depth 1 "$1" "$2"; }
 
 # Implementação padrão, guiada pelo cabeçalho. Scripts podem redefinir.
 instalar() {
-  local a f s feito=0
-  a="$(meta apt)"; f="$(meta flatpak)"; s="$(meta snap)"
+  local a f s g feito=0
+  a="$(meta apt)"; f="$(meta flatpak)"; s="$(meta snap)"; g="$(meta github)"
   # shellcheck disable=SC2086
   { if [ -n "$a" ]; then apt_instalar $a; feito=1; fi
     if [ -n "$f" ]; then flatpak_instalar $f; feito=1; fi
-    if [ -n "$s" ]; then snap_instalar $s; feito=1; fi; }
+    if [ -n "$s" ]; then snap_instalar $s; feito=1; fi
+    if [ -n "$g" ]; then github_instalar "${g% *}"; feito=1; fi; }
   [ $feito = 1 ] || falhar "Este script não define como instalar."
 }
 remover() {
-  local a f s feito=0
-  a="$(meta apt)"; f="$(meta flatpak)"; s="$(meta snap)"
+  local a f s g feito=0
+  a="$(meta apt)"; f="$(meta flatpak)"; s="$(meta snap)"; g="$(meta github)"
   # shellcheck disable=SC2086
   { if [ -n "$a" ]; then apt_remover $a; feito=1; fi
     if [ -n "$f" ]; then flatpak_remover $f; feito=1; fi
-    if [ -n "$s" ]; then snap_remover $s; feito=1; fi; }
+    if [ -n "$s" ]; then snap_remover $s; feito=1; fi
+    if [ -n "$g" ]; then apt_remover "${g#* }"; feito=1; fi; }
   [ $feito = 1 ] || falhar "Este script não define como remover."
 }

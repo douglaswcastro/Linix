@@ -23,9 +23,14 @@ class TestCatalogo(unittest.TestCase):
             with self.subTest(item.id):
                 self.assertLessEqual(item.meta.keys(), CHAVES)
                 texto = (RAIZ / "scripts" / f"{item.id}.sh").read_text()
-                declarativo = {"apt", "flatpak", "snap"} & item.meta.keys()
+                declarativo = {"apt", "flatpak", "snap", "github"} & item.meta.keys()
                 self.assertTrue(declarativo or "\ninstalar()" in texto, "sem forma de instalar")
                 self.assertTrue(declarativo or item.acao or "verificar" in item.meta, "sem forma de detectar")
+
+    def test_github_tem_repositorio_e_pacote(self):
+        for item in self.c.itens.values():
+            if "github" in item.meta:
+                self.assertRegex(item.meta["github"], r"^[\w-]+/[\w-]+ [a-z][a-z0-9-]+$", item.id)
 
     def test_sintaxe_bash(self):
         for s in [*RAIZ.glob("scripts/*/*.sh"), *RAIZ.glob("lib/*.sh"), *RAIZ.glob("*.sh")]:

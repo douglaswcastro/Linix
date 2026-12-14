@@ -60,6 +60,7 @@ Crie `scripts/<categoria>/<id>.sh`. Ele aparece sozinho no app. Para um programa
 |---|---|
 | `nome`, `descricao` | Obrigatórias |
 | `apt`, `flatpak`, `snap` | Pacotes; geram instalar, remover e detectar automaticamente |
+| `github` | `dono/repo pacote`: instala o `.deb` da última release, conferindo o `SHA256SUMS.txt` |
 | `verificar` | Comando que retorna 0 se o item está instalado |
 | `confirmar` | Aviso mostrado antes de instalar |
 | `reiniciar: sim` | Avisa que é preciso reiniciar |

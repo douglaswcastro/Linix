@@ -9,7 +9,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 FILA = RAIZ / "lib" / "fila.sh"
 
-CHAVES = {"nome", "descricao", "icone", "apt", "flatpak", "snap", "verificar",
+CHAVES = {"nome", "descricao", "icone", "apt", "flatpak", "snap", "github", "verificar",
           "confirmar", "reiniciar", "acao", "remover", "palavras"}
 
 
@@ -73,7 +73,7 @@ class Item:
 
     @property
     def origem(self):
-        for chave, rotulo in (("flatpak", "Flatpak"), ("snap", "Snap"), ("apt", "APT")):
+        for chave, rotulo in (("flatpak", "Flatpak"), ("snap", "Snap"), ("apt", "APT"), ("github", "GitHub")):
             if chave in self.meta:
                 return rotulo
         return ""
@@ -116,7 +116,7 @@ class Catalogo:
         faltam = {"nome", "descricao"} - meta.keys()
         if faltam:
             raise ValueError(f"{script}: falta no cabeçalho: {', '.join(sorted(faltam))}")
-        declarativo = bool({"apt", "flatpak", "snap"} & meta.keys())
+        declarativo = bool({"apt", "flatpak", "snap", "github"} & meta.keys())
         tem_funcao = re.search(r"^remover\(\)", script.read_text(encoding="utf-8"), re.M)
         removivel = meta.get("remover") != "nao" and bool(declarativo or tem_funcao)
         return Item(f"{categoria.id}/{script.stem}", categoria, meta, removivel)
@@ -170,6 +170,7 @@ class Catalogo:
                 estado[item.id] = (
                     all(p in apt for p in meta.get("apt", "").split())
                     and all(p in flatpak for p in meta.get("flatpak", "").split())
+                    and ("github" not in meta or meta["github"].split()[1] in apt)
                     and ("snap" not in meta or meta["snap"].split()[0] in snap))
         return estado
 
