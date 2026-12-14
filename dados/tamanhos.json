@@ -1,5 +1,5 @@
 {
- "aparencia/extensoes": 3,
+ "extensoes/gerenciador": 3,
  "aparencia/fontes": 32,
  "aparencia/gnome-ajustes": 2,
  "aparencia/papirus": 190,
@@ -78,7 +78,6 @@
  "jogos/wine": 1220,
  "multimidia/audacity": 133,
  "multimidia/blender": 1188,
- "multimidia/codecs": 2,
  "multimidia/gimp": 154,
  "multimidia/handbrake": 126,
  "multimidia/inkscape": 166,

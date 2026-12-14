@@ -15,5 +15,5 @@ instalar() {
   fi
 }
 remover() {
-  if apt_instalado rustup; then apt_remover rustup; else "$HOME/.cargo/bin/rustup" self uninstall; fi
+  if apt_instalado rustup; then apt_remover rustup; else "$HOME/.cargo/bin/rustup" self uninstall $([ "${LINIX_SIM:-0}" != 1 ] || echo -y); fi
 }

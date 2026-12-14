@@ -50,9 +50,9 @@ def problema(url, **cabecalhos):
 
 
 def links(script):
-    """Links fixos do script. Os que têm variáveis e os de repositório APT ficam para o teste de instalação."""
+    """Links fixos do script. Os incompletos e os de repositório APT ficam para o teste de instalação."""
     for linha in script.read_text(encoding="utf-8").splitlines():
-        if re.search(r"^\s*#|deb \[", linha):
+        if re.search(r"^\s*#|deb \[|^\s*base=", linha):
             continue
         for url in re.findall(r"https://[^\s\"')]+", linha):
             if "$" not in url:
@@ -66,6 +66,9 @@ def conferir(item, apt):
     if "snap" in item.meta:
         nome = item.meta["snap"].split()[0]
         alvos.append((f"Snap `{nome}`", f"https://api.snapcraft.io/v2/snaps/info/{nome}", {"Snap-Device-Series": "16"}))
+    if "extensao" in item.meta:
+        uuid = item.meta["extensao"]
+        alvos.append((f"extensão `{uuid}`", f"https://extensions.gnome.org/extension-info/?uuid={uuid}", {}))
     if "github" in item.meta:
         repo = item.meta["github"].split()[0]
         alvos.append((f"release de `{repo}`", f"https://github.com/{repo}/releases/latest/download/SHA256SUMS.txt", {}))

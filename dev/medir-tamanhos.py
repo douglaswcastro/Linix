@@ -21,7 +21,7 @@ APT = {
     "desenvolvimento/docker": "docker.io docker-compose-v2", "desenvolvimento/dotnet": "dotnet-sdk-10.0",
     "desenvolvimento/github-cli": "gh", "desenvolvimento/node": "nodejs", "desenvolvimento/vscode": "code",
     "desenvolvimento/zsh": "zsh", "jogos/steam": "steam-installer", "jogos/wine": "wine winetricks",
-    "multimidia/codecs": "ubuntu-restricted-extras rar unrar", "internet/onedriver": "onedriver",
+    "internet/onedriver": "onedriver",
     "aparencia/papirus": "papirus-icon-theme", "sistema/firewall": "ufw gufw", "sistema/bateria": "tlp",
 }
 DEB = {

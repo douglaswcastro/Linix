@@ -131,21 +131,82 @@ gset() {
   fi
 }
 
+# Coloca o tema instalado em uso, na variante do modo atual: usar_tema gtk-theme Nome-Light Nome-Dark
+usar_tema() {
+  local modo; modo="$(gsettings get org.gnome.desktop.interface color-scheme 2>/dev/null || true)"
+  if [ "$modo" = "'prefer-dark'" ]; then gset org.gnome.desktop.interface "$1" "$3"
+  else gset org.gnome.desktop.interface "$1" "$2"; fi
+}
+# Volta ao padrão só se o tema em uso for o que está saindo: largar_tema gtk-theme Nome
+largar_tema() {
+  case "$(gsettings get org.gnome.desktop.interface "$1" 2>/dev/null || true)" in
+    "'$2'"|"'$2-"*) gsettings reset org.gnome.desktop.interface "$1" ;;
+  esac
+}
+# tema_do_github dono/repo instalador [opções]: baixa e roda o instalador do próprio tema, sem sudo
+tema_do_github() {
+  apt_instalar git sassc libglib2.0-dev-bin libxml2-utils
+  mkdir -p "$HOME/.themes" "$HOME/.local/share/icons"
+  clonar "https://github.com/$1" "$LINIX_TMP/tema"
+  ( cd "$LINIX_TMP/tema" && bash "$2" "${@:3}" )
+  rm -rf "$LINIX_TMP/tema"
+}
+
+# Extensões do GNOME, do site oficial. Ficam na pasta do usuário, sem sudo.
+EXTENSOES="$HOME/.local/share/gnome-shell/extensions"
+# extensao_marcar ligar|desligar uuid: edita as listas, porque o GNOME só conhece a extensão no próximo login
+extensao_marcar() {
+  python3 - "$@" <<'PY'
+import sys
+from gi.repository import Gio
+acao, uuid = sys.argv[1:]
+shell = Gio.Settings.new("org.gnome.shell")
+for chave, quer in (("enabled-extensions", acao == "ligar"), ("disabled-extensions", False)):
+    lista = [u for u in shell.get_strv(chave) if u != uuid] + [uuid] * quer
+    if lista != shell.get_strv(chave):
+        shell.set_strv(chave, lista)
+if acao == "ligar":
+    shell.set_boolean("disable-user-extensions", False)
+Gio.Settings.sync()
+PY
+}
+extensao_instalar() {
+  local v url
+  command -v gnome-extensions >/dev/null || falhar "As extensões só funcionam no GNOME."
+  v="$(gnome-shell --version | grep -oE '[0-9]+' | sed -n 1p)"
+  curl -fsSL --retry 3 -o "$LINIX_TMP/extensao.json" \
+    "https://extensions.gnome.org/extension-info/?uuid=$1&shell_version=$v" || falhar "O site de extensões não respondeu."
+  url="$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1])).get("download_url", ""))' "$LINIX_TMP/extensao.json")"
+  [ -n "$url" ] || falhar "Esta extensão ainda não tem versão para o GNOME $v."
+  baixar "https://extensions.gnome.org$url" "$LINIX_TMP/extensao.zip"
+  gnome-extensions install --force "$LINIX_TMP/extensao.zip"
+  extensao_marcar ligar "$1"
+  info "Saia da sessão e entre de novo para a extensão aparecer."
+}
+extensao_remover() {
+  extensao_marcar desligar "$1"
+  rm -rf "${EXTENSOES:?}/${1:?}"
+}
+
 clonar() { info "Clonando $1"; git clone --depth 1 "$1" "$2"; }
 
 # Implementação padrão, guiada pelo cabeçalho. Scripts podem redefinir.
 instalar() {
-  local a f s g feito=0
-  a="$(meta apt)"; f="$(meta flatpak)"; s="$(meta snap)"; g="$(meta github)"
+  local a f s g e feito=0
+  a="$(meta apt)"; f="$(meta flatpak)"; s="$(meta snap)"; g="$(meta github)"; e="$(meta extensao)"
   # shellcheck disable=SC2086
   { if [ -n "$a" ]; then apt_instalar $a; feito=1; fi
     if [ -n "$f" ]; then flatpak_instalar $f; feito=1; fi
     if [ -n "$s" ]; then snap_instalar $s; feito=1; fi
-    if [ -n "$g" ]; then github_instalar "${g% *}"; feito=1; fi; }
+    if [ -n "$g" ]; then github_instalar "${g% *}"; feito=1; fi
+    if [ -n "$e" ]; then extensao_instalar "$e"; feito=1; fi; }
   [ $feito = 1 ] || falhar "Este script não define como instalar."
 }
 remover() {
-  local a f s g feito=0
+  local a f s g e feito=0
+  e="$(meta extensao)"
+  # Os pacotes que uma extensão usa podem servir a outros programas, então ficam.
+  if [ -n "$e" ]; then extensao_remover "$e"; return; fi
   a="$(meta apt)"; f="$(meta flatpak)"; s="$(meta snap)"; g="$(meta github)"
   # shellcheck disable=SC2086
   { if [ -n "$a" ]; then apt_remover $a; feito=1; fi

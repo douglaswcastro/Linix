@@ -14,6 +14,7 @@ sys.path.insert(0, str(RAIZ / "app"))
 sys.dont_write_bytecode = True
 from catalogo import Catalogo, comando_fila  # noqa: E402
 
+JA_VINHAM = set()
 LIMITE = 20 * 60
 PULAR = {"multimidia/davinci-resolve": "precisa de um arquivo baixado à mão"}
 
@@ -33,13 +34,14 @@ def rodar(acao, item):
     """None se deu certo, ou o motivo da falha."""
     try:
         r = subprocess.run(comando_fila(acao, [item]), stdin=subprocess.DEVNULL, timeout=LIMITE,
-                           env={**os.environ, "LINIX_SIM": "1"})
+                           env={**os.environ, "LINIX_SIM": "1", "TERM": "xterm"})
     except subprocess.TimeoutExpired:
         return f"{acao}: passou de {LIMITE // 60} minutos"
     if r.returncode:
         return f"{acao}: falhou"
     instalado = catalogo.detectar_estado()[item.id]
-    if instalado != (acao == "instalar"):
+    # O GitHub já traz alguns programas instalados por fora do apt; esses continuam lá.
+    if instalado != (acao == "instalar") and not (acao == "remover" and item.id in JA_VINHAM):
         return f"{acao}: terminou, mas o Linix " + ("ainda o vê instalado" if instalado else "não o reconhece")
     return None
 
@@ -74,6 +76,9 @@ if __name__ == "__main__":
     itens = escolhidos(catalogo, argumentos[0], referencia)
     if itens:
         catalogo.aplicar_estado(catalogo.detectar_estado(), catalogo.detectar_impedimentos())
+        JA_VINHAM.update(i.id for i in itens if i.instalado)
+        if subprocess.run(["sudo", "modprobe", "-n", "zram"], stderr=subprocess.DEVNULL).returncode:
+            PULAR["sistema/zram"] = "o kernel desta máquina de teste não tem zram"
     linhas, falhou = ["| | Item | Resultado | Tempo |", "|---|---|---|---|"], False
     for item in itens:
         print(f"::group::{item.id}", flush=True)

@@ -26,7 +26,7 @@ class TestCatalogo(unittest.TestCase):
             with self.subTest(item.id):
                 self.assertLessEqual(item.meta.keys(), CHAVES)
                 texto = (RAIZ / "scripts" / f"{item.id}.sh").read_text()
-                declarativo = {"apt", "flatpak", "snap", "github"} & item.meta.keys()
+                declarativo = {"apt", "flatpak", "snap", "github", "extensao"} & item.meta.keys()
                 self.assertTrue(declarativo or "\ninstalar()" in texto, "sem forma de instalar")
                 self.assertTrue(declarativo or item.acao or "verificar" in item.meta, "sem forma de detectar")
 
@@ -34,6 +34,12 @@ class TestCatalogo(unittest.TestCase):
         for item in self.c.itens.values():
             if "github" in item.meta:
                 self.assertRegex(item.meta["github"], r"^[\w-]+/[\w-]+ [a-z][a-z0-9-]+$", item.id)
+
+    def test_extensoes_tem_uuid_valido(self):
+        uuids = [i.meta["extensao"] for i in self.c.itens.values() if "extensao" in i.meta]
+        self.assertEqual(len(uuids), len(set(uuids)))
+        for uuid in uuids:
+            self.assertRegex(uuid, r"^[\w.-]+@[\w.-]+$")  # vira nome de pasta apagada na remoção
 
     def test_destaque_vem_primeiro(self):
         craft = next(c for c in self.c.categorias if c.id == "craft")
@@ -157,12 +163,15 @@ class TestTemas(unittest.TestCase):
                          ["Colloid", "Dracula", "Yaru"])
 
     def test_variante_segue_modo_e_cor(self):
-        temas = {"Yaru", "Yaru-dark", "Yaru-purple", "Yaru-purple-dark", "Colloid-Dark", "Colloid-Light", "Dracula"}
+        temas = {"Yaru", "Yaru-dark", "Yaru-purple", "Yaru-purple-dark", "Colloid-Dark", "Colloid-Light", "Dracula",
+                 "Arc", "Arc-Dark", "Arc-Darker", "WhiteSur-Dark-solid", "adw-gtk3", "adw-gtk3-dark"}
         for familia, escuro, cor, esperado in (
                 ("Yaru", False, "orange", "Yaru"), ("Yaru", True, "purple", "Yaru-purple-dark"),
                 ("Yaru", True, "blue", "Yaru-dark"), ("Colloid", True, "blue", "Colloid-Dark"),
                 ("Colloid", False, "blue", "Colloid-Light"), ("Dracula", False, "blue", "Dracula"),
-                ("WhiteSur", True, "blue", None)):
+                ("Arc", False, "blue", "Arc"), ("Arc", True, "blue", "Arc-Dark"),
+                ("adw-gtk3", True, "blue", "adw-gtk3-dark"), ("adw-gtk3", False, "blue", "adw-gtk3"),
+                ("Yaru", True, "teal", "Yaru-dark"), ("WhiteSur", True, "blue", None)):
             with self.subTest(familia=familia, escuro=escuro, cor=cor):
                 self.assertEqual(self.t.variante(familia, escuro, cor, temas), esperado)
 

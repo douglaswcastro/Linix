@@ -27,6 +27,7 @@ Crie `scripts/<categoria>/<id>.sh`. Ele aparece sozinho no app. Para um programa
 |---|---|
 | `nome`, `descricao` | Obrigatórias |
 | `apt`, `flatpak`, `snap` | Pacotes; geram instalar, remover e detectar automaticamente |
+| `extensao` | UUID em [extensions.gnome.org](https://extensions.gnome.org): instala a versão certa para o GNOME da máquina. Pacotes de que ela precisa vão em `apt` |
 | `github` | `dono/repo pacote`: instala o `.deb` da última release, conferindo o `SHA256SUMS.txt` |
 | `verificar` | Comando que retorna 0 se o item está instalado |
 | `confirmar` | Aviso mostrado antes de instalar |

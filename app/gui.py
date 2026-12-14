@@ -650,6 +650,8 @@ class Janela(Gtk.ApplicationWindow):
             titulo, texto = "Não foi concluído", f"{len(certos)} de {len(self.fila)} concluídos."
         if self.acao_atual == "instalar" and any(self.catalogo.itens[i].reiniciar for i in certos):
             texto += " Reinicie o computador para aplicar as mudanças."
+        elif any("extensao" in self.catalogo.itens[i].meta for i in certos):
+            texto += " Saia da sessão e entre de novo para aplicar as mudanças."
         self.exec_titulo.set_text(titulo)
         self.exec_sub.set_text(texto)
         self.b_cancelar.hide()

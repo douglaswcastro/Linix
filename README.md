@@ -12,6 +12,8 @@ Programas, drivers, jogos, temas e ajustes do sistema em um aplicativo só.</p>
   <a href="https://github.com/douglaswcastro/Linix/actions/workflows/release.yml"><img src="https://github.com/douglaswcastro/Linix/actions/workflows/release.yml/badge.svg?branch=main" alt="Situação da última publicação"></a>
 </p>
 
+<p align="center"><img src="dados/captura.png" width="820" alt="Tela inicial do Linix, com as categorias na lateral, os cartões de manutenção e os perfis prontos"></p>
+
 ## Instalar
 
 Abra o terminal e cole:
@@ -38,7 +40,8 @@ Se preferir, baixe o `linix.deb` na página de [Releases](https://github.com/dou
 | **Jogos** | Steam, Heroic, Lutris, Wine, MangoHud |
 | **Desenvolvimento** | VS Code, Cursor, Claude Code, Python, Node.js, Rust, Docker |
 | **Drivers** | NVIDIA, AMD, firmware |
-| **Aparência** | WhiteSur, Dracula, ícones Papirus, dock flutuante |
+| **Aparência** | WhiteSur, Catppuccin, Tokyo Night, Nordic, ícones Papirus e Colloid, ponteiro Bibata |
+| **Extensões e widgets** | relógio e clima na área de trabalho, Vitals, Blur my Shell, Dash to Panel, GSConnect |
 | **Utilitários** | GParted, btop, compactadores, instalador de `.deb` |
 
 ## Como funciona

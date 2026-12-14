@@ -54,6 +54,9 @@ foto("1-inicio")
 janela.abrir_categoria(next(c for c in janela.catalogo.categorias if c.id == "multimidia"))
 foto("2-categoria")
 
+janela.abrir_categoria(next(c for c in janela.catalogo.categorias if c.id == "extensoes"))
+foto("9-extensoes")
+
 janela.busca.set_text("editor")
 esperar(lambda: janela.buscando, 5, True)
 foto("3-busca")

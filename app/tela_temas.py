@@ -16,6 +16,7 @@ class TelaTemas(Gtk.Box):
         self.aparencia = None
         self._atualizando = False
         self._agendado = 0
+        self._shell_ligado = False
 
     def abrir(self):
         """Monta a tela na primeira visita e relê os temas nas seguintes."""
@@ -30,9 +31,10 @@ class TelaTemas(Gtk.Box):
         if not self.aparencia:
             self.aparencia = Aparencia()
             self.aparencia.interface.connect("changed", self._ao_mudar)
-            if self.aparencia.shell:
-                self.aparencia.shell.connect("changed", self._ao_mudar)
         self.aparencia.recarregar_temas()
+        if self.aparencia.shell and not self._shell_ligado:
+            self.aparencia.shell.connect("changed", self._ao_mudar)
+            self._shell_ligado = True
         for filho in self.get_children():
             filho.destroy()
         self._montar()
@@ -116,6 +118,10 @@ class TelaTemas(Gtk.Box):
         if a.shell and a.shells:
             self.painel = self._lista(["", *sorted(a.shells)], lambda n: a.shell.set_string("name", n), vazio="Padrão")
             campos.append(("Barra superior e menus", self.painel))
+        elif not a.shell:
+            ativar = Gtk.Button(label="Instalar a extensão que permite mudar")
+            ativar.connect("clicked", lambda *_: self.instalar("extensoes/temas-do-painel"))
+            campos.append(("Barra superior e menus", ativar))
         self.fonte = self._fonte("font-name")
         self.fonte_mono = self._fonte("monospace-font-name")
         self.tamanho = Gtk.ComboBoxText()

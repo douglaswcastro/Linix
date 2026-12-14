@@ -2,6 +2,7 @@
 import json
 import os
 import re
+import shutil
 import subprocess
 import unicodedata
 from concurrent.futures import ThreadPoolExecutor
@@ -10,9 +11,10 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 FILA = RAIZ / "lib" / "fila.sh"
+EXTENSOES = Path.home() / ".local/share/gnome-shell/extensions"
 
 CHAVES = {"nome", "descricao", "icone", "apt", "flatpak", "snap", "github", "verificar",
-          "confirmar", "reiniciar", "acao", "remover", "palavras", "destaque", "requer", "requer_aviso"}
+          "confirmar", "reiniciar", "acao", "remover", "palavras", "destaque", "requer", "requer_aviso", "extensao"}
 
 
 def normalizar(texto):
@@ -98,7 +100,7 @@ class Item:
 
     @property
     def origem(self):
-        for chave, rotulo in (("flatpak", "Flatpak"), ("snap", "Snap"), ("apt", "APT"), ("github", "GitHub")):
+        for chave, rotulo in (("extensao", "Extensão"), ("flatpak", "Flatpak"), ("snap", "Snap"), ("apt", "APT"), ("github", "GitHub")):
             if chave in self.meta:
                 return rotulo
         return ""
@@ -142,7 +144,7 @@ class Catalogo:
         faltam = {"nome", "descricao"} - meta.keys()
         if faltam:
             raise ValueError(f"{script}: falta no cabeçalho: {', '.join(sorted(faltam))}")
-        declarativo = bool({"apt", "flatpak", "snap", "github"} & meta.keys())
+        declarativo = bool({"apt", "flatpak", "snap", "github", "extensao"} & meta.keys())
         tem_funcao = re.search(r"^remover\(\)", script.read_text(encoding="utf-8"), re.M)
         removivel = meta.get("remover") != "nao" and bool(declarativo or tem_funcao)
         ident = f"{categoria.id}/{script.stem}"
@@ -194,6 +196,8 @@ class Catalogo:
             meta = item.meta
             if item.acao:
                 estado[item.id] = False
+            elif "extensao" in meta:
+                estado[item.id] = (EXTENSOES / meta["extensao"]).is_dir()
             elif "verificar" in meta:
                 estado[item.id] = verificados[item.id]
             else:
@@ -210,6 +214,8 @@ class Catalogo:
         for item in self.itens.values():
             if "requer" in item.meta and not _verificar(item.meta["requer"]):
                 motivos[item.id] = item.meta.get("requer_aviso", "Não serve para este computador")
+            elif "extensao" in item.meta and not shutil.which("gnome-extensions"):
+                motivos[item.id] = "Só funciona no GNOME"
         pacotes = {p for i in self.itens.values() for p in i.meta.get("apt", "").split()}
         disponiveis, atual = set(), None
         for linha in _linhas("apt-cache", "policy", *sorted(pacotes)):
