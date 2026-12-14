@@ -27,7 +27,8 @@ apt_() { sudo apt-get -o DPkg::Lock::Timeout=300 "$@"; }
 apt_atualizar() {
   if [ "${1:-}" != --forcar ] && [ -e "$LINIX_TMP/apt-atualizado" ]; then return 0; fi
   info "Atualizando a lista de pacotes"
-  apt_ update
+  # Um repositório de terceiros fora do ar não pode impedir todo o resto.
+  apt_ update || aviso "Nem todos os repositórios responderam; seguindo com os disponíveis."
   touch "$LINIX_TMP/apt-atualizado"
 }
 

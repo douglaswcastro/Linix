@@ -111,6 +111,11 @@ class TestFila(unittest.TestCase):
         self.assertEqual([p for p in progresso if not p.startswith("inicio")],
                          ["erro multimidia/vlc", "ok utilitarios/gparted"])
 
+    def test_repositorio_fora_do_ar_nao_impede_instalacao(self):
+        r, log, _ = self.rodar("instalar", "multimidia/vlc", falhar=" update")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("install -y vlc", log)
+
     def test_remocao_do_apt_pede_confirmacao(self):
         _, log, _ = self.rodar("remover", "multimidia/vlc")
         self.assertIn("remove vlc", log)

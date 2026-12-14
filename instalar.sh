@@ -12,7 +12,7 @@ principal() {
   cd "$pasta"
   curl -fL --retry 3 -O "$base/linix.deb" -O "$base/linix.deb.sha256"
   sha256sum -c linix.deb.sha256
-  sudo apt-get -o DPkg::Lock::Timeout=300 update
+  sudo apt-get -o DPkg::Lock::Timeout=300 update || echo "Nem todos os repositórios responderam; seguindo com os disponíveis."
   sudo apt-get -o DPkg::Lock::Timeout=300 install -y "$pasta/linix.deb"
   echo "Pronto! Abra o Linix pelo menu de aplicativos ou digite: linix"
 }

@@ -16,6 +16,8 @@ jobs:
       - name: O pacote instala e abre
         run: |
           ./empacotar.sh
+          # Repositório que já vem na máquina do GitHub, não é usado aqui e às vezes cai.
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.*
           sudo apt-get update
           sudo apt-get install -y ./dist/linix_*_all.deb
           linix perfis
