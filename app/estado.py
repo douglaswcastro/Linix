@@ -1,7 +1,6 @@
-"""O que o Linix guarda entre execuções: registros e o aviso de versão nova."""
+"""O que o Linix guarda entre execuções: registros. Também consulta se há versão nova."""
 import os
 import platform
-import time
 import urllib.request
 from datetime import datetime
 from pathlib import Path
@@ -49,19 +48,13 @@ def _numeros(versao):
 
 
 def versao_nova(atual=VERSAO):
-    """Número da versão publicada, se for maior que a atual. Consulta no máximo uma vez por dia."""
+    """Número da versão publicada, se for maior que a atual. Consulta a cada abertura da janela."""
     if (RAIZ / ".git").exists():
         return None  # rodando do código: quem atualiza é o git
-    guardado = _pasta("XDG_CACHE_HOME", ".cache") / "ultima-versao"
     try:
-        if not guardado.exists() or time.time() - guardado.stat().st_mtime > 86400:
-            pedido = urllib.request.Request(ULTIMA, method="HEAD", headers={"User-Agent": "linix"})
-            with urllib.request.urlopen(pedido, timeout=10) as resposta:
-                achada = resposta.url.rsplit("/v", 1)[1]
-            _numeros(achada)
-            guardado.parent.mkdir(parents=True, exist_ok=True)
-            guardado.write_text(achada)
-        achada = guardado.read_text().strip()
+        pedido = urllib.request.Request(ULTIMA, method="HEAD", headers={"User-Agent": "linix"})
+        with urllib.request.urlopen(pedido, timeout=10) as resposta:
+            achada = resposta.url.rsplit("/v", 1)[1]
         return achada if _numeros(achada) > _numeros(atual) else None
     except (OSError, ValueError, IndexError):
         return None  # sem internet ou resposta estranha: tenta de novo na próxima vez
