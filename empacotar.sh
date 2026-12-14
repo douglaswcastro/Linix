@@ -12,6 +12,7 @@ echo "$VERSAO" > "$D/usr/share/linix/VERSAO"
 find "$D" -name __pycache__ -prune -exec rm -rf {} +
 cp "dados/$ID.desktop" "$D/usr/share/applications/"
 cp "dados/$ID.svg" "$D/usr/share/icons/hicolor/scalable/apps/"
+install -D -m 644 LICENSE "$D/usr/share/doc/linix/copyright"
 ln -s ../share/linix/linix.sh "$D/usr/bin/linix"
 chmod -R u=rwX,go=rX "$D/usr"
 cat > "$D/DEBIAN/control" <<FIM

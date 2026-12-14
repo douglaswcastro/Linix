@@ -90,4 +90,4 @@ Adicionar um programa comum leva um arquivo de 4 linhas. Veja como no [guia de c
 
 ## Créditos e licença
 
-Criado por Douglas Castro e inspirado no [LinuxToys](https://github.com/psygreg/linuxtoys). Licença MIT.
+Criado por Douglas Castro e inspirado no [LinuxToys](https://github.com/psygreg/linuxtoys). Licença [MIT](LICENSE).
