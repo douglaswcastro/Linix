@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # nome: DaVinci Resolve
 # descricao: Editor de vídeo profissional. Instala a partir do .zip do site oficial
+# requer: test "$(dpkg --print-architecture)" = amd64
+# requer_aviso: Só existe para processadores Intel e AMD de 64 bits
 # verificar: test -x /opt/resolve/bin/resolve
 # confirmar: A Blackmagic exige cadastro para baixar. Baixe antes o .zip para Linux na pasta Downloads; se ele não estiver lá, o Linix abre o site para você.
 
@@ -13,7 +15,10 @@ instalar() {
     falhar "Baixe o .zip para Linux em $pasta e rode este item de novo."
   fi
   info "Usando $zip"
-  apt_instalar unzip libapr1t64 libaprutil1t64 libasound2t64 libglib2.0-0t64 libxcb-cursor0 ocl-icd-libopencl1 fakeroot xorriso
+  apt_atualizar
+  local t=""
+  if apt_existe libapr1t64; then t=t64; fi  # sufixo usado do Ubuntu 24.04 em diante
+  apt_instalar unzip libapr1$t libaprutil1$t libasound2$t libglib2.0-0$t libxcb-cursor0 ocl-icd-libopencl1 fakeroot xorriso
   # São vários GB: extrai ao lado do .zip, e não em /tmp (que costuma ficar na RAM).
   EXTRAIDO="$(mktemp -d "$pasta/.linix-resolve.XXXXXX")"
   trap 'rm -rf "$EXTRAIDO"' EXIT

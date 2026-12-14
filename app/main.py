@@ -3,14 +3,14 @@ import os
 import subprocess
 import sys
 
-from catalogo import Catalogo, comando_fila, pendentes
+from catalogo import Catalogo, comando_fila, pendentes, tamanho_legivel
 
 AJUDA = """\
 Uso: linix [comando]
 
   (sem comando)            abre a interface gráfica, ou o menu se não houver tela
   menu                     menu de texto
-  listar [categoria]       mostra o catálogo; ● indica o que está instalado
+  listar [categoria]       mostra o catálogo; ● = instalado, × = não serve aqui
   buscar TERMO             procura no catálogo
   instalar ITEM...         instala ou executa itens
   remover ITEM...          remove itens
@@ -28,14 +28,14 @@ def estilo(codigo, texto):
 
 def carregar():
     catalogo = Catalogo()
-    catalogo.aplicar_estado(catalogo.detectar_estado())
+    catalogo.aplicar_estado(catalogo.detectar_estado(), catalogo.detectar_impedimentos())
     return catalogo
 
 
 def mostrar(itens):
     for item in itens:
-        marca = estilo("32", "●") if item.instalado else "▸" if item.acao else "○"
-        print(f"  {marca} {item.id:<34} {item.nome} {estilo('2', '- ' + item.descricao)}")
+        marca = estilo("32", "●") if item.instalado else "×" if item.impedimento else "▸" if item.acao else "○"
+        print(f"  {marca} {item.id:<34} {item.nome} {estilo('2', '- ' + (item.impedimento or item.descricao))}")
 
 
 def sim(pergunta):
@@ -49,7 +49,7 @@ def executar(acao, itens, automatico=False):
     fila = pendentes(itens, acao)
     for item in itens:
         if item not in fila:
-            motivo = ("já instalado" if acao == "instalar" else
+            motivo = item.impedimento if acao == "instalar" and item.impedimento else ("já instalado" if acao == "instalar" else
                       "não instalado" if not item.instalado else "não tem remoção automática")
             print(f"  {item.nome}: {motivo}, pulando")
     if not fila:
@@ -57,7 +57,7 @@ def executar(acao, itens, automatico=False):
     if not automatico:
         print(f"\nVai {acao}:")
         for item in fila:
-            print(f"  • {item.nome}")
+            print(f"  • {item.nome}" + (f" (cerca de {tamanho_legivel(item.tamanho)})" if item.tamanho else ""))
             if acao == "instalar" and item.confirmar:
                 print(estilo("33", f"    {item.confirmar}"))
         if not sim("Continuar?"):
@@ -93,7 +93,7 @@ def menu():
             marcados = escolher(titulo, [f"{'●' if i.instalado else ' '} {i.nome} - {i.descricao}" for i in itens])
             if marcados:
                 executar("instalar", [itens[n] for n in marcados])
-                catalogo.aplicar_estado(catalogo.detectar_estado())
+                catalogo.aplicar_estado(catalogo.detectar_estado(), catalogo.detectar_impedimentos())
     except (EOFError, KeyboardInterrupt):
         print()
         return 0

@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # nome: AMD Radeon
 # descricao: Vulkan, OpenCL e aceleração de vídeo. O driver já vem no kernel
+# requer: lspci | grep -Ei 'vga|3d|display' | grep -Ei 'amd|ati '
+# requer_aviso: Nenhuma placa AMD encontrada
 # acao: sim
 # reiniciar: sim
 # palavras: amdgpu mesa

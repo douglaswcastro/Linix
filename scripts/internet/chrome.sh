@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # nome: Google Chrome
 # descricao: Navegador do Google
+# requer: test "$(dpkg --print-architecture)" = amd64
+# requer_aviso: Só existe para processadores Intel e AMD de 64 bits
 # verificar: apt_instalado google-chrome-stable
 
 instalar() {

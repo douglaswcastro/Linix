@@ -47,6 +47,9 @@ Se preferir, baixe o `linix.deb` na página de [Releases](https://github.com/dou
 - **Veja cada passo.** Um terminal dentro da janela mostra os comandos enquanto rodam. É nele que você digita a senha, que não aparece enquanto é digitada.
 - **Saiba o que já tem.** O Linix reconhece os programas instalados, mesmo os que não vieram por ele.
 - **Volte atrás.** A maioria dos itens tem o botão Remover.
+- **Mude a cara do sistema.** A tela Temas troca modo claro ou escuro, cor, janelas, ícones, ponteiro e letras, com efeito na hora e botão para desfazer.
+- **Saiba antes.** Cada item mostra o espaço que ocupa, e o que não serve para o seu computador aparece como indisponível, com o motivo.
+- **Peça ajuda com facilidade.** Cada execução fica registrada; um botão copia o texto para você colar onde precisar.
 - **Comece por um perfil.** Essencial, Jogos, Desenvolvimento e Criação já vêm prontos.
 - **Leve para outra máquina.** Pelo menu, exporte o que está instalado e abra o arquivo no outro computador.
 
@@ -67,7 +70,7 @@ linix menu                  # menu de texto
 ## Dúvidas comuns
 
 **Como atualizo o Linix?**
-Em Sistema, use "Atualizar o Linix", ou rode de novo o comando de instalação.
+O aplicativo avisa quando sai uma versão nova. Clique em Atualizar, use Sistema > "Atualizar o Linix", ou rode de novo o comando de instalação.
 
 **"Atualizar tudo" atualiza mesmo tudo?**
 Ele cobre APT, Flatpak e Snap. Os Craft Apps são baixados do GitHub e têm um item próprio: "Atualizar os Craft Apps".
@@ -77,6 +80,9 @@ Use Sistema > "Reparar pacotes" e tente de novo.
 
 **O que a "Otimização completa" faz?**
 Ajusta a memória, desliga serviços em segundo plano e muda o visual do GNOME. Ela pergunta antes quais serviços manter. Para mudar uma coisa por vez, prefira os outros itens de Sistema.
+
+**Dá para desfazer a "Otimização completa"?**
+Sim, com Sistema > "Desfazer otimização". O Linix guarda o estado anterior antes de otimizar e volta a ele. Se você otimizou em uma versão antiga, que não guardava, ele oferece voltar aos padrões do Ubuntu.
 
 **Por que o DaVinci Resolve não baixa sozinho?**
 A Blackmagic exige cadastro. Baixe o `.zip` para Linux no site dela, deixe na pasta Downloads e rode o item.

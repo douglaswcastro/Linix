@@ -2,16 +2,19 @@
 
 Nada é instalado: os testes trocam sudo e afins por versões falsas."""
 import os
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ / "app"))
-from catalogo import CHAVES, Catalogo, ler_cabecalho, pendentes  # noqa: E402
+import estado  # noqa: E402
+from catalogo import CHAVES, Catalogo, ler_cabecalho, pendentes, tamanho_legivel  # noqa: E402
 
 
 class TestCatalogo(unittest.TestCase):
@@ -84,6 +87,156 @@ class TestInterface(unittest.TestCase):
                     nome = gui.nome_do_icone(item, tema)
                     self.assertIsNotNone(nome)
                     self.assertIsNotNone(tema.load_icon(nome, 44, 0))
+
+
+class TestDisponibilidade(unittest.TestCase):
+    def test_pendentes_pula_o_que_nao_serve(self):
+        c = Catalogo()
+        vlc, gimp = c.achar("vlc"), c.achar("gimp")
+        c.aplicar_estado({"multimidia/gimp": True}, {vlc.id: "motivo", gimp.id: "motivo"})
+        self.assertEqual(vlc.impedimento, "motivo")
+        self.assertEqual(gimp.impedimento, "", "o que já está instalado continua podendo ser removido")
+        self.assertEqual(pendentes([vlc, gimp], "instalar"), [])
+        self.assertEqual(pendentes([vlc, gimp], "remover"), [gimp])
+
+    def test_requer_tem_explicacao(self):
+        for item in Catalogo().itens.values():
+            self.assertEqual("requer" in item.meta, "requer_aviso" in item.meta, item.id)
+
+    def test_tamanhos_sao_de_itens_existentes(self):
+        c = Catalogo()
+        self.assertEqual(set(c.tamanhos) - set(c.itens), set())
+        self.assertEqual((tamanho_legivel(250), tamanho_legivel(1536)), ("250 MB", "1,5 GB"))
+
+
+class TestEstado(unittest.TestCase):
+    def setUp(self):
+        pasta = tempfile.TemporaryDirectory()
+        self.addCleanup(pasta.cleanup)
+        self.pasta = Path(pasta.name)
+        ambiente = mock.patch.dict(os.environ, XDG_STATE_HOME=pasta.name, XDG_CACHE_HOME=pasta.name)
+        ambiente.start()
+        self.addCleanup(ambiente.stop)
+
+    def test_registro_esconde_a_pasta_pessoal(self):
+        texto = estado.montar_registro("Tudo pronto", "instalar", ["jogos/steam"], f"erro em {Path.home()}/x")
+        self.assertIn("erro em ~/x", texto)
+        self.assertIn("jogos/steam", texto)
+        arquivo = estado.salvar_registro(texto)
+        self.assertEqual(arquivo.read_text(), texto)
+        self.assertEqual(arquivo.stat().st_mode & 0o777, 0o600)
+
+    def test_guarda_so_os_ultimos_registros(self):
+        for n in range(40):
+            (estado.pasta_registros() / f"2020-01-01_00-00-{n:02}.txt").touch()
+        estado.salvar_registro("novo")
+        restantes = sorted(estado.pasta_registros().iterdir())
+        self.assertEqual(len(restantes), estado.MAXIMO_REGISTROS)
+        self.assertEqual(restantes[-1].read_text(), "novo")
+
+    def test_versao_nova(self):
+        (self.pasta / "linix").mkdir()
+        (self.pasta / "linix" / "ultima-versao").write_text("2.10.0")
+        with mock.patch.object(estado, "RAIZ", self.pasta):
+            self.assertEqual(estado.versao_nova("2.9.1"), "2.10.0")
+            self.assertIsNone(estado.versao_nova("2.10.0"))
+            (self.pasta / "linix" / "ultima-versao").write_text("<html>")
+            self.assertIsNone(estado.versao_nova("2.9.1"))
+
+
+class TestTemas(unittest.TestCase):
+    def setUp(self):
+        try:
+            import temas
+        except ImportError:
+            self.skipTest("PyGObject não está instalado")
+        self.t = temas
+
+    def test_familias(self):
+        self.assertEqual(self.t.familias({"Yaru-purple-dark", "Yaru", "Colloid-Dark", "Colloid-Light", "Dracula"}),
+                         ["Colloid", "Dracula", "Yaru"])
+
+    def test_variante_segue_modo_e_cor(self):
+        temas = {"Yaru", "Yaru-dark", "Yaru-purple", "Yaru-purple-dark", "Colloid-Dark", "Colloid-Light", "Dracula"}
+        for familia, escuro, cor, esperado in (
+                ("Yaru", False, "orange", "Yaru"), ("Yaru", True, "purple", "Yaru-purple-dark"),
+                ("Yaru", True, "blue", "Yaru-dark"), ("Colloid", True, "blue", "Colloid-Dark"),
+                ("Colloid", False, "blue", "Colloid-Light"), ("Dracula", False, "blue", "Dracula"),
+                ("WhiteSur", True, "blue", None)):
+            with self.subTest(familia=familia, escuro=escuro, cor=cor):
+                self.assertEqual(self.t.variante(familia, escuro, cor, temas), esperado)
+
+    def test_conjuntos_citam_itens_e_cores_que_existem(self):
+        itens = Catalogo().itens
+        for conjunto in self.t.CONJUNTOS:
+            self.assertIn(conjunto[3], self.t.CORES)
+            self.assertTrue(conjunto[7] is None or conjunto[7] in itens, conjunto[7])
+
+
+class TestOtimizacao(unittest.TestCase):
+    """Com systemctl, gsettings, dpkg-query e sudo falsos."""
+
+    def setUp(self):
+        pasta = tempfile.TemporaryDirectory()
+        self.addCleanup(pasta.cleanup)
+        self.d = Path(pasta.name)
+        falsos = {
+            "sudo": 'echo "$*" >> "$REGISTRO"',
+            "systemctl": '''case "$*" in *"is-enabled cups."*|*"--user is-enabled"*) echo enabled;;
+              *"is-enabled bluetooth."*) echo disabled;; *is-active*) echo active;;
+              *unmask*) echo "systemctl $*" >> "$REGISTRO";; *) exit 1;; esac''',
+            "gsettings": '''case "$1" in get) echo "'antes $3'";; writable) ;;
+              *) echo "gsettings $*" >> "$REGISTRO";; esac''',
+            "dpkg-query": 'if [ -e "$REGISTRO.depois" ] || [ "${@: -1}" = preload ]; then echo installed; fi',
+        }
+        (self.d / "bin").mkdir()
+        for nome, corpo in falsos.items():
+            (self.d / "bin" / nome).write_text(f"#!/bin/bash\n{corpo}\n")
+            (self.d / "bin" / nome).chmod(0o755)
+        (self.d / "log").touch()
+
+    def shell(self, comando):
+        roteiro = f'set -eo pipefail; . "{RAIZ}/lib/linix.lib.sh"; . "{RAIZ}/lib/otimizacao.sh"; {comando}'
+        r = subprocess.run(["bash", "-c", roteiro], capture_output=True, text=True, stdin=subprocess.DEVNULL,
+                           env={**os.environ, "PATH": f"{self.d}/bin:{os.environ['PATH']}", "LINIX_RAIZ": str(RAIZ),
+                                "LINIX_TMP": str(self.d), "REGISTRO": str(self.d / "log"), "LINIX_SIM": "1",
+                                "XDG_STATE_HOME": str(self.d / "estado")})
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        return r.stdout.split()
+
+    def test_listas_saem_do_script(self):
+        self.assertLessEqual({"cups", "bluetooth"}, set(self.shell("otim_servicos")))
+        self.assertIn("zram-tools", self.shell("otim_pacotes"))
+        self.assertIn("gtk-theme", self.shell("otim_ajustes"))
+        self.assertTrue(self.shell("otim_servicos_usuario"))
+
+    def test_todo_arquivo_alterado_e_restaurado(self):
+        texto = (RAIZ / "otimizar-ubuntu-geral.sh").read_text()
+        escritos = set(re.findall(r"(?:> ?|touch )(/etc/[\w./-]+)", texto))
+        self.assertEqual(escritos, set(self.shell('printf "%s\\n" "${OTIM_ARQUIVOS[@]}"')))
+
+    def test_salva_e_desfaz(self):
+        self.shell("otim_salvar")
+        self.assertEqual((self.d / "estado/linix/otimizacao/servicos").read_text().splitlines(),
+                         ["cups enabled active", "bluetooth disabled active"]
+                         if self.shell("otim_servicos").index("cups") < self.shell("otim_servicos").index("bluetooth")
+                         else ["bluetooth disabled active", "cups enabled active"])
+        (self.d / "log.depois").touch()  # a otimização instalou tudo
+        self.shell("otim_desfazer")
+        log = (self.d / "log").read_text()
+        self.assertIn("systemctl enable cups.service", log)
+        self.assertIn("systemctl start cups.service", log)
+        self.assertNotIn("bluetooth", log, "já estava desligado antes")
+        self.assertRegex(log, r"gsettings set \S+ gtk-theme 'antes gtk-theme'")
+        self.assertIn("zram-tools", log)
+        self.assertNotIn("preload", log, "já estava instalado antes")
+        self.assertFalse((self.d / "estado/linix/otimizacao").exists())
+
+    def test_desfaz_sem_registro(self):
+        self.shell("otim_desfazer")
+        log = (self.d / "log").read_text()
+        self.assertIn("systemctl preset bluetooth.service", log)
+        self.assertRegex(log, r"gsettings reset \S+ gtk-theme")
 
 
 class TestVersao(unittest.TestCase):

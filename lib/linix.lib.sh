@@ -21,7 +21,12 @@ meta() {
 }
 
 # Espera outro apt/dpkg terminar em vez de apagar os arquivos de trava.
-apt_() { sudo apt-get -o DPkg::Lock::Timeout=300 "$@"; }
+# Com LINIX_SIM=1, o debconf também não pode parar para perguntar.
+apt_() {
+  local sem_perguntas=()
+  if [ "${LINIX_SIM:-0}" = 1 ]; then sem_perguntas=(env DEBIAN_FRONTEND=noninteractive); fi
+  sudo "${sem_perguntas[@]}" apt-get -o DPkg::Lock::Timeout=300 "$@"
+}
 
 # Atualiza a lista de pacotes uma única vez por execução.
 apt_atualizar() {
