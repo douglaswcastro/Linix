@@ -3,7 +3,7 @@ name: Release
 on:
   push:
     branches: [main]
-    paths-ignore: ["**.md", "legado/**", "tests/**", ".github/**"]
+    paths-ignore: ["**.md", "tests/**", ".github/**"]
   workflow_dispatch:
 permissions:
   contents: read
