@@ -9,7 +9,7 @@ instalar() {
   apt_instalar git sassc libglib2.0-dev-bin libxml2-utils gnome-tweaks gnome-shell-extensions
   local r
   for r in gtk-theme icon-theme cursors; do clonar "https://github.com/vinceliuice/WhiteSur-$r" "$LINIX_TMP/$r"; done
-  ( cd "$LINIX_TMP/gtk-theme" && ./install.sh -d "$HOME/.themes" -c dark -c light -l )
+  ( cd "$LINIX_TMP/gtk-theme" && ./install.sh -d "$HOME/.themes" -c dark -c light )
   ( cd "$LINIX_TMP/icon-theme" && ./install.sh )
   ( cd "$LINIX_TMP/cursors" && ./install.sh )
   gset org.gnome.desktop.interface color-scheme prefer-dark

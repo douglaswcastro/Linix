@@ -1,0 +1,51 @@
+# Toda semana, confere se os programas do catálogo ainda existem na origem.
+# Problemas vão para uma issue só, que é atualizada e fechada sozinha.
+name: Catálogo
+on:
+  schedule:
+    - cron: "17 9 * * 1"
+  workflow_dispatch:
+  pull_request:
+    paths: ["scripts/**", "dev/verificar-catalogo.py", ".github/workflows/catalogo.yml"]
+permissions:
+  contents: read
+concurrency:
+  group: catalogo-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verificar:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Conferir
+        id: conferir
+        run: |
+          codigo=0
+          dev/verificar-catalogo.py > resultado.md || codigo=$?
+          cat resultado.md | tee -a "$GITHUB_STEP_SUMMARY"
+          # Vazio = o próprio verificador quebrou; isso não é problema do catálogo.
+          [ -s resultado.md ]
+          echo "codigo=$codigo" >> "$GITHUB_OUTPUT"
+      - name: Abrir, atualizar ou fechar a issue
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          CODIGO: ${{ steps.conferir.outputs.codigo }}
+        run: |
+          titulo="Catálogo: itens com problema"
+          numero="$(gh issue list --state open --author app/github-actions --limit 100 --json number,title \
+            --jq "map(select(.title == \"$titulo\"))[0].number // empty")"
+          if [ "$CODIGO" = 0 ]; then
+            [ -z "$numero" ] || gh issue close "$numero" --comment "Tudo voltou a funcionar."
+          elif [ -n "$numero" ]; then
+            gh issue edit "$numero" --body-file resultado.md
+          else
+            gh issue create --title "$titulo" --body-file resultado.md
+          fi
+      - name: No pull request, o problema aparece como falha
+        if: github.event_name == 'pull_request' && steps.conferir.outputs.codigo != '0'
+        run: exit 1

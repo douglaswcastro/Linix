@@ -25,3 +25,18 @@ jobs:
           python3 -c 'import sys; sys.path.insert(0, "/usr/share/linix/app"); import gui'
           # De novo, agora com o GTK instalado junto com o pacote.
           /usr/bin/python3 -m unittest discover tests
+      - name: Passeio pela interface
+        run: |
+          sudo apt-get install -y xvfb yaru-theme-gtk yaru-theme-icon gsettings-desktop-schemas fonts-ubuntu
+          mkdir -p falso
+          printf '#!/bin/sh\necho "sudo $*"\n' > falso/sudo
+          chmod +x falso/sudo
+          PATH="$PWD/falso:$PATH" GSETTINGS_BACKEND=memory XDG_CURRENT_DESKTOP=GNOME LANG=C.UTF-8 \
+            dbus-run-session xvfb-run -a -s "-screen 0 1280x900x24" /usr/bin/python3 tests/tela.py telas
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: telas
+          path: telas
+          if-no-files-found: ignore
+          retention-days: 14

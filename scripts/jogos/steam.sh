@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # nome: Steam
 # descricao: Loja da Valve com as bibliotecas Vulkan de 32 bits
+# requer: test "$(dpkg --print-architecture)" = amd64
+# requer_aviso: Só existe para processadores Intel e AMD de 64 bits
 # verificar: apt_instalado steam-launcher || apt_instalado steam-installer || apt_instalado steam:i386
 
 instalar() {

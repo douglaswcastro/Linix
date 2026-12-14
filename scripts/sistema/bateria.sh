@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # nome: Economia de bateria (TLP)
 # descricao: Ajustes automáticos de energia para notebook
+# requer: ls /sys/class/power_supply/BAT*
+# requer_aviso: Este computador não tem bateria
 # icone: battery-good-symbolic
 # verificar: apt_instalado tlp
 # reiniciar: sim

@@ -1,0 +1,40 @@
+# Instala e remove de verdade cada item, em máquinas descartáveis do GitHub.
+# Não é obrigatório para o merge: um site fora do ar não pode travar o projeto.
+name: Instalações
+on:
+  schedule:
+    - cron: "41 5 * * 6"
+  workflow_dispatch:
+  pull_request:
+    paths: ["scripts/**", "lib/**", "dev/testar-itens.py", ".github/workflows/instalacoes.yml"]
+permissions:
+  contents: read
+concurrency:
+  group: instalacoes-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  instalar:
+    name: ${{ matrix.categoria }} (${{ matrix.ubuntu }})
+    runs-on: ubuntu-${{ matrix.ubuntu }}
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        ubuntu: ["22.04", "24.04"]
+        categoria: [sistema, internet, multimidia, craft, escritorio, jogos, desenvolvimento, drivers, aparencia, extensoes, utilitarios]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Preparar
+        run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.*
+          sudo apt-get update
+          sudo apt-get install -y dbus-daemon flatpak gsettings-desktop-schemas python3-gi gnome-shell
+      - name: Instalar e remover
+        env:
+          LINIX_DESCARTAVEL: "1"
+          CATEGORIA: ${{ matrix.categoria }}
+          BASE: ${{ github.base_ref }}
+        run: |
+          dbus-run-session /usr/bin/python3 dev/testar-itens.py "$CATEGORIA" ${BASE:+--mudados "origin/$BASE"}

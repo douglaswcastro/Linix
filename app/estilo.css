@@ -46,3 +46,13 @@ button.suggested-action:hover { background-color: shade(@roxo, 0.88); }
 button.suggested-action:disabled { opacity: 0.5; }
 check:checked { color: white; background-color: @roxo; background-image: none; border-color: @roxo; }
 progressbar progress { background-image: linear-gradient(90deg, @roxo, @magenta, @rosa); border-color: transparent; }
+
+.aviso { color: white; padding: 8px 16px; background-image: linear-gradient(115deg, #4c2499, #8a2aa8 60%, #b8326f); }
+
+button.cartao:checked { border-color: @magenta; background-color: mix(@theme_base_color, @magenta, 0.16); color: @theme_fg_color; }
+button.bolinha { min-width: 26px; min-height: 26px; padding: 0; border-radius: 99px; background-image: none; border: 3px solid transparent; box-shadow: none; }
+button.bolinha:checked { border-color: @theme_fg_color; }
+button.bolinha:focus { border-color: alpha(@theme_fg_color, 0.5); }
+button.bolinha:checked:focus { border-color: @theme_fg_color; }
+.miniatura { min-height: 52px; padding: 10px; border-radius: 9px; border: 1px solid alpha(@theme_fg_color, 0.15); }
+.faixa { min-height: 12px; border-radius: 6px; }

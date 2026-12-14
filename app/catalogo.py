@@ -1,16 +1,20 @@
 """Lê o catálogo (scripts/<categoria>/<id>.sh) e descobre o que está instalado."""
+import json
 import os
 import re
+import shutil
 import subprocess
 import unicodedata
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 FILA = RAIZ / "lib" / "fila.sh"
+EXTENSOES = Path.home() / ".local/share/gnome-shell/extensions"
 
 CHAVES = {"nome", "descricao", "icone", "apt", "flatpak", "snap", "github", "verificar",
-          "confirmar", "reiniciar", "acao", "remover", "palavras", "destaque"}
+          "confirmar", "reiniciar", "acao", "remover", "palavras", "destaque", "requer", "requer_aviso", "extensao"}
 
 
 def normalizar(texto):
@@ -48,7 +52,9 @@ class Item:
     categoria: Categoria
     meta: dict
     removivel: bool
+    tamanho: int = 0          # MB aproximados em disco; 0 = desconhecido
     instalado: bool = False
+    impedimento: str = ""     # por que não serve para esta máquina
 
     @property
     def nome(self):
@@ -94,6 +100,8 @@ class Item:
 
     @property
     def origem(self):
+        if "extensao" in self.meta:
+            return ""  # a categoria já diz
         for chave, rotulo in (("flatpak", "Flatpak"), ("snap", "Snap"), ("apt", "APT"), ("github", "GitHub")):
             if chave in self.meta:
                 return rotulo
@@ -118,6 +126,8 @@ class Catalogo:
         self.raiz = Path(raiz)
         self.categorias = []
         self.itens = {}
+        tamanhos = self.raiz / "dados" / "tamanhos.json"
+        self.tamanhos = json.loads(tamanhos.read_text()) if tamanhos.exists() else {}
         for conf in (self.raiz / "scripts").glob("*/categoria.conf"):
             dados = dict(l.split(": ", 1) for l in conf.read_text(encoding="utf-8").splitlines() if ": " in l)
             categoria = Categoria(conf.parent.name, dados["nome"], dados["descricao"],
@@ -131,16 +141,16 @@ class Catalogo:
         self.categorias.sort(key=lambda c: c.ordem)
         self.perfis = [self._ler_perfil(p) for p in sorted((self.raiz / "perfis").glob("*.txt"))]
 
-    @staticmethod
-    def _ler_item(script, categoria):
+    def _ler_item(self, script, categoria):
         meta = ler_cabecalho(script)
         faltam = {"nome", "descricao"} - meta.keys()
         if faltam:
             raise ValueError(f"{script}: falta no cabeçalho: {', '.join(sorted(faltam))}")
-        declarativo = bool({"apt", "flatpak", "snap", "github"} & meta.keys())
+        declarativo = bool({"apt", "flatpak", "snap", "github", "extensao"} & meta.keys())
         tem_funcao = re.search(r"^remover\(\)", script.read_text(encoding="utf-8"), re.M)
         removivel = meta.get("remover") != "nao" and bool(declarativo or tem_funcao)
-        return Item(f"{categoria.id}/{script.stem}", categoria, meta, removivel)
+        ident = f"{categoria.id}/{script.stem}"
+        return Item(ident, categoria, meta, removivel, self.tamanhos.get(ident, 0))
 
     def _ler_perfil(self, caminho):
         meta = ler_cabecalho(caminho)
@@ -181,12 +191,17 @@ class Catalogo:
         flatpak = set(_linhas("flatpak", "list", "--app", "--columns=application"))
         snap = {l.split()[0] for l in _linhas("snap", "list")[1:] if l.split()}
         estado = {}
+        testes = {i.id: i.meta["verificar"] for i in self.itens.values() if "verificar" in i.meta and not i.acao}
+        with ThreadPoolExecutor(8) as grupo:
+            verificados = dict(zip(testes, grupo.map(_verificar, testes.values())))
         for item in self.itens.values():
             meta = item.meta
             if item.acao:
                 estado[item.id] = False
+            elif "extensao" in meta:
+                estado[item.id] = (EXTENSOES / meta["extensao"]).is_dir()
             elif "verificar" in meta:
-                estado[item.id] = _verificar(meta["verificar"])
+                estado[item.id] = verificados[item.id]
             else:
                 estado[item.id] = (
                     all(p in apt for p in meta.get("apt", "").split())
@@ -195,9 +210,33 @@ class Catalogo:
                     and ("snap" not in meta or meta["snap"].split()[0] in snap))
         return estado
 
-    def aplicar_estado(self, estado):
+    def detectar_impedimentos(self):
+        """{id: motivo} dos itens que não servem para este computador."""
+        motivos = {}
+        for item in self.itens.values():
+            if "requer" in item.meta and not _verificar(item.meta["requer"]):
+                motivos[item.id] = item.meta.get("requer_aviso", "Não serve para este computador")
+            elif "extensao" in item.meta and not shutil.which("gnome-extensions"):
+                motivos[item.id] = "Só funciona no GNOME"
+        pacotes = {p for i in self.itens.values() for p in i.meta.get("apt", "").split()}
+        disponiveis, atual = set(), None
+        for linha in _linhas("apt-cache", "policy", *sorted(pacotes)):
+            if linha.endswith(":") and " " not in linha:
+                atual = linha[:-1]
+            elif linha.startswith("Candidate:") and "(none)" not in linha:
+                disponiveis.add(atual)
+        # Logo após formatar, a lista de pacotes pode estar vazia: aí não dá para concluir nada.
+        if len(disponiveis) > len(pacotes) / 2:
+            for item in self.itens.values():
+                if set(item.meta.get("apt", "").split()) - disponiveis:
+                    motivos.setdefault(item.id, "Não disponível para esta versão do Ubuntu")
+        return motivos
+
+    def aplicar_estado(self, estado, impedimentos=None):
         for ident, instalado in estado.items():
             self.itens[ident].instalado = instalado
+        for item in self.itens.values():
+            item.impedimento = "" if item.instalado else (impedimentos or {}).get(item.id, "")
 
 
 def _linhas(*comando):
@@ -220,11 +259,15 @@ def _verificar(teste):
 
 
 def pendentes(itens, acao):
-    """Tira da fila o que já está no estado pedido, preservando a ordem."""
+    """Tira da fila o que já está no estado pedido ou não serve, preservando a ordem."""
     if acao == "instalar":
-        return [i for i in itens if not i.instalado]
+        return [i for i in itens if not i.instalado and not i.impedimento]
     return [i for i in itens if i.instalado and i.removivel]
 
 
 def comando_fila(acao, itens):
     return ["bash", str(FILA), acao, *(i.id for i in itens)]
+
+
+def tamanho_legivel(mb):
+    return f"{mb / 1024:.1f} GB".replace(".", ",") if mb >= 1024 else f"{mb} MB"

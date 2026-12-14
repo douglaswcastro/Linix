@@ -27,10 +27,13 @@ Crie `scripts/<categoria>/<id>.sh`. Ele aparece sozinho no app. Para um programa
 |---|---|
 | `nome`, `descricao` | Obrigatórias |
 | `apt`, `flatpak`, `snap` | Pacotes; geram instalar, remover e detectar automaticamente |
+| `extensao` | UUID em [extensions.gnome.org](https://extensions.gnome.org): instala a versão certa para o GNOME da máquina. Pacotes de que ela precisa vão em `apt` |
 | `github` | `dono/repo pacote`: instala o `.deb` da última release, conferindo o `SHA256SUMS.txt` |
 | `verificar` | Comando que retorna 0 se o item está instalado |
 | `confirmar` | Aviso mostrado antes de instalar |
 | `reiniciar: sim` | Avisa que é preciso reiniciar |
+| `requer` | Comando que retorna 0 se o item serve para o computador, como `test -d /sys/...`. Pacotes `apt` que não existem na versão do Ubuntu já são percebidos sem isso |
+| `requer_aviso` | Motivo mostrado quando `requer` falha |
 | `acao: sim` | Ação avulsa, como limpeza; nunca fica "instalada" |
 | `destaque: sim` | Coloca o item no topo da categoria, com fundo colorido |
 | `remover: nao` | Esconde o botão Remover |
@@ -49,6 +52,22 @@ dev/baixar-icones.py
 
 Para os demais, acrescente antes a origem em `ORIGENS`, no próprio script. Os arquivos ficam em `dados/icones/` e vão junto no pacote.
 
+### Tamanho
+
+O espaço que cada item ocupa fica em `dados/tamanhos.json`. Para atualizar, rode `dev/medir-tamanhos.py`; ele só consulta, não instala nada. Sem medida, o item aparece sem tamanho.
+
+## O que roda no GitHub
+
+| Workflow | Quando | O que faz |
+|---|---|---|
+| **Testes** | todo pull request | testes, ShellCheck, instalação do `.deb` e um passeio pela interface. As imagens das telas ficam no artefato `telas` |
+| **Instalações** | pull requests que mudam `scripts/` ou `lib/`, e todo sábado | instala e remove de verdade os itens no Ubuntu 22.04 e 24.04. O resultado de cada um fica no resumo da execução |
+| **Catálogo** | pull requests que mudam `scripts/`, e toda segunda | confere se pacotes e links ainda existem. Na execução semanal, abre a issue "Catálogo: itens com problema" e a fecha quando tudo volta |
+
+Só **Testes** é obrigatório para o merge. Os outros dependem de sites de terceiros, que às vezes caem.
+
+`dev/testar-itens.py` instala e remove programas de verdade. Não rode no seu computador.
+
 ## Estrutura
 
 ```
@@ -60,7 +79,7 @@ perfis/         listas prontas de itens
 empacotar.sh    gera o .deb
 instalar.sh     instala a última release
 dados/          logo, ícones dos programas e atalho do menu
-dev/            cálculo da versão das releases e download de ícones
+dev/            versão das releases, ícones, tamanhos e verificação do catálogo
 ```
 
 ## Releases automáticas
