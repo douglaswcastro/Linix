@@ -32,6 +32,10 @@ class TestCatalogo(unittest.TestCase):
             if "github" in item.meta:
                 self.assertRegex(item.meta["github"], r"^[\w-]+/[\w-]+ [a-z][a-z0-9-]+$", item.id)
 
+    def test_destaque_vem_primeiro(self):
+        craft = next(c for c in self.c.categorias if c.id == "craft")
+        self.assertEqual(craft.itens[0].id, "craft/atualizar")
+
     def test_sintaxe_bash(self):
         for s in [*RAIZ.glob("scripts/*/*.sh"), *RAIZ.glob("lib/*.sh"), *RAIZ.glob("*.sh")]:
             with self.subTest(s.name):

@@ -423,6 +423,8 @@ class Janela(Gtk.ApplicationWindow):
     def _cartao_item(self, item):
         linha = Gtk.Box(spacing=12)
         linha.get_style_context().add_class("cartao")
+        if item.destaque:
+            linha.get_style_context().add_class("destaque")
         marca = Gtk.CheckButton(valign=Gtk.Align.CENTER, active=item.id in self.selecao,
                                 sensitive=not item.instalado, tooltip_text=f"Selecionar {item.nome}")
         marca.get_accessible().set_name(f"Selecionar {item.nome}")
@@ -455,6 +457,8 @@ class Janela(Gtk.ApplicationWindow):
             texto = "Remover" if item.instalado else "Executar" if item.acao else "Instalar"
             botao = Gtk.Button(label=texto, valign=Gtk.Align.CENTER, sensitive=self.detectado)
             botao.connect("clicked", lambda *_: self.executar(acao, [item]))
+            if item.destaque:
+                botao.get_style_context().add_class("claro")
             linha.pack_end(botao, False, False, 0)
         filho = Gtk.FlowBoxChild(can_focus=False)
         filho.add(linha)

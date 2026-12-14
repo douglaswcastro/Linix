@@ -10,7 +10,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 FILA = RAIZ / "lib" / "fila.sh"
 
 CHAVES = {"nome", "descricao", "icone", "apt", "flatpak", "snap", "github", "verificar",
-          "confirmar", "reiniciar", "acao", "remover", "palavras"}
+          "confirmar", "reiniciar", "acao", "remover", "palavras", "destaque"}
 
 
 def normalizar(texto):
@@ -64,6 +64,10 @@ class Item:
         return self.meta.get("acao") == "sim"
 
     @property
+    def destaque(self):
+        return self.meta.get("destaque") == "sim"
+
+    @property
     def reiniciar(self):
         return self.meta.get("reiniciar") == "sim"
 
@@ -105,7 +109,7 @@ class Catalogo:
                 item = self._ler_item(script, categoria)
                 categoria.itens.append(item)
                 self.itens[item.id] = item
-            categoria.itens.sort(key=lambda i: normalizar(i.nome))
+            categoria.itens.sort(key=lambda i: (not i.destaque, normalizar(i.nome)))
             self.categorias.append(categoria)
         self.categorias.sort(key=lambda c: c.ordem)
         self.perfis = [self._ler_perfil(p) for p in sorted((self.raiz / "perfis").glob("*.txt"))]

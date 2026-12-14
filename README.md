@@ -65,6 +65,7 @@ Crie `scripts/<categoria>/<id>.sh`. Ele aparece sozinho no app. Para um programa
 | `confirmar` | Aviso mostrado antes de instalar |
 | `reiniciar: sim` | Avisa que é preciso reiniciar |
 | `acao: sim` | Ação avulsa, como limpeza; nunca fica "instalada" |
+| `destaque: sim` | Coloca o item no topo da categoria, com fundo colorido |
 | `remover: nao` | Esconde o botão Remover |
 | `icone` | Ícone do tema; sem ela, usa o do programa ou a inicial |
 | `palavras` | Termos extras para a busca |

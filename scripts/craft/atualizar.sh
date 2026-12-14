@@ -3,6 +3,7 @@
 # descricao: Traz para a última versão os que já estão instalados
 # icone: software-update-available-symbolic
 # acao: sim
+# destaque: sim
 
 # Estes apps não têm repositório APT, então o "Atualizar tudo" não os alcança.
 instalar() {
