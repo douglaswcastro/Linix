@@ -141,12 +141,16 @@ class TestEstado(unittest.TestCase):
         self.assertEqual(restantes[-1].read_text(), "novo")
 
     def test_versao_nova(self):
-        (self.pasta / "linix").mkdir()
-        (self.pasta / "linix" / "ultima-versao").write_text("2.10.0")
-        with mock.patch.object(estado, "RAIZ", self.pasta):
+        with mock.patch.object(estado, "RAIZ", self.pasta), \
+                mock.patch.object(estado.urllib.request, "urlopen") as abrir:
+            resposta = abrir.return_value.__enter__.return_value
+            resposta.url = "https://github.com/douglaswcastro/Linix/releases/tag/v2.10.0"
             self.assertEqual(estado.versao_nova("2.9.1"), "2.10.0")
             self.assertIsNone(estado.versao_nova("2.10.0"))
-            (self.pasta / "linix" / "ultima-versao").write_text("<html>")
+            self.assertEqual(abrir.call_count, 2)  # consulta toda vez, sem guardar a resposta
+            resposta.url = "https://github.com/login"
+            self.assertIsNone(estado.versao_nova("2.9.1"))
+            abrir.side_effect = OSError
             self.assertIsNone(estado.versao_nova("2.9.1"))
 
 
