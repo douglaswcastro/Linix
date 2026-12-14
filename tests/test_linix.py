@@ -69,6 +69,23 @@ class TestCatalogo(unittest.TestCase):
             self.assertEqual(self.c.ler_lista(f.name), (itens, []))
 
 
+class TestInterface(unittest.TestCase):
+    def test_gtk_encontra_os_icones(self):
+        try:
+            import gui
+        except (ImportError, ValueError):
+            self.skipTest("GTK 3 e VTE não estão instalados")
+        tema = gui.Gtk.IconTheme()
+        for pasta in gui.PASTAS_ICONES:
+            tema.append_search_path(str(pasta))
+        for item in Catalogo().itens.values():
+            if not item.icone_simbolico:
+                with self.subTest(item.id):
+                    nome = gui.nome_do_icone(item, tema)
+                    self.assertIsNotNone(nome)
+                    self.assertIsNotNone(tema.load_icon(nome, 44, 0))
+
+
 class TestVersao(unittest.TestCase):
     def proxima(self, tag, *commits, arquivo="2.0.0"):
         with tempfile.TemporaryDirectory() as d:

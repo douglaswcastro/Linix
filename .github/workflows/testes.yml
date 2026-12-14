@@ -23,3 +23,5 @@ jobs:
           linix perfis
           linix listar
           python3 -c 'import sys; sys.path.insert(0, "/usr/share/linix/app"); import gui'
+          # De novo, agora com o GTK instalado junto com o pacote.
+          /usr/bin/python3 -m unittest discover tests
