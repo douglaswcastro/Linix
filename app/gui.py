@@ -54,13 +54,13 @@ def emblema(categoria, letra=None, lado=44, icone=None):
 
 
 def icone_item(item):
-    """Ícone real do programa, se o tema tiver; senão, a inicial colorida."""
-    meta = item.meta
-    if meta.get("icone", "").endswith("-symbolic"):
-        return emblema(item.categoria, icone=meta["icone"])
-    nomes = [meta.get("icone", ""), meta.get("flatpak", ""), item.id.split("/")[1],
-             *meta.get("snap", "").split()[:1], *meta.get("apt", "").split()[:1]]
+    """Ícone do programa instalado; senão, o que vem com o Linix; senão, a inicial."""
     tema = Gtk.IconTheme.get_default()
+    if item.icone_simbolico:
+        # Sem o símbolo neste tema, emblema() usa o da categoria.
+        return emblema(item.categoria, icone=item.icone_simbolico if tema.has_icon(item.icone_simbolico) else None)
+    meta = item.meta
+    nomes = [meta.get("icone", ""), meta.get("flatpak", ""), item.nome_icone]
     for nome in filter(None, nomes):
         if tema.has_icon(nome):
             imagem = Gtk.Image.new_from_icon_name(nome, Gtk.IconSize.DIALOG)
@@ -752,7 +752,8 @@ class Aplicativo(Gtk.Application):
         css.load_from_path(str(AQUI / "estilo.css"))
         Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), css,
                                                  Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
-        Gtk.IconTheme.get_default().append_search_path(str(RAIZ / "dados"))
+        for pasta in (RAIZ / "dados", RAIZ / "dados" / "icones"):
+            Gtk.IconTheme.get_default().append_search_path(str(pasta))
         Gtk.Window.set_default_icon_name(APP_ID)
 
     def do_activate(self):

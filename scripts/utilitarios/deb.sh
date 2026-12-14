@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # nome: Instalar arquivo .deb
 # descricao: Escolha um .deb do computador e instale com as dependências
+# icone: package-x-generic-symbolic
 # acao: sim
 
 instalar() {

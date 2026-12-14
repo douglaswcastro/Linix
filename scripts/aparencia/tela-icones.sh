@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # nome: Ícones Tela
 # descricao: Ícones planos e coloridos
+# icone: view-app-grid-symbolic
 # verificar: ls -d "$HOME"/.local/share/icons/Tela*
 
 instalar() {

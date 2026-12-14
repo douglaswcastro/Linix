@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # nome: Atualizar firmware
 # descricao: BIOS, SSD e periféricos compatíveis com o fwupd
+# icone: application-x-firmware-symbolic
 # acao: sim
 # reiniciar: sim
 # confirmar: Mantenha o notebook na tomada e não desligue durante a atualização de firmware.

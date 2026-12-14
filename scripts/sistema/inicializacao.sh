@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # nome: Inicialização mais rápida
 # descricao: Não espera a rede ficar pronta para terminar o boot
+# icone: system-shutdown-symbolic
 # verificar: test "$(systemctl is-enabled NetworkManager-wait-online.service)" = disabled
 
 instalar() { sudo systemctl disable NetworkManager-wait-online.service; }

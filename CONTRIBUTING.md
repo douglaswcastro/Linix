@@ -34,10 +34,20 @@ Crie `scripts/<categoria>/<id>.sh`. Ele aparece sozinho no app. Para um programa
 | `acao: sim` | Ação avulsa, como limpeza; nunca fica "instalada" |
 | `destaque: sim` | Coloca o item no topo da categoria, com fundo colorido |
 | `remover: nao` | Esconde o botão Remover |
-| `icone` | Ícone do tema; sem ela, usa o do programa ou a inicial |
+| `icone` | Nome de um ícone do tema. Para ajustes sem marca, use um terminado em `-symbolic` |
 | `palavras` | Termos extras para a busca |
 
 Se precisar de mais, defina `instalar()` e `remover()` no arquivo, usando as funções de [lib/linix.lib.sh](lib/linix.lib.sh). Uma categoria nova é uma pasta com `categoria.conf`. Um perfil é um `.txt` em `perfis/` com um id por linha, como `jogos/steam`.
+
+### Ícone
+
+Todo item precisa de um ícone, e os testes cobram isso. Para itens com `flatpak:`, basta rodar:
+
+```bash
+dev/baixar-icones.py
+```
+
+Para os demais, acrescente antes a origem em `ORIGENS`, no próprio script. Os arquivos ficam em `dados/icones/` e vão junto no pacote.
 
 ## Estrutura
 
@@ -50,7 +60,8 @@ perfis/         listas prontas de itens
 legado/         scripts da versão 1, só para consulta
 empacotar.sh    gera o .deb
 instalar.sh     instala a última release
-dev/            cálculo da versão das releases
+dados/          logo, ícones dos programas e atalho do menu
+dev/            cálculo da versão das releases e download de ícones
 ```
 
 ## Releases automáticas

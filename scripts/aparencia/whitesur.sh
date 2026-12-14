@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # nome: WhiteSur (estilo macOS)
 # descricao: Tema, ícones e cursor inspirados no macOS
+# icone: preferences-desktop-appearance-symbolic
 # palavras: mac apple
 # verificar: test -d "$HOME/.themes/WhiteSur-Dark"
 

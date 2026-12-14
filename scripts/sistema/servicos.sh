@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # nome: Escolher serviços
 # descricao: Liga ou desliga impressora, Bluetooth e outros, um por um
+# icone: preferences-system-symbolic
 # acao: sim
 # palavras: cups bluetooth
 # confirmar: Para cada serviço, responda s para mudar ou Enter para deixar como está. Não desligue o Bluetooth se usa teclado ou mouse sem fio.

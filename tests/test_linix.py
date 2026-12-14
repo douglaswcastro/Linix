@@ -36,6 +36,11 @@ class TestCatalogo(unittest.TestCase):
         craft = next(c for c in self.c.categorias if c.id == "craft")
         self.assertEqual(craft.itens[0].id, "craft/atualizar")
 
+    def test_todo_item_tem_icone(self):
+        for item in self.c.itens.values():
+            with self.subTest(item.id):
+                self.assertTrue(item.icone_simbolico or item.icone_proprio, "rode dev/baixar-icones.py")
+
     def test_sintaxe_bash(self):
         for s in [*RAIZ.glob("scripts/*/*.sh"), *RAIZ.glob("lib/*.sh"), *RAIZ.glob("*.sh")]:
             with self.subTest(s.name):
