@@ -38,7 +38,7 @@ Se preferir, baixe o `linix.deb` na página de [Releases](https://github.com/dou
 | **Craft Apps** | FilmCraft, PhotoCraft, WordCraft, MailCraft e o resto da suíte do ArtCraft |
 | **Escritório** | LibreOffice, ONLYOFFICE, Thunderbird, Obsidian |
 | **Jogos** | Steam, Heroic, Epic Games Launcher, EA app, Ubisoft Connect, Battle.net, Lutris, Wine, MangoHud |
-| **Desenvolvimento** | VS Code, Cursor, Claude Code, Python, Node.js, Rust, Docker |
+| **Desenvolvimento** | VS Code, Cursor, Claude Code e Claude Desktop, Python, Node.js, Rust, Docker |
 | **Drivers** | NVIDIA, AMD, firmware |
 | **Aparência** | WhiteSur, Catppuccin, Tokyo Night, Nordic, ícones Papirus e Colloid, ponteiro Bibata |
 | **Extensões e widgets** | relógio e clima na área de trabalho, Vitals, Blur my Shell, Dash to Panel, GSConnect |

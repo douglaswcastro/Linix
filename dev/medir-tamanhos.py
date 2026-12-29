@@ -18,6 +18,7 @@ from catalogo import Catalogo  # noqa: E402
 
 # Itens com instalar() próprio: pacotes do APT que representam o que eles trazem.
 APT = {
+    "desenvolvimento/claude-code": "claude-desktop",
     "desenvolvimento/docker": "docker.io docker-compose-v2", "desenvolvimento/dotnet": "dotnet-sdk-10.0",
     "desenvolvimento/github-cli": "gh", "desenvolvimento/node": "nodejs", "desenvolvimento/vscode": "code",
     "desenvolvimento/zsh": "zsh", "jogos/steam": "steam-installer", "jogos/wine": "wine winetricks",
