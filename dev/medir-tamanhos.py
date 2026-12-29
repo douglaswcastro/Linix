@@ -30,8 +30,10 @@ DEB = {
     "jogos/epic-games": "https://launcher-public-service-prod06.ol.epicgames.com/launcher/api/installer/"
                         "download/EpicGamesLauncher-x86_64.deb",
 }
-# Sem fonte que dê para consultar: o EA app e o Proton baixam o resto ao instalar.
-FIXOS = {"jogos/ea-app": 2600}
+# Sem fonte que dê para consultar: as lojas e o Proton baixam o resto ao instalar.
+# Bottles, GE-Proton e steamrt4 (2887 MB) são das três lojas com Proton e não podem contar três vezes:
+# entram só no EA app. Por isso o "confirmar" das outras avisa dos 3 GB.
+FIXOS = {"jogos/ea-app": 4490, "jogos/ubisoft-connect": 1200, "jogos/battlenet": 1500}
 UNIDADE = {"B": 1e-6, "kB": 1e-3, "MB": 1, "GB": 1e3}
 
 

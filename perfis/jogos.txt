@@ -8,4 +8,6 @@ jogos/wine
 jogos/mangohud
 jogos/gamemode
 internet/discord
+jogos/ubisoft-connect
 jogos/ea-app
+jogos/battlenet

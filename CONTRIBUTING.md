@@ -40,7 +40,7 @@ Crie `scripts/<categoria>/<id>.sh`. Ele aparece sozinho no app. Para um programa
 | `icone` | Nome de um ícone do tema. Para ajustes sem marca, use um terminado em `-symbolic` |
 | `palavras` | Termos extras para a busca |
 
-Se precisar de mais, defina `instalar()` e `remover()` no arquivo, usando as funções de [lib/linix.lib.sh](lib/linix.lib.sh). Uma categoria nova é uma pasta com `categoria.conf`. Um perfil é um `.txt` em `perfis/` com um id por linha, como `jogos/steam`.
+Se precisar de mais, defina `instalar()` e `remover()` no arquivo, usando as funções de [lib/linix.lib.sh](lib/linix.lib.sh). Para lojas de Windows que rodam com o Proton, há funções prontas em [lib/proton.sh](lib/proton.sh). Uma categoria nova é uma pasta com `categoria.conf`. Um perfil é um `.txt` em `perfis/` com um id por linha, como `jogos/steam`.
 
 ### Ícone
 

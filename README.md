@@ -37,7 +37,7 @@ Se preferir, baixe o `linix.deb` na página de [Releases](https://github.com/dou
 | **Multimídia e criação** | codecs, VLC, Spotify, GIMP, Blender, OBS, DaVinci Resolve |
 | **Craft Apps** | FilmCraft, PhotoCraft, WordCraft, MailCraft e o resto da suíte do ArtCraft |
 | **Escritório** | LibreOffice, ONLYOFFICE, Thunderbird, Obsidian |
-| **Jogos** | Steam, Heroic, Epic Games Launcher, EA app, Lutris, Wine, MangoHud |
+| **Jogos** | Steam, Heroic, Epic Games Launcher, EA app, Ubisoft Connect, Battle.net, Lutris, Wine, MangoHud |
 | **Desenvolvimento** | VS Code, Cursor, Claude Code, Python, Node.js, Rust, Docker |
 | **Drivers** | NVIDIA, AMD, firmware |
 | **Aparência** | WhiteSur, Catppuccin, Tokyo Night, Nordic, ícones Papirus e Colloid, ponteiro Bibata |
@@ -90,8 +90,10 @@ Sim, com Sistema > "Desfazer otimização". O Linix guarda o estado anterior ant
 **Por que o DaVinci Resolve não baixa sozinho?**
 A Blackmagic exige cadastro. Baixe o `.zip` para Linux no site dela, deixe na pasta Downloads e rode o item.
 
-**O EA app funciona no Linux?**
-A EA não oferece versão para Linux: o Linix roda a de Windows com o Proton, pelo Bottles. Pode parar depois de uma atualização da EA, e jogos com o anticheat dela não abrem. Ao remover, os jogos ficam, a menos que você responda que quer apagá-los.
+**EA app, Ubisoft Connect e Battle.net funcionam no Linux?**
+Nenhum tem versão para Linux: o Linix roda a de Windows com o Proton, pelo Bottles. Podem parar depois de uma atualização da loja, e jogos com anticheat podem não abrir. No fim da instalação do Battle.net aparece a janela de login, que o Linix fecha sozinho; entre depois, pelo menu. Ao remover, os jogos ficam, a menos que você responda que quer apagá-los.
+
+O Ubisoft Connect não está disponível do Ubuntu 24.04 ao 25.10 (nem em derivados deles, como o Linux Mint 22). Nessas versões o sistema não consegue conferir se o instalador é mesmo da Ubisoft, e o Linix não roda um programa sem essa conferência.
 
 **Como desinstalo o Linix?**
 Com `sudo apt remove linix`. Os programas que você instalou por ele continuam no sistema.

@@ -1,11 +1,13 @@
 """Rode com: python3 -m unittest discover tests
 
 Nada é instalado: os testes trocam sudo e afins por versões falsas."""
+import hashlib
 import os
 import pty
 import re
 import signal
 import shutil
+import ssl
 import subprocess
 import sys
 import tempfile
@@ -78,8 +80,9 @@ class TestCatalogo(unittest.TestCase):
         itens, desconhecidos = self.c.ler_lista(RAIZ / "perfis/jogos.txt")
         self.assertEqual(desconhecidos, [])
         self.assertEqual([i.id.split("/")[1] for i in itens], ["steam", "protonup", "heroic", "epic-games", "wine",
-                                                              "mangohud", "gamemode", "discord", "ea-app"])
-        for ident in ("jogos/epic-games", "jogos/ea-app"):
+                                                              "mangohud", "gamemode", "discord",
+                                                              "ubisoft-connect", "ea-app", "battlenet"])
+        for ident in ("jogos/epic-games", "jogos/ubisoft-connect", "jogos/ea-app", "jogos/battlenet"):
             self.assertGreater(self.c.itens[ident].tamanho, 0, ident)
 
     def test_perfil_ida_e_volta(self):
@@ -306,8 +309,13 @@ def criar_falsos(pasta, falsos):
         (pasta / nome).chmod(0o755)
 
 
-ASSINANTE_ANTIGO = "/C=US/L=Redwood City/O=Electronic Arts, Inc./OU=EAC/CN=Electronic Arts, Inc."
-ASSINANTE_NOVO = r"CN=Electronic Arts\, Inc.,OU=EAC,O=Electronic Arts\, Inc.,L=Redwood City,C=US"
+def assinante_antigo(empresa):
+    return f"/C=US/L=Redwood City/O={empresa}/OU=EAC/CN={empresa}"
+
+
+def assinante_novo(empresa):
+    escapada = empresa.replace(",", "\\,")
+    return f"CN={escapada},OU=EAC,O={escapada},L=Redwood City,C=US"
 
 
 class ComFalsos(unittest.TestCase):
@@ -364,142 +372,221 @@ class TestEpic(ComFalsos):
         self.assertEqual(self.log(), "")
 
 
-class TestEaApp(ComFalsos):
+class LojaComProton:
+    """Cenários que valem para as três lojas de Windows. As classes abaixo dizem qual é a loja."""
+
     FALSOS = {
         **ComFalsos.FALSOS,
         "dpkg": "echo amd64",
         "notify-send": 'echo "notify-send $*" >> "$REGISTRO"',
-        "osslsigncode": """printf "Signer's certificate:\\n\\tSigner #0:\\n\\t\\tSubject: %s\\n" "$ASSINANTE"
+        "osslsigncode": """echo "osslsigncode $*" >> "$REGISTRO"
+            printf "Signer's certificate:\\n\\tSigner #0:\\n\\t\\tSubject: %s\\n" "$ASSINANTE"
+            if [ -n "${FORJADO:-}" ]; then
+              printf "\\tText description: x\\nSigner's certificate:\\n\\t\\tSubject: %s\\n" "$FORJADO"
+            fi
             exit "${ASSINATURA:-0}"
             """,
-        # Faz o papel do instalador: cria o EA app no prefixo recebido.
+        # Faz o papel do instalador: cria o programa no prefixo recebido. Com CLIENTE, também abre um
+        # processo fora da própria árvore, como o flatpak-portal faz.
         "flatpak": """[ "$1" != info ] || exit "${SEM_BOTTLES:-0}"
             [ "$1" = run ] || exit 0
             echo "flatpak $*" >> "$REGISTRO"
             for a; do case $a in --env=WINEPREFIX=*) p=${a#*WINEPREFIX=} ;; esac; done
-            case "$*" in *EAX_LAUNCH_CLIENT=0) ;; *) exit 0 ;; esac
-            d="$p/drive_c/Program Files/Electronic Arts/EA Desktop/EA Desktop"
-            mkdir -p "$d"; touch "$d/EALauncher.exe"
-            if [ -n "${DEMORAR:-}" ]; then sleep "$DEMORAR"; fi
+            case "$*" in *-instalador.*.exe*) ;; *) exit 0 ;; esac
+            mkdir -p "$p/drive_c"
+            if [ -z "${SEM_PROGRAMA:-}" ]; then
+              IFS=: read -ra arquivos <<< "$CRIAR"
+              for a in "${arquivos[@]}"; do mkdir -p "$(dirname "$p/$a")"; touch "$p/$a"; done
+            fi
+            if [ -n "${CLIENTE:-}" ]; then
+              WINEPREFIX="$p/pfx/" setsid "$CLIENTE" >/dev/null 2>&1 </dev/null &
+            fi
+            if [ -n "${DEMORAR:-}" ]; then
+              # Como o bwrap, leva junto o que está dentro dele (o "&" nasce ignorando o Ctrl+C).
+              trap 'kill $s 2>/dev/null; exit 143' HUP INT TERM
+              sleep "$DEMORAR" >/dev/null 2>&1 & s=$!
+              wait $s
+            fi
             exit "${CODIGO:-0}"
             """,
     }
 
     def setUp(self):
         super().setUp()
-        self.env["ASSINANTE"] = ASSINANTE_NOVO
-        self.prefixo = self.casa / "Games/umu/linix-ea-app"
-        self.atalho = self.casa / ".local/share/applications/linix-ea-app.desktop"
-        self.abrir = self.casa / ".local/share/linix/ea-app"
+        self.env.update(ASSINANTE=assinante_novo(self.EMPRESA), CRIAR=":".join(self.ARQUIVOS),
+                        LINIX_BNET_ESPERA="0.2", LINIX_BNET_INTERVALO="0.1")
+        self.prefixo = self.casa / f"Games/umu/linix-{self.ID}"
+        self.atalho = self.casa / f".local/share/applications/linix-{self.ID}.desktop"
+        self.abrir = self.casa / f".local/share/linix/{self.ID}"
+        self.programa = self.prefixo / self.ARQUIVOS[0]
+        self.addCleanup(self.matar_sobras)
+
+    def vivos(self):
+        """PIDs de tudo o que nasceu neste teste: todos herdam o HOME temporário."""
+        marca = f"HOME={self.casa}".encode()
+        achados = []
+        for ambiente in Path("/proc").glob("[0-9]*/environ"):
+            try:
+                if marca in ambiente.read_bytes().split(b"\0"):
+                    achados.append(int(ambiente.parent.name))
+            except OSError:
+                pass
+        return achados
+
+    def matar_sobras(self):
+        for pid in self.vivos():
+            try:
+                os.kill(pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+
+    def assertSemProcessos(self):
+        limite = time.monotonic() + 10
+        while self.vivos():
+            self.assertLess(time.monotonic(), limite, "sobrou processo")
+            time.sleep(0.05)
 
     def instalar(self, **env):
-        return self.item("instalar", "jogos/ea-app", **env)
+        return self.item("instalar", f"jogos/{self.ID}", **env)
 
     def sobras(self):
         return list(self.casa.glob("Games/umu/*.exe"))
 
     def test_sucesso_cria_atalho_e_wrapper(self):
-        for assinante, codigo in ((ASSINANTE_NOVO, "0"), (ASSINANTE_ANTIGO, "3")):
-            with self.subTest(codigo=codigo):
-                r = self.instalar(ASSINANTE=assinante, CODIGO=codigo)
+        for assinante in (assinante_novo(self.EMPRESA), assinante_antigo(self.EMPRESA)):
+            with self.subTest(assinante):
+                r = self.instalar(ASSINANTE=assinante)
                 self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
                 self.assertIn(f'Exec="{self.abrir}"', self.atalho.read_text())
                 self.assertTrue(os.access(self.abrir, os.X_OK))
                 self.assertEqual(self.sobras(), [])
-        verificar = Catalogo().itens["jogos/ea-app"].meta["verificar"]
+        verificar = Catalogo().itens[f"jogos/{self.ID}"].meta["verificar"]
         self.assertEqual(subprocess.run(["bash", "-c", verificar], env=self.env).returncode, 0)
+        subprocess.run([str(self.abrir)], env=self.env, check=True)
+        self.assertTrue(self.log().splitlines()[-1].endswith(f"com.usebottles.bottles {self.programa}"))
 
-    def test_sem_o_bottles_continua_instalado_e_removivel(self):
+    def test_cada_loja_liga_os_proprios_ajustes(self):
         self.assertEqual(self.instalar().returncode, 0)
-        catalogo = Catalogo()
-        ea = catalogo.itens["jogos/ea-app"]
-        with mock.patch.dict(os.environ, {**self.env, "SEM_BOTTLES": "1"}):
-            instalado = subprocess.run(["bash", "-c", ea.meta["verificar"]]).returncode == 0
-        catalogo.aplicar_estado({ea.id: instalado})
-        self.assertEqual(pendentes([ea], "remover"), [ea])
-        r = self.item("remover", "jogos/ea-app", SEM_BOTTLES="1")
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertFalse(self.atalho.exists())
-        self.assertTrue(self.prefixo.is_dir())
-        self.assertIn(f'rm -rf "{self.prefixo}"', r.stdout)
+        subprocess.run([str(self.abrir)], env=self.env, check=True)
+        execucoes = [l for l in self.log().splitlines() if l.startswith("flatpak run")]
+        self.assertEqual(len(execucoes), 2)  # instalação e atalho
+        for linha in execucoes:
+            self.assertIn(f"--env=STORE={self.LOJA} ", linha)
+            self.assertIn(f"--env=WINEPREFIX={self.prefixo} ", linha)
 
-    def test_wrapper_diz_o_que_fazer(self):
+    def test_so_a_ubisoft_usa_o_certificado_proprio(self):
         self.assertEqual(self.instalar().returncode, 0)
-        for env, orientacao in (({"SEM_BOTTLES": "1"}, "Instale o Bottles pelo Linix"),
-                                ({}, "Remova o EA app pelo Linix e instale de novo")):
-            with self.subTest(orientacao):
-                if not env:
-                    next(self.prefixo.rglob("EALauncher.exe")).unlink()
-                (self.d / "log").write_text("")
-                r = subprocess.run([str(self.abrir)], env={**self.env, **env}, capture_output=True, text=True)
-                self.assertEqual(r.returncode, 1)
-                self.assertIn(orientacao, r.stderr)
-                self.assertIn(orientacao, self.log())
-                self.assertNotIn("flatpak run", self.log())
-
-    def test_demora_demais_tem_mensagem_propria(self):
-        r = self.instalar(CODIGO="124")
-        self.assertNotEqual(r.returncode, 0)
-        self.assertIn("demorou demais (limite de 30 minutos)", r.stderr)
-        self.assertFalse(self.prefixo.exists())
-
-    def test_variaveis_do_ambiente_nao_mandam_no_trap(self):
-        alheio = self.d / "alheio"
-        alheio.touch()
-        self.prefixo.mkdir(parents=True)
-        self.assertNotEqual(self.instalar(CODIGO="1", EA_PREFIXO_NOVO="1", EA_EXE=str(alheio)).returncode, 0)
-        self.assertTrue(alheio.exists())
-        self.assertTrue(self.prefixo.is_dir())
+        proprio = RAIZ / "dados/certificados/microsoft-identidade-2020.pem"
+        ca = str(proprio) if self.ID == "ubisoft-connect" else "/etc/ssl/certs/ca-certificates.crt"
+        self.assertIn(f"osslsigncode verify -CAfile {ca} -TSA-CAfile {ca} ", self.log())
 
     def test_assinatura_errada_nao_executa(self):
-        for env in ({"ASSINATURA": "1"}, {"ASSINANTE": "/C=US/O=Outra Empresa/CN=Electronic Arts, Inc."},
-                    {"ASSINANTE": r"CN=x\,O=Electronic Arts\, Inc.\,y,O=Outra,C=US"}):
+        empresa = self.EMPRESA.replace(",", r"\,")
+        for env in ({"ASSINATURA": "1"}, {"ASSINANTE": assinante_antigo("Outra Empresa")},
+                    {"ASSINANTE": assinante_novo(self.EMPRESA + " Falsa")},
+                    {"ASSINANTE": rf"CN=x\,O={empresa}\,y,O=Outra,C=US"},
+                    {"ASSINANTE": rf"CN=x\,O={empresa},O=Outra,C=US"}):
             with self.subTest(env):
                 self.assertNotEqual(self.instalar(**env).returncode, 0)
                 self.assertNotIn("flatpak run", self.log())
                 self.assertFalse(self.prefixo.exists())
+
+    def test_bloco_forjado_no_texto_do_assinante_nao_passa(self):
+        for forjado in (assinante_antigo(self.EMPRESA), assinante_novo(self.EMPRESA)):
+            with self.subTest(forjado):
+                r = self.instalar(ASSINANTE=assinante_antigo("Atacante"), FORJADO=forjado)
+                self.assertNotEqual(r.returncode, 0)
+                self.assertNotIn("flatpak run", self.log())
+                self.assertFalse(self.prefixo.exists())
+
+    def aberto(self):
+        """Um processo desta instalação, como a loja que o usuário deixou aberta."""
+        processo = subprocess.Popen([str(self.cliente("jogo.exe"))], start_new_session=True,
+                                    env={**self.env, "WINEPREFIX": f"{self.prefixo}/pfx/"})
+        self.addCleanup(processo.wait)
+        self.addCleanup(os.killpg, processo.pid, signal.SIGKILL)
+        return processo
+
+    def test_nao_instala_com_a_loja_aberta(self):
+        processo = self.aberto()
+        r = self.instalar()
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn(f"Feche o {self.NOME}", r.stderr)
+        self.assertEqual(self.log(), "")
+        self.assertIsNone(processo.poll())
+
+    def test_nao_apaga_a_pasta_com_a_loja_aberta(self):
+        self.assertEqual(self.instalar().returncode, 0)
+        processo = self.aberto()
+        mestre, escravo = pty.openpty()
+        try:
+            os.write(mestre, b"s\n")
+            r = self.item("remover", f"jogos/{self.ID}", stdin=escravo, LINIX_SIM="0")
+        finally:
+            os.close(mestre)
+            os.close(escravo)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("está aberto", r.stdout)
+        self.assertFalse(self.atalho.exists())
+        self.assertTrue(self.programa.exists())
+        self.assertIsNone(processo.poll())
 
     def test_sem_tela_falha_cedo(self):
         self.assertNotEqual(self.instalar(DISPLAY="").returncode, 0)
         self.assertEqual(self.log(), "")
 
     def test_falha_apaga_so_o_prefixo_novo(self):
-        self.assertNotEqual(self.instalar(CODIGO="1").returncode, 0)
+        self.assertNotEqual(self.instalar(CODIGO="1", SEM_PROGRAMA="1").returncode, 0)
         self.assertFalse(self.prefixo.exists())
         self.assertFalse(self.atalho.exists())
         self.assertEqual(self.sobras(), [])
         (self.prefixo / "jogo").mkdir(parents=True)
-        self.assertNotEqual(self.instalar(CODIGO="1").returncode, 0)
+        self.assertNotEqual(self.instalar(CODIGO="1", SEM_PROGRAMA="1").returncode, 0)
         self.assertTrue((self.prefixo / "jogo").is_dir())
         self.assertFalse(self.atalho.exists())
 
-    def test_cancelamento_apaga_o_prefixo_novo(self):
+    def cliente(self, nome):
+        arquivo = self.d / nome
+        arquivo.write_text("#!/bin/bash\nsleep 30\n:\n")
+        arquivo.chmod(0o755)
+        return arquivo
+
+    def cancelar(self, sinal):
+        processo = subprocess.Popen(
+            ["bash", str(RAIZ / "lib/item.sh"), "instalar", str(RAIZ / f"scripts/jogos/{self.ID}.sh")],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True,
+            env={**self.env, "DEMORAR": "30", "CLIENTE": str(self.cliente("servico.exe"))})
+        limite = time.monotonic() + 20
+        while not (self.programa.exists() and len(self.vivos()) >= 4):
+            self.assertLess(time.monotonic(), limite)
+            time.sleep(0.05)
+        os.killpg(processo.pid, sinal)  # como o Ctrl+C do terminal, que alcança o grupo todo
+        self.assertNotEqual(processo.wait(timeout=20), 0)
+        self.assertSemProcessos()
+
+    def test_cancelar_apaga_o_prefixo_novo_sem_deixar_processo(self):
         for sinal in (signal.SIGINT, signal.SIGTERM):
             with self.subTest(sinal.name):
-                processo = subprocess.Popen(
-                    ["bash", str(RAIZ / "lib/item.sh"), "instalar", str(RAIZ / "scripts/jogos/ea-app.sh")],
-                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True,
-                    env={**self.env, "DEMORAR": "30"})
-                limite = time.monotonic() + 20
-                while not list(self.prefixo.glob("drive_c/*/*/*/*/EALauncher.exe")):
-                    self.assertLess(time.monotonic(), limite)
-                    time.sleep(0.05)
-                os.killpg(processo.pid, sinal)  # como o Ctrl+C do terminal, que alcança o grupo todo
-                self.assertNotEqual(processo.wait(timeout=20), 0)
+                self.cancelar(sinal)
                 self.assertFalse(self.prefixo.exists())
                 self.assertFalse(self.atalho.exists())
                 self.assertEqual(self.sobras(), [])
+
+    def test_cancelar_preserva_o_prefixo_que_ja_existia(self):
+        (self.prefixo / "jogo").mkdir(parents=True)
+        self.cancelar(signal.SIGINT)
+        self.assertTrue((self.prefixo / "jogo").is_dir())
 
     def remover(self, resposta=None, **env):
         """Instala e remove; com resposta, ela é digitada num terminal de verdade."""
         self.assertEqual(self.instalar().returncode, 0)
         if resposta is None:
-            r = self.item("remover", "jogos/ea-app", **env)
+            r = self.item("remover", f"jogos/{self.ID}", **env)
         else:
             mestre, escravo = pty.openpty()
             try:
                 os.write(mestre, f"{resposta}\n".encode())
-                r = self.item("remover", "jogos/ea-app", stdin=escravo, **env)
+                r = self.item("remover", f"jogos/{self.ID}", stdin=escravo, **env)
             finally:
                 os.close(mestre)
                 os.close(escravo)
@@ -513,7 +600,7 @@ class TestEaApp(ComFalsos):
         self.assertTrue(self.remover(LINIX_SIM="0"))  # sem terminal
         (self.d / "resposta").write_text("s\n")
         with open(self.d / "resposta") as arquivo:  # entrada que não é um terminal
-            self.assertEqual(self.item("remover", "jogos/ea-app", stdin=arquivo, LINIX_SIM="0").returncode, 0)
+            self.assertEqual(self.item("remover", f"jogos/{self.ID}", stdin=arquivo, LINIX_SIM="0").returncode, 0)
         self.assertTrue(self.prefixo.exists())
         self.assertTrue(self.remover("n", LINIX_SIM="0"))
         self.assertTrue(self.remover("", LINIX_SIM="0"))
@@ -524,6 +611,85 @@ class TestEaApp(ComFalsos):
         self.assertFalse(self.remover("s", LINIX_SIM="0"))
         self.assertTrue(vizinho.is_dir())
 
+    def test_sem_o_bottles_continua_instalado_e_removivel(self):
+        self.assertEqual(self.instalar().returncode, 0)
+        catalogo = Catalogo()
+        item = catalogo.itens[f"jogos/{self.ID}"]
+        with mock.patch.dict(os.environ, {**self.env, "SEM_BOTTLES": "1"}):
+            instalado = subprocess.run(["bash", "-c", item.meta["verificar"]]).returncode == 0
+        catalogo.aplicar_estado({item.id: instalado})
+        self.assertEqual(pendentes([item], "remover"), [item])
+        r = self.item("remover", item.id, SEM_BOTTLES="1")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertFalse(self.atalho.exists())
+        self.assertTrue(self.prefixo.is_dir())
+        self.assertIn(f'rm -rf "{self.prefixo}"', r.stdout)
+
+    def test_wrapper_diz_o_que_fazer(self):
+        self.assertEqual(self.instalar().returncode, 0)
+        for env, orientacao in (({"SEM_BOTTLES": "1"}, "Instale o Bottles pelo Linix"),
+                                ({}, f"Remova o {self.NOME} pelo Linix e instale de novo")):
+            with self.subTest(orientacao):
+                if not env:
+                    self.programa.unlink()
+                (self.d / "log").write_text("")
+                r = subprocess.run([str(self.abrir)], env={**self.env, **env}, capture_output=True, text=True)
+                self.assertEqual(r.returncode, 1)
+                self.assertIn(orientacao, r.stderr)
+                self.assertIn(orientacao, self.log())
+                self.assertNotIn("flatpak run", self.log())
+
+    def test_variaveis_do_ambiente_nao_mandam_no_trap(self):
+        alheio = self.d / "alheio"
+        alheio.touch()
+        self.prefixo.mkdir(parents=True)
+        r = self.instalar(CODIGO="1", SEM_PROGRAMA="1", PROTON_PREFIXO_NOVO="1", PROTON_EXE=str(alheio))
+        self.assertNotEqual(r.returncode, 0)
+        self.assertTrue(alheio.exists())
+        self.assertTrue(self.prefixo.is_dir())
+
+    def test_falha_na_fila_nao_impede_o_proximo(self):
+        r = subprocess.run(["bash", str(RAIZ / "lib/fila.sh"), "instalar", f"jogos/{self.ID}", "multimidia/vlc"],
+                           capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=60,
+                           env={**self.env, "CODIGO": "1", "SEM_PROGRAMA": "1"})
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("install -y vlc", self.log())
+
+
+class LimiteComInstaladorQueNaoVolta:
+    """EA e Ubisoft: o limite de tempo só apaga o que ficou pela metade."""
+
+    def no_limite(self, **env):
+        return self.instalar(DEMORAR="30", LINIX_PROTON_LIMITE="1", CLIENTE=str(self.cliente("cliente.exe")), **env)
+
+    def test_limite_com_o_programa_completo_conclui(self):
+        r = self.no_limite()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("O tempo acabou", r.stdout)
+        self.assertTrue(self.atalho.exists() and self.programa.exists())
+        self.assertSemProcessos()
+
+    def test_limite_com_o_programa_incompleto_falha_e_limpa(self):
+        r = self.no_limite(SEM_PROGRAMA="1")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("demorou demais", r.stderr)
+        self.assertFalse(self.prefixo.exists() or self.atalho.exists())
+        self.assertSemProcessos()
+
+
+class TestEaApp(LimiteComInstaladorQueNaoVolta, LojaComProton, ComFalsos):
+    ID, NOME, LOJA, EMPRESA = "ea-app", "EA app", "ea", "Electronic Arts, Inc."
+    ARQUIVOS = ["drive_c/Program Files/Electronic Arts/EA Desktop/EA Desktop/EALauncher.exe"]
+
+    def test_conclui_com_reinicio_pedido(self):
+        self.assertEqual(self.instalar(CODIGO="3").returncode, 0)
+
+    def test_demora_demais_tem_mensagem_propria(self):
+        r = self.instalar(CODIGO="124", SEM_PROGRAMA="1")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("demorou demais (limite de 30 minutos)", r.stderr)
+        self.assertFalse(self.prefixo.exists())
+
     def test_wrapper_escolhe_a_maior_versao(self):
         self.assertEqual(self.instalar().returncode, 0)
         programa = self.prefixo / "drive_c/Program Files/Electronic Arts/EA Desktop"
@@ -533,12 +699,96 @@ class TestEaApp(ComFalsos):
         subprocess.run([str(self.abrir)], env=self.env, check=True)
         self.assertIn("/13.100.0/EA Desktop/EALauncher.exe", self.log().splitlines()[-1])
 
-    def test_falha_na_fila_nao_impede_o_proximo(self):
-        r = subprocess.run(["bash", str(RAIZ / "lib/fila.sh"), "instalar", "jogos/ea-app", "multimidia/vlc"],
-                           capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=60,
-                           env={**self.env, "CODIGO": "1"})
-        self.assertEqual(r.returncode, 1)
-        self.assertIn("install -y vlc", self.log())
+
+class TestUbisoft(LimiteComInstaladorQueNaoVolta, LojaComProton, ComFalsos):
+    ID, NOME, LOJA = "ubisoft-connect", "Ubisoft Connect", "ubisoft"
+    EMPRESA = "UBISOFT ENTERTAINMENT INC."
+    ARQUIVOS = ["drive_c/Program Files (x86)/Ubisoft/Ubisoft Game Launcher/UbisoftConnect.exe"]
+
+    def test_certificado_e_o_da_microsoft(self):
+        texto = (RAIZ / "dados/certificados/microsoft-identidade-2020.pem").read_text()
+        der = ssl.PEM_cert_to_DER_cert(texto[texto.index("-----BEGIN"):].strip())
+        self.assertEqual(hashlib.sha256(der).hexdigest().upper(),
+                         "5367F20C7ADE0E2BCA790915056D086B720C33C1FA2A2661ACF787E3292E1270")
+
+    def test_indisponivel_onde_nao_da_para_conferir_a_assinatura(self):
+        requer = Catalogo().itens["jogos/ubisoft-connect"].meta["requer"]
+        for codinome, serve in (("jammy", True), ("noble", False), ("questing", False), ("resolute", True)):
+            with self.subTest(codinome):
+                roteiro = f'. "{RAIZ}/lib/linix.lib.sh"; codinome() {{ echo {codinome}; }}; {requer}'
+                self.assertEqual(subprocess.run(["bash", "-c", roteiro], env=self.env).returncode == 0, serve)
+
+
+class TestBattlenet(LojaComProton, ComFalsos):
+    ID, NOME, LOJA = "battlenet", "Battle.net", "battlenet"
+    EMPRESA = "Blizzard Entertainment, Inc."
+    ARQUIVOS = ["drive_c/Program Files (x86)/Battle.net/Battle.net Launcher.exe",
+                "drive_c/Program Files (x86)/Battle.net/Battle.net.exe"]
+
+    def test_cliente_aberto_encerra_a_espera_e_nao_sobra_processo(self):
+        inicio = time.monotonic()
+        r = self.instalar(DEMORAR="30", CLIENTE=str(self.cliente("Battle.net.exe")))
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertLess(time.monotonic() - inicio, 20)
+        self.assertIn("A janela de login fecha", r.stdout)
+        self.assertTrue(self.atalho.exists())
+        self.assertSemProcessos()
+
+    def test_limite_com_o_programa_completo_conclui(self):
+        r = self.instalar(DEMORAR="30", LINIX_PROTON_LIMITE="2")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("O tempo acabou", r.stdout)
+        self.assertTrue(self.atalho.exists() and self.programa.exists())
+        self.assertSemProcessos()
+
+    def test_limite_com_o_programa_incompleto_falha_e_limpa(self):
+        r = self.instalar(DEMORAR="30", LINIX_PROTON_LIMITE="2", CRIAR=self.ARQUIVOS[0])
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("demorou demais", r.stderr)
+        self.assertFalse(self.prefixo.exists() or self.atalho.exists())
+        self.assertSemProcessos()
+
+    def test_instalador_que_sai_com_o_programa_incompleto_falha(self):
+        r = self.instalar(CODIGO="1", CRIAR=self.ARQUIVOS[0])
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("(código 1), mas o Battle.net não ficou completo", r.stderr)
+        self.assertFalse(self.prefixo.exists() or self.atalho.exists())
+        (self.prefixo / "jogo").mkdir(parents=True)
+        self.assertNotEqual(self.instalar(CODIGO="1", CRIAR=self.ARQUIVOS[0]).returncode, 0)
+        self.assertTrue((self.prefixo / "jogo").is_dir())
+        self.assertFalse(self.atalho.exists())
+
+    def com_argumento_zero(self, programa):
+        """Processo cujo nome é "bash", mas que mostra o caminho de Windows, como no Wine."""
+        arquivo = self.d / "wine"
+        arquivo.write_text(f"#!/bin/bash\nexec -a '{programa}' bash -c 'sleep 30; :'\n")
+        arquivo.chmod(0o755)
+        return str(arquivo)
+
+    def test_reconhece_o_cliente_pelo_caminho_do_windows(self):
+        cliente = self.com_argumento_zero(r"C:\Program Files (x86)\Battle.net\Battle.net.exe")
+        r = self.instalar(DEMORAR="30", CLIENTE=cliente)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("A janela de login fecha", r.stdout)
+        self.assertSemProcessos()
+
+    def test_launcher_e_instalador_nao_passam_por_cliente(self):
+        for programa in (r"C:\Program Files (x86)\Battle.net\Battle.net Launcher.exe",
+                         r"Z:\home\x\Games\umu\battlenet-instalador.abc.exe"):
+            with self.subTest(programa):
+                r = self.instalar(DEMORAR="30", LINIX_PROTON_LIMITE="2", CLIENTE=self.com_argumento_zero(programa))
+                self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+                self.assertNotIn("A janela de login fecha", r.stdout)
+
+    def test_cliente_de_outra_instalacao_nao_conta_nem_e_fechado(self):
+        outro = subprocess.Popen([str(self.cliente("Battle.net.exe"))], start_new_session=True,
+                                 env={**self.env, "WINEPREFIX": f"{self.prefixo}-outro/pfx/"})
+        self.addCleanup(outro.wait)
+        self.addCleanup(os.killpg, outro.pid, signal.SIGKILL)
+        r = self.instalar(DEMORAR="30", LINIX_PROTON_LIMITE="2")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertNotIn("A janela de login fecha", r.stdout)
+        self.assertIsNone(outro.poll())
 
 
 class TestFila(unittest.TestCase):
