@@ -32,13 +32,13 @@ Se preferir, baixe o `linix.deb` na página de [Releases](https://github.com/dou
 
 | Categoria | Alguns exemplos |
 |---|---|
-| **Sistema** | idioma do sistema, atualização geral, touchpad com mouse, limpeza, zram, firewall, economia de bateria |
-| **Internet** | Chrome, Brave, Telegram, Discord, ZapZap, Onedriver |
+| **Sistema** | idioma do sistema, atualização geral, touchpad com mouse, impressoras, limpeza, zram, firewall, economia de bateria |
+| **Internet** | Chrome, Firefox, Edge, ChatGPT, Telegram, Signal, Discord, ZapZap, AnyDesk, RustDesk |
 | **Multimídia e criação** | codecs, VLC, Spotify, GIMP, Blender, OBS, DaVinci Resolve |
 | **Craft Apps** | FilmCraft, PhotoCraft, WordCraft, MailCraft e o resto da suíte do ArtCraft |
-| **Escritório** | LibreOffice, ONLYOFFICE, Thunderbird, Obsidian |
-| **Jogos** | Steam, Heroic, Epic Games Launcher, EA app, Ubisoft Connect, Battle.net, Lutris, Wine, MangoHud |
-| **Desenvolvimento** | VS Code, Cursor, Claude Code e Claude Desktop, Python, Node.js, Rust, Docker |
+| **Escritório** | LibreOffice, ONLYOFFICE, Thunderbird, Obsidian, Joplin, Okular |
+| **Jogos** | Steam, Heroic, Epic Games Launcher, EA app, Ubisoft Connect, Battle.net, Lutris, RetroArch, Sunshine, Moonlight, Wine, MangoHud, controles |
+| **Desenvolvimento** | VS Code, Cursor, Claude Code e Claude Desktop, Python, Node.js, Bun, Rust, Docker, Ollama |
 | **Drivers** | NVIDIA, AMD, firmware |
 | **Aparência** | WhiteSur, Catppuccin, Tokyo Night, Nordic, ícones Papirus e Colloid, ponteiro Bibata |
 | **Extensões e widgets** | relógio e clima na área de trabalho, Vitals, Blur my Shell, Dash to Panel, GSConnect |
@@ -53,8 +53,8 @@ Se preferir, baixe o `linix.deb` na página de [Releases](https://github.com/dou
 - **Mude a cara do sistema.** A tela Temas troca modo claro ou escuro, cor, janelas, ícones, ponteiro e letras, com efeito na hora e botão para desfazer.
 - **Saiba antes.** Cada item mostra o espaço que ocupa, e o que não serve para o seu computador aparece como indisponível, com o motivo.
 - **Peça ajuda com facilidade.** Cada execução fica registrada; um botão copia o texto para você colar onde precisar.
-- **Comece por um perfil.** Essencial, Jogos, Desenvolvimento e Criação já vêm prontos.
-- **Leve para outra máquina.** Pelo menu, exporte o que está instalado e abra o arquivo no outro computador.
+- **Comece por um perfil.** Essencial, Escritório, Estudos, Comunicação, Jogos, Desenvolvimento e Criação já vêm prontos.
+- **Leve para outra máquina.** Pelo menu, faça um backup dos programas, da aparência e dos ajustes do GNOME e restaure no outro computador.
 
 ## Pelo terminal
 
@@ -65,10 +65,32 @@ linix listar                # catálogo completo; ● = instalado
 linix buscar navegador
 linix instalar vlc steam    # acrescente -s para responder "sim" às confirmações
 linix remover vlc
-linix aplicar jogos         # um perfil pronto ou um arquivo exportado
-linix exportar meu-pc.txt
+linix aplicar jogos         # um perfil pronto
+linix exportar meu-pc.txt   # backup: programas, aparência e ajustes do GNOME
+linix aplicar meu-pc.txt    # restaura o backup, perguntando antes de mudar os ajustes
 linix menu                  # menu de texto
 ```
+
+## Backup e restauração
+
+No menu, **Fazer backup…** salva em um arquivo os programas do catálogo que estão instalados e, no GNOME, os ajustes abaixo. **Restaurar backup ou perfil…** abre esse arquivo: marca os programas para você instalar e, se você confirmar, restaura os ajustes. "Salvar seleção como perfil" guarda só os programas.
+
+| Entra no backup | O que é |
+|---|---|
+| Aparência | modo claro ou escuro, cor, temas de janelas, ícones, ponteiro e barra superior, letras e tamanho do texto e do ponteiro |
+| Área de trabalho | relógio, porcentagem da bateria, canto ativo, animações, botões das janelas, áreas de trabalho e janelas, Dock, favoritos e visão padrão dos Arquivos |
+| Touchpad e mouse | toque para clicar, rolagem natural, velocidade, aceleração e desligar o touchpad com mouse |
+| Luz noturna | ligada ou não, temperatura e horários |
+
+Ficam de fora o teclado, o bloqueio de tela, os atalhos, as extensões ligadas e o papel de parede. Um ajuste que estava no padrão volta ao padrão.
+
+Os ajustes valem na hora. Como itens de tema trocam o tema em uso, o que a instalação dos programas do backup mudar neles é desfeito no final; o que você mudar por conta própria depois de restaurar fica.
+
+Antes de restaurar, o Linix guarda os ajustes atuais num arquivo novo, com data e hora, em `~/.local/state/linix/ajustes-anteriores/`: para voltar, restaure esse arquivo. Ficam os mais recentes e o primeiro de todos, que é o seu estado original.
+
+O que o outro computador não tiver é ignorado, com aviso.
+
+O arquivo é texto: os programas vêm um por linha e os ajustes, em linhas que começam com `#@`. Versões antigas do Linix abrem o backup e leem só os programas.
 
 ## Dúvidas comuns
 

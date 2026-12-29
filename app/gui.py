@@ -4,6 +4,7 @@ import shutil
 import signal
 import tempfile
 import threading
+from dataclasses import dataclass
 from pathlib import Path
 
 import gi
@@ -12,7 +13,8 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("Vte", "2.91")
 from gi.repository import Gdk, Gio, GLib, Gtk, Pango, Vte  # noqa: E402
 
-from catalogo import Catalogo, comando_fila, contagem, pendentes, tamanho_legivel  # noqa: E402
+import ajustes  # noqa: E402
+from catalogo import Catalogo, comando_fila, contagem, ler_texto, pendentes, tamanho_legivel  # noqa: E402
 from componentes import emblema, grade, rolavel, rotulo  # noqa: E402
 from estado import VERSAO, montar_registro, pasta_registros, salvar_registro, versao_nova  # noqa: E402
 from tela_temas import TelaTemas  # noqa: E402
@@ -74,6 +76,14 @@ def resumo_do_sistema():
     return resumo
 
 
+@dataclass
+class Restauracao:
+    """Backup restaurado cujos programas ainda esperam a instalação."""
+    ids: set
+    texto: str
+    chaves: list  # (esquema, chave) já aplicados
+
+
 class Janela(Gtk.ApplicationWindow):
     def __init__(self, app):
         super().__init__(application=app, title="Linix")
@@ -89,6 +99,8 @@ class Janela(Gtk.ApplicationWindow):
         self.visiveis = []
         self.buscando = False      # a lista mostra o resultado de uma busca
         self.registro = ""         # texto da última execução
+        self.restauracao = None    # Restauracao com programas por instalar
+        self.antes = None          # ajustes restaurados, como estavam ao começar a instalação
 
         self._montar_cabecalho()
         self.paginas = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE)
@@ -127,9 +139,9 @@ class Janela(Gtk.ApplicationWindow):
 
         menu = Gio.Menu()
         perfil = Gio.Menu()
-        perfil.append("Abrir perfil…", "win.abrir")
+        perfil.append("Fazer backup…", "win.backup")
+        perfil.append("Restaurar backup ou perfil…", "win.abrir")
         perfil.append("Salvar seleção como perfil…", "win.salvar")
-        perfil.append("Exportar o que está instalado…", "win.exportar")
         menu.append_section(None, perfil)
         outros = Gio.Menu()
         outros.append("Verificar instalados de novo", "win.recarregar")
@@ -137,7 +149,7 @@ class Janela(Gtk.ApplicationWindow):
         outros.append("Sobre o Linix", "win.sobre")
         menu.append_section(None, outros)
         for nome, funcao in (("abrir", self._abrir_perfil), ("salvar", self._salvar_selecao),
-                             ("exportar", self._exportar), ("recarregar", self.atualizar_estado),
+                             ("backup", self._fazer_backup), ("recarregar", self.atualizar_estado),
                              ("registros", self._abrir_registros), ("sobre", self._sobre)):
             acao = Gio.SimpleAction.new(nome, None)
             acao.connect("activate", lambda *_, f=funcao: f())
@@ -491,6 +503,7 @@ class Janela(Gtk.ApplicationWindow):
             estilo.add_class("marcado")
         else:
             self.selecao.pop(item.id, None)
+            self._esquecer_pendentes([item.id])
             estilo.remove_class("marcado")
         self._mostrar_selecao()
 
@@ -502,6 +515,7 @@ class Janela(Gtk.ApplicationWindow):
         self.revelador.set_reveal_child(n > 0 and self.paginas.get_visible_child_name() != "execucao")
 
     def _limpar_selecao(self):
+        self.restauracao = None
         self.selecao.clear()
         self._redesenhar()
         self._mostrar_selecao()
@@ -524,36 +538,85 @@ class Janela(Gtk.ApplicationWindow):
         return caminho
 
     def _abrir_perfil(self):
-        caminho = self._escolher_arquivo("Abrir perfil", Gtk.FileChooserAction.OPEN)
-        if not caminho:
+        caminho = self._escolher_arquivo("Restaurar backup ou perfil", Gtk.FileChooserAction.OPEN)
+        if caminho:
+            self.restaurar(caminho)
+
+    def restaurar(self, caminho):
+        """Restaura os ajustes do arquivo, se houver e a pessoa quiser, e marca os programas dele."""
+        if not self.detectado:
+            self._avisar("Aguarde um instante", "O Linix ainda está verificando o que está instalado.")
+            return
+        if not Path(caminho).is_file():  # abrir um FIFO travaria a janela
+            self._avisar("Não foi possível abrir o arquivo", "Escolha um arquivo comum.")
             return
         try:
-            itens, desconhecidos = self.catalogo.ler_lista(caminho)
-        except (OSError, UnicodeDecodeError) as e:
-            self._avisar("Não foi possível abrir o perfil", str(e))
+            texto = ler_texto(caminho)
+            itens, desconhecidos = self.catalogo.interpretar_lista(texto)
+        except (OSError, ValueError) as e:
+            self._avisar("Não foi possível abrir o arquivo", str(e))
             return
+        lista, ignorados = ajustes.interpretar(texto)
+        avisos = []
         if desconhecidos:
-            self._avisar("Alguns itens não estão no catálogo", "Serão ignorados: " + ", ".join(desconhecidos[:10]))
+            avisos.append("Itens que não estão no catálogo: " + ", ".join(desconhecidos[:10]))
+        if ignorados:
+            avisos.append(f"Ajustes inválidos ou que não existem neste computador: {ignorados}")
+        if avisos:
+            self._avisar("Parte do arquivo será ignorada", "\n\n".join(avisos))
+        self.restauracao = None
+        quantos = f"{len(lista)} ajuste{'s' * (len(lista) > 1)}"
+        if lista and self._perguntar(f"Restaurar {quantos} de aparência e do GNOME?",
+                                     "Valem na hora. Os atuais ficam guardados num arquivo novo em "
+                                     f"{ajustes.pasta_anteriores()}, que você pode restaurar por este mesmo menu.",
+                                     "Restaurar", "Manter os atuais"):
+            try:
+                anteriores = ajustes.guardar_anteriores(self.catalogo)
+            except OSError as e:
+                self._avisar("Ajustes não restaurados", f"Não foi possível guardar os atuais: {e}")
+            else:
+                ajustes.aplicar(lista)
+                faltam = {i.id for i in pendentes(itens, "instalar")}
+                if faltam:
+                    self.restauracao = Restauracao(faltam, texto, [(e, c) for e, c, _ in lista])
+                else:
+                    self._avisar("Ajustes restaurados", f"Os anteriores estão em {anteriores}")
         if itens:
             self.usar_perfil(Path(caminho).stem, itens)
 
-    def _salvar_itens(self, itens, vazio):
-        if not itens:
+    def _esquecer_pendentes(self, ids):
+        if self.restauracao:
+            self.restauracao.ids -= set(ids)
+            if not self.restauracao.ids:
+                self.restauracao = None
+
+    def _salvar_itens(self, itens, vazio, linhas=()):
+        """True se o arquivo foi gravado."""
+        if not itens and not linhas:
             self._avisar("Nada para salvar", vazio)
-            return
-        caminho = self._escolher_arquivo("Salvar perfil", Gtk.FileChooserAction.SAVE, "meu-linix.txt")
+            return False
+        caminho = self._escolher_arquivo("Salvar", Gtk.FileChooserAction.SAVE, "meu-linix.txt")
         if caminho:
             try:
-                self.catalogo.salvar_lista(caminho, itens)
+                self.catalogo.salvar_lista(caminho, itens, linhas)
+                return True
             except OSError as e:
-                self._avisar("Não foi possível salvar o perfil", str(e))
+                self._avisar("Não foi possível salvar o arquivo", str(e))
+        return False
 
     def _salvar_selecao(self):
         self._salvar_itens(list(self.selecao.values()), "Marque pelo menos um item antes de salvar.")
 
-    def _exportar(self):
-        self._salvar_itens([i for i in self.catalogo.itens.values() if i.instalado],
-                           "Nenhum item do catálogo está instalado.")
+    def _fazer_backup(self):
+        if not self.detectado:
+            self._avisar("Aguarde um instante", "O Linix ainda está verificando o que está instalado.")
+            return
+        fora = []
+        linhas = ajustes.exportar(fora)
+        if self._salvar_itens([i for i in self.catalogo.itens.values() if i.instalado],
+                              "Nenhum item do catálogo está instalado.", linhas) and fora:
+            self._avisar("Backup salvo, mas incompleto",
+                         f"Ficaram fora, no todo ou em parte, {len(fora)} ajuste(s): {', '.join(fora)}")
 
     # ---------- estado instalado ----------
     def atualizar_estado(self):
@@ -568,6 +631,8 @@ class Janela(Gtk.ApplicationWindow):
         self.detectado = True
         for ident in [i for i, item in self.selecao.items() if item.instalado or item.impedimento]:
             del self.selecao[ident]
+        if self.restauracao:  # o que saiu da seleção sem instalar não espera mais
+            self._esquecer_pendentes(self.restauracao.ids - self.selecao.keys())
         self._redesenhar()
         self._mostrar_selecao()
         instalados, total = contagem(self.catalogo.itens.values())
@@ -597,6 +662,9 @@ class Janela(Gtk.ApplicationWindow):
                                    "Remover" if acao == "remover" else "Continuar"):
                 return
         self.fila, self.acao_atual = fila, acao
+        pendencia = self.restauracao
+        if acao == "instalar" and pendencia and pendencia.ids & {i.id for i in fila}:
+            self.antes = ajustes.atuais(pendencia.chaves)
         descritor, self.progresso = tempfile.mkstemp(prefix="linix-")
         os.close(descritor)
         self.exec_titulo.set_text("Preparando…")
@@ -691,6 +759,17 @@ class Janela(Gtk.ApplicationWindow):
             aviso.set_body(texto)
             self.get_application().send_notification("fim", aviso)
         self.atualizar_estado()
+        self._manter_restaurados(certos)  # por último: um erro aqui não prende a tela
+
+    def _manter_restaurados(self, instalados):
+        """Itens de tema trocam o tema em uso, e alguns ajustes só existem depois de instalar.
+
+        Se cancelar ou falhar, o que faltou continua pendente."""
+        antes, self.antes = self.antes, None
+        if antes is None or not self.restauracao:
+            return
+        self.restauracao.chaves = ajustes.manter(self.restauracao.texto, antes)
+        self._esquecer_pendentes(instalados)
 
     def _guardar_registro(self, titulo, acao, itens):
         saida = Gio.MemoryOutputStream.new_resizable()

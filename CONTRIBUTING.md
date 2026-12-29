@@ -57,6 +57,10 @@ Para os demais, acrescente antes a origem em `ORIGENS`, no próprio script. Os a
 
 O espaço que cada item ocupa fica em `dados/tamanhos.json`. Para atualizar, rode `dev/medir-tamanhos.py`; ele só consulta, não instala nada. Sem medida, o item aparece sem tamanho.
 
+## Backup e restauração
+
+O backup é um perfil seguido de linhas `#@ esquema chave valor`, com o valor no formato GVariant (sem valor, volta ao padrão). Para incluir um ajuste, acrescente a chave em `PERMITIDOS`, em [app/ajustes.py](app/ajustes.py), e atualize a tabela do README. O arquivo restaurado não é confiável: confira se a validação de tipo, faixa e texto serve para a chave nova, e não inclua ajustes que possam deixar a pessoa sem usar o computador.
+
 ## O que roda no GitHub
 
 | Workflow | Quando | O que faz |

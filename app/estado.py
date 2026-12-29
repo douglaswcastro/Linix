@@ -1,4 +1,4 @@
-"""O que o Linix guarda entre execuções: registros. Também consulta se há versão nova."""
+"""O que o Linix guarda entre execuções. Também consulta se há versão nova."""
 import os
 import platform
 import urllib.request
@@ -16,8 +16,12 @@ def _pasta(variavel, padrao):
     return Path(os.environ.get(variavel) or Path.home() / padrao) / "linix"
 
 
+def pasta_estado():
+    return _pasta("XDG_STATE_HOME", ".local/state")
+
+
 def pasta_registros():
-    pasta = _pasta("XDG_STATE_HOME", ".local/state") / "registros"
+    pasta = pasta_estado() / "registros"
     pasta.mkdir(parents=True, exist_ok=True)
     return pasta
 

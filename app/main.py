@@ -3,7 +3,7 @@ import os
 import subprocess
 import sys
 
-from catalogo import Catalogo, comando_fila, pendentes, tamanho_legivel
+from catalogo import Catalogo, comando_fila, ler_texto, pendentes, tamanho_legivel
 
 AJUDA = """\
 Uso: linix [comando]
@@ -16,8 +16,9 @@ Uso: linix [comando]
   instalar ITEM...         instala ou executa itens
   remover ITEM...          remove itens
   perfis                   mostra os perfis prontos
-  aplicar PERFIL|ARQUIVO   instala o que falta de um perfil
-  exportar ARQUIVO         salva o que está instalado como perfil
+  aplicar PERFIL|ARQUIVO   instala o que falta de um perfil ou backup e restaura os
+                           ajustes do GNOME que o arquivo tiver, depois de perguntar
+  exportar ARQUIVO         faz backup: o que está instalado, a aparência e os ajustes
   ajuda                    mostra esta ajuda
 
 Use -s para responder "sim" às confirmações. Exemplo: linix instalar -s vlc steam"""
@@ -78,6 +79,48 @@ def executar(acao, itens, automatico=False):
         print("\nReinicie o computador para aplicar todas as mudanças.")
     elif acao == "instalar" and any(i.sair for i in fila):
         print("\nSaia da sessão e entre de novo para aplicar as mudanças.")
+    return codigo
+
+
+def modulo_ajustes():
+    """None onde não há PyGObject: aí backup e restauração ficam só com os programas."""
+    try:
+        import ajustes
+    except ImportError:
+        return None
+    return ajustes
+
+
+def aplicar_arquivo(catalogo, caminho, automatico):
+    """Instala o que o arquivo lista e restaura os ajustes que ele trouxer."""
+    ajustes, restaurar = modulo_ajustes(), []
+    try:
+        texto = ler_texto(caminho)
+        itens, desconhecidos = catalogo.interpretar_lista(texto)
+    except (OSError, ValueError) as e:
+        print(f"Não foi possível ler o perfil: {e}", file=sys.stderr)
+        return 2
+    if desconhecidos:
+        resto = f" e mais {len(desconhecidos) - 10}" if len(desconhecidos) > 10 else ""
+        print("Ignorados (não estão no catálogo):", ", ".join(desconhecidos[:10]) + resto, file=sys.stderr)
+    if ajustes:
+        restaurar, ignorados = ajustes.interpretar(texto)
+        if ignorados:
+            print(f"Ajustes ignorados (inválidos ou que não existem neste computador): {ignorados}", file=sys.stderr)
+    if restaurar and (automatico or sim(f"Restaurar {len(restaurar)} ajuste(s) de aparência e do GNOME?")):
+        try:
+            anteriores = ajustes.guardar_anteriores(catalogo)
+        except OSError as e:
+            print(f"Ajustes não restaurados: não foi possível guardar os atuais ({e})", file=sys.stderr)
+            restaurar = []
+        else:
+            print(f"{ajustes.aplicar(restaurar)} ajuste(s) restaurados. Para voltar: linix aplicar {anteriores}")
+    else:
+        restaurar = []
+    antes = ajustes.atuais((e, c) for e, c, _ in restaurar) if restaurar else None
+    codigo = executar("instalar", itens, automatico)
+    if restaurar:  # itens de tema trocam o tema em uso, e alguns ajustes só existem depois de instalar
+        ajustes.manter(texto, antes)
     return codigo
 
 
@@ -151,21 +194,25 @@ def main(args):
         return 0
     if comando == "aplicar" and len(resto) == 1:
         catalogo = carregar()
-        itens = next((p.itens for p in catalogo.perfis if p.id == resto[0]), None)
-        if itens is None:
-            try:
-                itens, desconhecidos = catalogo.ler_lista(resto[0])
-            except (OSError, UnicodeDecodeError) as e:
-                print(f"Não foi possível ler o perfil: {e}", file=sys.stderr)
-                return 2
-            if desconhecidos:
-                print("Ignorados (não estão no catálogo):", ", ".join(desconhecidos), file=sys.stderr)
-        return executar("instalar", itens, automatico)
+        perfil = next((p for p in catalogo.perfis if p.id == resto[0]), None)
+        if perfil:
+            return executar("instalar", perfil.itens, automatico)
+        return aplicar_arquivo(catalogo, resto[0], automatico)
     if comando == "exportar" and len(resto) == 1:
         catalogo = carregar()
         instalados = [i for i in catalogo.itens.values() if i.instalado]
-        catalogo.salvar_lista(resto[0], instalados)
-        print(f"{len(instalados)} itens salvos em {resto[0]}")
+        ajustes = modulo_ajustes()
+        fora = []
+        linhas = ajustes.exportar(fora) if ajustes else []
+        try:
+            catalogo.salvar_lista(resto[0], instalados, linhas)
+        except OSError as e:
+            print(f"Não foi possível salvar: {e}", file=sys.stderr)
+            return 2
+        if fora:
+            print(f"Ficaram fora do backup, no todo ou em parte: {len(fora)} ajuste(s) ({', '.join(fora)})",
+                  file=sys.stderr)
+        print(f"{len(instalados)} itens e {len(linhas)} ajustes salvos em {resto[0]}")
         return 0
 
     print(AJUDA, file=sys.stderr)

@@ -5,6 +5,7 @@ import re
 import shutil
 import subprocess
 import unicodedata
+import uuid
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -16,6 +17,7 @@ EXTENSOES = Path.home() / ".local/share/gnome-shell/extensions"
 CHAVES = {"nome", "descricao", "icone", "apt", "flatpak", "snap", "github", "verificar",
           "confirmar", "reiniciar", "acao", "remover", "palavras", "destaque", "requer", "requer_aviso", "extensao",
           "parcial"}
+MAXIMO_ARQUIVO = 1024 * 1024  # perfil ou backup, que podem vir de qualquer lugar
 
 
 def normalizar(texto):
@@ -34,6 +36,34 @@ def ler_cabecalho(caminho):
         if achado:
             meta.setdefault(achado[1], achado[2].strip())
     return meta
+
+
+def ler_texto(caminho):
+    """Conteúdo de um perfil ou backup. Lê uma vez só: o caminho pode ser um pipe."""
+    with open(caminho, "rb") as arquivo:
+        dados = arquivo.read(MAXIMO_ARQUIVO + 1)
+    if len(dados) > MAXIMO_ARQUIVO:
+        raise ValueError("o arquivo tem mais de 1 MB")
+    return dados.decode("utf-8")
+
+
+def gravar_texto(caminho, texto):
+    """Troca o arquivo de uma vez, para uma falha não deixá-lo pela metade. Mantém links e permissões."""
+    destino = Path(os.path.realpath(caminho))
+    if Path(caminho).exists() and not Path(caminho).is_file():  # pipe ou /dev/stdout não se substituem
+        Path(caminho).write_text(texto, encoding="utf-8")
+        return
+    temporario = destino.with_name(f".linix-{uuid.uuid4().hex}.tmp")
+    try:
+        with open(temporario, "x", encoding="utf-8") as arquivo:
+            if destino.exists():
+                os.chmod(temporario, destino.stat().st_mode & 0o7777)
+            arquivo.write(texto)
+            arquivo.flush()
+            os.fsync(arquivo.fileno())
+        os.replace(temporario, destino)
+    finally:
+        temporario.unlink(missing_ok=True)
 
 
 @dataclass
@@ -165,21 +195,26 @@ class Catalogo:
         return Perfil(caminho.stem, meta.get("nome", caminho.stem), meta.get("descricao", ""), itens)
 
     def ler_lista(self, caminho):
+        return self.interpretar_lista(ler_texto(caminho))
+
+    def interpretar_lista(self, texto):
         """Lê um perfil (um id por linha). Devolve (itens, ids desconhecidos)."""
         itens, desconhecidos = [], []
-        for linha in Path(caminho).read_text(encoding="utf-8").splitlines():
+        for linha in texto.splitlines():
             ident = linha.split("#", 1)[0].strip()
             if not ident:
                 continue
             if ident in self.itens:
                 itens.append(self.itens[ident])
             else:
-                desconhecidos.append(ident)
+                # O arquivo pode vir de fora e o id vai para a tela.
+                desconhecidos.append("".join(c for c in ident if c.isprintable())[:80])
         return itens, desconhecidos
 
-    def salvar_lista(self, caminho, itens):
+    def salvar_lista(self, caminho, itens, ajustes=()):
+        """ajustes: linhas "#@" de ajustes.exportar(); para a leitura de itens, são comentários."""
         texto = "# nome: Meu perfil\n# Aplique com: linix aplicar ARQUIVO\n"
-        Path(caminho).write_text(texto + "".join(f"{i.id}\n" for i in itens), encoding="utf-8")
+        gravar_texto(caminho, texto + "".join(f"{linha}\n" for linha in (*(i.id for i in itens), *ajustes)))
 
     def achar(self, ident):
         """Aceita "categoria/id" ou só "id", se não for ambíguo."""
