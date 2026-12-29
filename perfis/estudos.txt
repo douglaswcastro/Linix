@@ -1,0 +1,8 @@
+# nome: Estudos
+# descricao: Textos, notas, leitura e aulas online
+escritorio/libreoffice
+escritorio/obsidian
+escritorio/joplin
+escritorio/okular
+internet/firefox
+internet/zoom

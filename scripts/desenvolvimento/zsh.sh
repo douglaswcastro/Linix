@@ -18,6 +18,7 @@ instalar() {
   done
   sed -i 's/^plugins=(git)$/plugins=(git zsh-autosuggestions zsh-syntax-highlighting)/' "$HOME/.zshrc"
   path_local # sem isto, o que está em ~/.local/bin some ao trocar o bash pelo zsh
+  if [ -d "$HOME/.bun/bin" ]; then path_local .bun/bin; fi
   sudo chsh -s "$(command -v zsh)" "$USER"
   info "Saia da sessão e entre de novo para o ZSH virar o shell padrão."
 }

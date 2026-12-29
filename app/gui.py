@@ -4,6 +4,7 @@ import shutil
 import signal
 import tempfile
 import threading
+from dataclasses import dataclass
 from pathlib import Path
 
 import gi
@@ -12,9 +13,11 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("Vte", "2.91")
 from gi.repository import Gdk, Gio, GLib, Gtk, Pango, Vte  # noqa: E402
 
-from catalogo import Catalogo, comando_fila, contagem, pendentes, tamanho_legivel  # noqa: E402
+import ajustes  # noqa: E402
+from catalogo import Catalogo, comando_fila, contagem, ler_texto, numero, pendentes, tamanho_legivel  # noqa: E402
 from componentes import emblema, grade, rolavel, rotulo  # noqa: E402
 from estado import VERSAO, montar_registro, pasta_registros, salvar_registro, versao_nova  # noqa: E402
+from idioma import t  # noqa: E402
 from tela_temas import TelaTemas  # noqa: E402
 
 APP_ID = "io.github.douglaswcastro.linix"
@@ -23,7 +26,7 @@ RAIZ = AQUI.parent
 PASTAS_ICONES = (RAIZ / "dados", RAIZ / "dados" / "icones")
 ACOES_RAPIDAS = ("sistema/atualizar", "sistema/limpar", "sistema/reparar-apt", "sistema/otimizar-notebook")
 ATUALIZAR = "sistema/atualizar-linix"
-FILTROS = (("todos", "Todos"), ("faltam", "Não instalados"), ("instalados", "Instalados"))
+FILTROS = (("todos", t("Todos")), ("faltam", t("Não instalados")), ("instalados", t("Instalados")))
 
 
 def nome_do_icone(item, tema):
@@ -56,22 +59,32 @@ def logo(lado):
 
 def gigas(valor):
     valor /= 1024 ** 3
-    return f"{valor:.{1 if valor < 10 else 0}f} GB".replace(".", ",")
+    return f"{numero(valor, 1 if valor < 10 else 0)} GB"
 
 
 def resumo_do_sistema():
     """[(rótulo, valor, fração usada ou None)] para o painel inicial."""
-    resumo = [("Sistema", GLib.get_os_info("PRETTY_NAME") or "Linux", None)]
+    resumo = [(t("Sistema"), GLib.get_os_info("PRETTY_NAME") or "Linux", None)]
     try:
         memoria = {l.split(":")[0]: int(l.split()[1]) * 1024
                    for l in Path("/proc/meminfo").read_text().splitlines()}
         total, livre = memoria["MemTotal"], memoria["MemAvailable"]
-        resumo.append(("Memória em uso", f"{gigas(total - livre)} de {gigas(total)}", 1 - livre / total))
+        resumo.append((t("Memória em uso"), t("{usado} de {total}", usado=gigas(total - livre), total=gigas(total)),
+                       1 - livre / total))
     except (OSError, KeyError, ValueError, IndexError):
         pass
     disco = shutil.disk_usage(Path.home())
-    resumo.append(("Disco em uso", f"{gigas(disco.total - disco.free)} de {gigas(disco.total)}", 1 - disco.free / disco.total))
+    resumo.append((t("Disco em uso"), t("{usado} de {total}", usado=gigas(disco.total - disco.free), total=gigas(disco.total)),
+                   1 - disco.free / disco.total))
     return resumo
+
+
+@dataclass
+class Restauracao:
+    """Backup restaurado cujos programas ainda esperam a instalação."""
+    ids: set
+    texto: str
+    chaves: list  # (esquema, chave) já aplicados
 
 
 class Janela(Gtk.ApplicationWindow):
@@ -89,6 +102,8 @@ class Janela(Gtk.ApplicationWindow):
         self.visiveis = []
         self.buscando = False      # a lista mostra o resultado de uma busca
         self.registro = ""         # texto da última execução
+        self.restauracao = None    # Restauracao com programas por instalar
+        self.antes = None          # ajustes restaurados, como estavam ao começar a instalação
 
         self._montar_cabecalho()
         self.paginas = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE)
@@ -121,28 +136,28 @@ class Janela(Gtk.ApplicationWindow):
     def _montar_cabecalho(self):
         topo = Gtk.HeaderBar(show_close_button=True, title="Linix")
         self.topo = topo
-        self.busca = Gtk.SearchEntry(placeholder_text="Buscar no catálogo", width_chars=28)
+        self.busca = Gtk.SearchEntry(placeholder_text=t("Buscar no catálogo"), width_chars=28)
         self.busca.connect("search-changed", self._ao_buscar)
         topo.set_custom_title(self.busca)
 
         menu = Gio.Menu()
         perfil = Gio.Menu()
-        perfil.append("Abrir perfil…", "win.abrir")
-        perfil.append("Salvar seleção como perfil…", "win.salvar")
-        perfil.append("Exportar o que está instalado…", "win.exportar")
+        perfil.append(t("Fazer backup…"), "win.backup")
+        perfil.append(t("Restaurar backup ou perfil…"), "win.abrir")
+        perfil.append(t("Salvar seleção como perfil…"), "win.salvar")
         menu.append_section(None, perfil)
         outros = Gio.Menu()
-        outros.append("Verificar instalados de novo", "win.recarregar")
-        outros.append("Abrir pasta de registros", "win.registros")
-        outros.append("Sobre o Linix", "win.sobre")
+        outros.append(t("Verificar instalados de novo"), "win.recarregar")
+        outros.append(t("Abrir pasta de registros"), "win.registros")
+        outros.append(t("Sobre o Linix"), "win.sobre")
         menu.append_section(None, outros)
         for nome, funcao in (("abrir", self._abrir_perfil), ("salvar", self._salvar_selecao),
-                             ("exportar", self._exportar), ("recarregar", self.atualizar_estado),
+                             ("backup", self._fazer_backup), ("recarregar", self.atualizar_estado),
                              ("registros", self._abrir_registros), ("sobre", self._sobre)):
             acao = Gio.SimpleAction.new(nome, None)
             acao.connect("activate", lambda *_, f=funcao: f())
             self.add_action(acao)
-        self.menu = Gtk.MenuButton(menu_model=menu, tooltip_text="Menu")
+        self.menu = Gtk.MenuButton(menu_model=menu, tooltip_text=t("Menu"))
         self.menu.add(Gtk.Image.new_from_icon_name("open-menu-symbolic", Gtk.IconSize.BUTTON))
         topo.pack_end(self.menu)
         self.set_titlebar(topo)
@@ -154,14 +169,14 @@ class Janela(Gtk.ApplicationWindow):
         marca.pack_start(logo(44), False, False, 0)
         textos = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
         textos.add(rotulo("Linix", "marca"))
-        textos.add(rotulo(f"versão {VERSAO}", "miudo", esmaecido=True))
+        textos.add(rotulo(t("versão {versao}", versao=VERSAO), "miudo", esmaecido=True))
         marca.pack_start(textos, False, False, 0)
         caixa.pack_start(marca, False, False, 0)
 
         self.nav = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE)
         self.contadores = {}
-        for icone, nome, pagina in (("go-home-symbolic", "Início", "inicio"),
-                                    ("preferences-desktop-appearance-symbolic", "Temas", "temas")):
+        for icone, nome, pagina in (("go-home-symbolic", t("Início"), "inicio"),
+                                    ("preferences-desktop-appearance-symbolic", t("Temas"), "temas")):
             imagem = Gtk.Image.new_from_icon_name(icone, Gtk.IconSize.BUTTON)
             imagem.set_size_request(28, 28)
             self._linha_nav(imagem, nome, pagina=pagina)
@@ -208,8 +223,8 @@ class Janela(Gtk.ApplicationWindow):
         painel = Gtk.Box(spacing=24)
         painel.get_style_context().add_class("painel")
         textos = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, valign=Gtk.Align.CENTER)
-        textos.add(rotulo("Seu Linux pronto em poucos cliques", "chamada"))
-        sub = rotulo("Escolha programas, drivers e ajustes. O Linix instala tudo e mostra cada passo.")
+        textos.add(rotulo(t("Seu Linux pronto em poucos cliques"), "chamada"))
+        sub = rotulo(t("Escolha programas, drivers e ajustes. O Linix instala tudo e mostra cada passo."))
         sub.set_line_wrap(True)
         textos.add(sub)
         painel.pack_start(textos, True, True, 0)
@@ -219,11 +234,11 @@ class Janela(Gtk.ApplicationWindow):
         medidores = grade(4)
         for nome, valor, fracao in resumo_do_sistema():
             medidores.add(self._medidor(nome, valor, fracao)[0])
-        filho, self.total_instalado, self.barra_instalado = self._medidor("Do catálogo", "Verificando…", 0)
+        filho, self.total_instalado, self.barra_instalado = self._medidor(t("Do catálogo"), t("Verificando…"), 0)
         medidores.add(filho)
         caixa.pack_start(medidores, False, False, 0)
 
-        self._secao(caixa, "Manutenção")
+        self._secao(caixa, t("Manutenção"))
         rapidas = grade(2)
         for ident in ACOES_RAPIDAS:
             item = self.catalogo.itens[ident]
@@ -231,15 +246,15 @@ class Janela(Gtk.ApplicationWindow):
                                      lambda *_, i=item: self.executar("instalar", [i])))
         if self.idiomas:
             sistema = next(c for c in self.catalogo.categorias if c.id == "sistema")
-            rapidas.add(self._cartao("Idioma do sistema", "Muda o idioma dos menus e programas",
+            rapidas.add(self._cartao(t("Idioma do sistema"), t("Muda o idioma dos menus e programas"),
                                      emblema(sistema, icone="preferences-desktop-locale-symbolic"),
                                      lambda *_: self.abrir_idiomas()))
         caixa.pack_start(rapidas, False, False, 0)
 
-        self._secao(caixa, "Perfis prontos", "Marcam vários itens de uma vez. Você revisa antes de instalar.")
+        self._secao(caixa, t("Perfis prontos"), t("Marcam vários itens de uma vez. Você revisa antes de instalar."))
         perfis = grade(2)
         for p in self.catalogo.perfis:
-            perfis.add(self._cartao(p.nome, f"{p.descricao} · {len(p.itens)} itens", None,
+            perfis.add(self._cartao(p.nome, t("{descricao} · {n} itens", descricao=p.descricao, n=len(p.itens)), None,
                                     lambda *_, p=p: self.usar_perfil(p.nome, p.itens)))
         caixa.pack_start(perfis, False, False, 0)
         return rolavel(caixa)
@@ -299,7 +314,7 @@ class Janela(Gtk.ApplicationWindow):
             primeiro = primeiro or botao
             self.filtros[chave] = botao
             filtros.add(botao)
-        self.vazio = rotulo("Nenhum item neste filtro.", esmaecido=True)
+        self.vazio = rotulo(t("Nenhum item neste filtro."), esmaecido=True)
         self.vazio.set_no_show_all(True)
         self.lista = grade(2)
         self.lista.set_min_children_per_line(2)
@@ -321,12 +336,12 @@ class Janela(Gtk.ApplicationWindow):
         rolagem = Gtk.ScrolledWindow()
         rolagem.add(self.terminal)
         botoes = Gtk.Box(spacing=8, halign=Gtk.Align.END)
-        self.b_cancelar = Gtk.Button(label="Cancelar")
+        self.b_cancelar = Gtk.Button(label=t("Cancelar"))
         self.b_cancelar.connect("clicked", lambda *_: self._cancelar())
-        self.b_concluir = Gtk.Button(label="Concluir")
+        self.b_concluir = Gtk.Button(label=t("Concluir"))
         self.b_concluir.get_style_context().add_class("suggested-action")
         self.b_concluir.connect("clicked", lambda *_: self._voltar_inicio())
-        self.b_copiar = Gtk.Button(label="Copiar registro", tooltip_text="Copia o texto do terminal para pedir ajuda")
+        self.b_copiar = Gtk.Button(label=t("Copiar registro"), tooltip_text=t("Copia o texto do terminal para pedir ajuda"))
         self.b_copiar.connect("clicked", self._copiar_registro)
         botoes.add(self.b_copiar)
         botoes.add(self.b_cancelar)
@@ -344,10 +359,10 @@ class Janela(Gtk.ApplicationWindow):
         self.sel_texto = rotulo("", "nome")
         self.sel_texto.set_ellipsize(Pango.EllipsizeMode.END)
         linha.pack_start(self.sel_texto, True, True, 0)
-        instalar = Gtk.Button(label="Instalar selecionados")
+        instalar = Gtk.Button(label=t("Instalar selecionados"))
         instalar.get_style_context().add_class("suggested-action")
         instalar.connect("clicked", lambda *_: self.executar("instalar", list(self.selecao.values())))
-        limpar = Gtk.Button(label="Limpar seleção")
+        limpar = Gtk.Button(label=t("Limpar seleção"))
         limpar.connect("clicked", lambda *_: self._limpar_selecao())
         linha.pack_end(instalar, False, False, 0)
         linha.pack_end(limpar, False, False, 0)
@@ -378,7 +393,7 @@ class Janela(Gtk.ApplicationWindow):
     def abrir_idiomas(self):
         self.categoria, self.buscando = None, False
         self.busca.set_text("")
-        self._preencher("Idioma do sistema", "Escolha o idioma e clique em “Executar”.", self.idiomas)
+        self._preencher(t("Idioma do sistema"), t("Escolha o idioma e clique em “Executar”."), self.idiomas)
 
     def abrir_categoria(self, categoria):
         self.categoria, self.buscando = categoria, False
@@ -392,9 +407,10 @@ class Janela(Gtk.ApplicationWindow):
         if texto:
             self.categoria, self.buscando = None, True
             achados = self.catalogo.buscar(texto)
-            resumo = f"{len(achados)} resultado{'s' * (len(achados) != 1)}" if achados else \
-                "Nada encontrado. Tente outro termo, como “navegador” ou “vídeo”."
-            self._preencher(f"Busca: {texto}", resumo, achados)
+            n = len(achados)
+            resumo = (t("{n} resultado", n=n) if n == 1 else t("{n} resultados", n=n)) if achados else \
+                t("Nada encontrado. Tente outro termo, como “navegador” ou “vídeo”.")
+            self._preencher(t("Busca: {texto}", texto=texto), resumo, achados)
         elif self.buscando:  # apagou a busca
             self.buscando = False
             self.ir("inicio")
@@ -432,8 +448,8 @@ class Janela(Gtk.ApplicationWindow):
         if item.destaque:
             linha.get_style_context().add_class("destaque")
         marca = Gtk.CheckButton(valign=Gtk.Align.CENTER, active=item.id in self.selecao,
-                                sensitive=not item.instalado and not item.impedimento, tooltip_text=f"Selecionar {item.nome}")
-        marca.get_accessible().set_name(f"Selecionar {item.nome}")
+                                sensitive=not item.instalado and not item.impedimento, tooltip_text=t("Selecionar {nome}", nome=item.nome))
+        marca.get_accessible().set_name(t("Selecionar {nome}", nome=item.nome))
         marca.connect("toggled", self._ao_marcar, item, linha)
         if item.id in self.selecao:
             linha.get_style_context().add_class("marcado")
@@ -446,14 +462,14 @@ class Janela(Gtk.ApplicationWindow):
         nome.set_ellipsize(Pango.EllipsizeMode.END)
         cabeca.pack_start(nome, False, True, 0)
         tamanho = tamanho_legivel(item.tamanho) if item.tamanho else ""
-        selo = ("Instalado" if item.instalado else "Incompleto" if item.parcial
-                else "Indisponível" if item.impedimento
+        selo = (t("Instalado") if item.instalado else t("Incompleto") if item.parcial
+                else t("Indisponível") if item.impedimento
                 else " · ".join(filter(None, (item.origem, tamanho))))
         if selo:
             etiqueta = rotulo(selo, "selo")
             etiqueta.set_valign(Gtk.Align.CENTER)
             if tamanho and not (item.instalado or item.parcial or item.impedimento):
-                etiqueta.set_tooltip_text("Espaço aproximado em disco")
+                etiqueta.set_tooltip_text(t("Espaço aproximado em disco"))
             if item.instalado:
                 etiqueta.get_style_context().add_class("instalado")
             elif item.parcial:
@@ -467,10 +483,10 @@ class Janela(Gtk.ApplicationWindow):
 
         botoes = []  # (texto, ação, habilitado)
         if not item.instalado:
-            texto = "Completar" if item.parcial else "Executar" if item.acao else "Instalar"
+            texto = t("Completar") if item.parcial else t("Executar") if item.acao else t("Instalar")
             botoes.append((texto, "instalar", not item.impedimento))
         if (item.instalado or item.parcial) and item.removivel:
-            botoes.append(("Remover", "remover", True))
+            botoes.append((t("Remover"), "remover", True))
         coluna = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, valign=Gtk.Align.CENTER)
         for texto, acao, habilitado in botoes:
             botao = Gtk.Button(label=texto, sensitive=self.detectado and habilitado)
@@ -491,6 +507,7 @@ class Janela(Gtk.ApplicationWindow):
             estilo.add_class("marcado")
         else:
             self.selecao.pop(item.id, None)
+            self._esquecer_pendentes([item.id])
             estilo.remove_class("marcado")
         self._mostrar_selecao()
 
@@ -498,10 +515,12 @@ class Janela(Gtk.ApplicationWindow):
         n = len(self.selecao)
         nomes = ", ".join(i.nome for i in self.selecao.values())
         if n:
-            self.sel_texto.set_text(f"{n} selecionado{'s' * (n > 1)}: {nomes}")
+            self.sel_texto.set_text(t("{n} selecionado: {nomes}", n=n, nomes=nomes) if n == 1
+                                    else t("{n} selecionados: {nomes}", n=n, nomes=nomes))
         self.revelador.set_reveal_child(n > 0 and self.paginas.get_visible_child_name() != "execucao")
 
     def _limpar_selecao(self):
+        self.restauracao = None
         self.selecao.clear()
         self._redesenhar()
         self._mostrar_selecao()
@@ -511,7 +530,8 @@ class Janela(Gtk.ApplicationWindow):
             self.selecao[item.id] = item
         self.categoria, self.buscando = None, False
         self.busca.set_text("")
-        self._preencher(f"Perfil: {nome}", "Desmarque o que não quiser e clique em “Instalar selecionados”.", itens)
+        self._preencher(t("Perfil: {nome}", nome=nome),
+                        t("Desmarque o que não quiser e clique em “Instalar selecionados”."), itens)
 
     def _escolher_arquivo(self, titulo, acao, sugestao=None):
         dialogo = Gtk.FileChooserNative.new(titulo, self, acao, None, None)
@@ -524,36 +544,88 @@ class Janela(Gtk.ApplicationWindow):
         return caminho
 
     def _abrir_perfil(self):
-        caminho = self._escolher_arquivo("Abrir perfil", Gtk.FileChooserAction.OPEN)
-        if not caminho:
+        caminho = self._escolher_arquivo(t("Restaurar backup ou perfil"), Gtk.FileChooserAction.OPEN)
+        if caminho:
+            self.restaurar(caminho)
+
+    def restaurar(self, caminho):
+        """Restaura os ajustes do arquivo, se houver e a pessoa quiser, e marca os programas dele."""
+        if not self.detectado:
+            self._avisar(t("Aguarde um instante"), t("O Linix ainda está verificando o que está instalado."))
+            return
+        if not Path(caminho).is_file():  # abrir um FIFO travaria a janela
+            self._avisar(t("Não foi possível abrir o arquivo"), t("Escolha um arquivo comum."))
             return
         try:
-            itens, desconhecidos = self.catalogo.ler_lista(caminho)
-        except (OSError, UnicodeDecodeError) as e:
-            self._avisar("Não foi possível abrir o perfil", str(e))
+            texto = ler_texto(caminho)
+            itens, desconhecidos = self.catalogo.interpretar_lista(texto)
+        except (OSError, ValueError) as e:
+            self._avisar(t("Não foi possível abrir o arquivo"), str(e))
             return
+        lista, ignorados = ajustes.interpretar(texto)
+        avisos = []
         if desconhecidos:
-            self._avisar("Alguns itens não estão no catálogo", "Serão ignorados: " + ", ".join(desconhecidos[:10]))
+            avisos.append(t("Itens que não estão no catálogo: {itens}", itens=", ".join(desconhecidos[:10])))
+        if ignorados:
+            avisos.append(t("Ajustes inválidos ou que não existem neste computador: {n}", n=ignorados))
+        if avisos:
+            self._avisar(t("Parte do arquivo será ignorada"), "\n\n".join(avisos))
+        self.restauracao = None
+        n = len(lista)
+        if lista and self._perguntar(
+                t("Restaurar {n} ajuste de aparência e do GNOME?", n=n) if n == 1
+                else t("Restaurar {n} ajustes de aparência e do GNOME?", n=n),
+                t("Valem na hora. Os atuais ficam guardados num arquivo novo em {pasta}, que você pode restaurar "
+                  "por este mesmo menu.", pasta=ajustes.pasta_anteriores()),
+                t("Restaurar"), t("Manter os atuais")):
+            try:
+                anteriores = ajustes.guardar_anteriores(self.catalogo)
+            except OSError as e:
+                self._avisar(t("Ajustes não restaurados"), t("Não foi possível guardar os atuais: {erro}", erro=e))
+            else:
+                ajustes.aplicar(lista)
+                faltam = {i.id for i in pendentes(itens, "instalar")}
+                if faltam:
+                    self.restauracao = Restauracao(faltam, texto, [(e, c) for e, c, _ in lista])
+                else:
+                    self._avisar(t("Ajustes restaurados"), t("Os anteriores estão em {arquivo}", arquivo=anteriores))
         if itens:
             self.usar_perfil(Path(caminho).stem, itens)
 
-    def _salvar_itens(self, itens, vazio):
-        if not itens:
-            self._avisar("Nada para salvar", vazio)
-            return
-        caminho = self._escolher_arquivo("Salvar perfil", Gtk.FileChooserAction.SAVE, "meu-linix.txt")
+    def _esquecer_pendentes(self, ids):
+        if self.restauracao:
+            self.restauracao.ids -= set(ids)
+            if not self.restauracao.ids:
+                self.restauracao = None
+
+    def _salvar_itens(self, itens, vazio, linhas=()):
+        """True se o arquivo foi gravado."""
+        if not itens and not linhas:
+            self._avisar(t("Nada para salvar"), vazio)
+            return False
+        caminho = self._escolher_arquivo(t("Salvar"), Gtk.FileChooserAction.SAVE, t("meu-linix.txt"))
         if caminho:
             try:
-                self.catalogo.salvar_lista(caminho, itens)
+                self.catalogo.salvar_lista(caminho, itens, linhas)
+                return True
             except OSError as e:
-                self._avisar("Não foi possível salvar o perfil", str(e))
+                self._avisar(t("Não foi possível salvar o arquivo"), str(e))
+        return False
 
     def _salvar_selecao(self):
-        self._salvar_itens(list(self.selecao.values()), "Marque pelo menos um item antes de salvar.")
+        self._salvar_itens(list(self.selecao.values()), t("Marque pelo menos um item antes de salvar."))
 
-    def _exportar(self):
-        self._salvar_itens([i for i in self.catalogo.itens.values() if i.instalado],
-                           "Nenhum item do catálogo está instalado.")
+    def _fazer_backup(self):
+        if not self.detectado:
+            self._avisar(t("Aguarde um instante"), t("O Linix ainda está verificando o que está instalado."))
+            return
+        fora = []
+        linhas = ajustes.exportar(fora)
+        if self._salvar_itens([i for i in self.catalogo.itens.values() if i.instalado],
+                              t("Nenhum item do catálogo está instalado."), linhas) and fora:
+            self._avisar(t("Backup salvo, mas incompleto"),
+                         t("Ficaram fora, no todo ou em parte, {n} ajuste(s): {chaves}",
+                           n=len(fora), chaves=", ".join(fora)))
 
     # ---------- estado instalado ----------
     def atualizar_estado(self):
@@ -568,15 +640,17 @@ class Janela(Gtk.ApplicationWindow):
         self.detectado = True
         for ident in [i for i, item in self.selecao.items() if item.instalado or item.impedimento]:
             del self.selecao[ident]
+        if self.restauracao:  # o que saiu da seleção sem instalar não espera mais
+            self._esquecer_pendentes(self.restauracao.ids - self.selecao.keys())
         self._redesenhar()
         self._mostrar_selecao()
         instalados, total = contagem(self.catalogo.itens.values())
-        self.total_instalado.set_text(f"{instalados} de {total} instalados")
+        self.total_instalado.set_text(t("{instalados} de {total} instalados", instalados=instalados, total=total))
         self.barra_instalado.set_fraction(instalados / total if total else 0)
         for c in self.catalogo.categorias:
             instalados, total = contagem(c.itens)
             self.contadores[c.id].set_text(f"{instalados}/{total}" if total else "")
-            self.contadores[c.id].set_tooltip_text(f"{instalados} de {total} instalados")
+            self.contadores[c.id].set_tooltip_text(t("{instalados} de {total} instalados", instalados=instalados, total=total))
         return False
 
     # ---------- execução ----------
@@ -586,21 +660,31 @@ class Janela(Gtk.ApplicationWindow):
             return
         avisos = [f"{i.nome}: {i.confirmar}" for i in fila if i.confirmar] if acao == "instalar" else []
         if len(fila) > 1 or avisos or acao == "remover":
-            titulo = (f"{'Executar' if fila[0].acao else acao.capitalize()} {fila[0].nome}?" if len(fila) == 1
-                      else f"Instalar {len(fila)} itens?")
+            nome = fila[0].nome
+            if len(fila) > 1:
+                titulo = t("Instalar {n} itens?", n=len(fila))
+            elif fila[0].acao:
+                titulo = t("Executar {nome}?", nome=nome)
+            elif acao == "remover":
+                titulo = t("Remover {nome}?", nome=nome)
+            else:
+                titulo = t("Instalar {nome}?", nome=nome)
             partes = []
             if len(fila) > 1:
                 partes.append(", ".join(i.nome for i in fila))
             if acao == "instalar":
                 partes += self._texto_espaco(fila)
             if not self._perguntar(titulo, "\n\n".join(partes + avisos),
-                                   "Remover" if acao == "remover" else "Continuar"):
+                                   t("Remover") if acao == "remover" else t("Continuar")):
                 return
         self.fila, self.acao_atual = fila, acao
+        pendencia = self.restauracao
+        if acao == "instalar" and pendencia and pendencia.ids & {i.id for i in fila}:
+            self.antes = ajustes.atuais(pendencia.chaves)
         descritor, self.progresso = tempfile.mkstemp(prefix="linix-")
         os.close(descritor)
-        self.exec_titulo.set_text("Preparando…")
-        self.exec_sub.set_text("Se o terminal pedir, digite sua senha e tecle Enter. Ela não aparece enquanto você digita.")
+        self.exec_titulo.set_text(t("Preparando…"))
+        self.exec_sub.set_text(t("Se o terminal pedir, digite sua senha e tecle Enter. Ela não aparece enquanto você digita."))
         self.barra.set_fraction(0)
         self.b_cancelar.set_sensitive(True)
         self.b_cancelar.show()
@@ -623,9 +707,10 @@ class Janela(Gtk.ApplicationWindow):
         if not total:
             return []
         livre = shutil.disk_usage("/").free // 1024 ** 2
-        texto = f"Espaço: cerca de {tamanho_legivel(total)}. Livre no disco: {tamanho_legivel(livre)}."
+        texto = t("Espaço: cerca de {total}. Livre no disco: {livre}.",
+                  total=tamanho_legivel(total), livre=tamanho_legivel(livre))
         if total * 1.3 > livre:
-            texto = f"⚠ Pode faltar espaço. {texto}"
+            texto = t("⚠ Pode faltar espaço. {detalhe}", detalhe=texto)
         return [texto]
 
     def _ao_iniciar(self, _terminal, pid, erro, *_):
@@ -649,7 +734,8 @@ class Janela(Gtk.ApplicationWindow):
             feitos = sum(r[0] != "inicio" for r in registros)
             atual = self.catalogo.itens[registros[-1][1]]
             self.exec_titulo.set_text(atual.nome)
-            self.exec_sub.set_text(f"{min(feitos + 1, len(self.fila))} de {len(self.fila)} · {atual.descricao}")
+            self.exec_sub.set_text(t("{atual} de {total} · {descricao}", atual=min(feitos + 1, len(self.fila)),
+                                     total=len(self.fila), descricao=atual.descricao))
             self.barra.set_fraction(feitos / len(self.fila))
         return True
 
@@ -664,19 +750,22 @@ class Janela(Gtk.ApplicationWindow):
         for ident in certos:
             self.selecao.pop(ident, None)
         if len(certos) == len(self.fila):
-            titulo, texto = "Tudo pronto", f"{len(certos)} de {len(self.fila)} concluídos."
+            titulo, texto = t("Tudo pronto"), t("{feitos} de {total} concluídos.", feitos=len(certos), total=len(self.fila))
             self.barra.set_fraction(1)
         elif os.waitstatus_to_exitcode(codigo) == 130:
-            titulo, texto = "Cancelado", f"{len(certos)} de {len(self.fila)} concluídos antes de parar."
+            titulo = t("Cancelado")
+            texto = t("{feitos} de {total} concluídos antes de parar.", feitos=len(certos), total=len(self.fila))
         elif falhas:
-            titulo = "Terminou com falhas"
-            texto = f"{len(certos)} de {len(self.fila)} concluídos. Falhou: {', '.join(falhas)}. O motivo está no terminal abaixo."
+            titulo = t("Terminou com falhas")
+            texto = t("{feitos} de {total} concluídos. Falhou: {falhas}. O motivo está no terminal abaixo.",
+                      feitos=len(certos), total=len(self.fila), falhas=", ".join(falhas))
         else:
-            titulo, texto = "Não foi concluído", f"{len(certos)} de {len(self.fila)} concluídos."
+            titulo = t("Não foi concluído")
+            texto = t("{feitos} de {total} concluídos.", feitos=len(certos), total=len(self.fila))
         if self.acao_atual == "instalar" and any(self.catalogo.itens[i].reiniciar for i in certos):
-            texto += " Reinicie o computador para aplicar as mudanças."
+            texto += " " + t("Reinicie o computador para aplicar as mudanças.")
         elif any(self.catalogo.itens[i].sair for i in certos):
-            texto += " Saia da sessão e entre de novo para aplicar as mudanças."
+            texto += " " + t("Saia da sessão e entre de novo para aplicar as mudanças.")
         self.exec_titulo.set_text(titulo)
         self.exec_sub.set_text(texto)
         self.b_cancelar.hide()
@@ -691,6 +780,17 @@ class Janela(Gtk.ApplicationWindow):
             aviso.set_body(texto)
             self.get_application().send_notification("fim", aviso)
         self.atualizar_estado()
+        self._manter_restaurados(certos)  # por último: um erro aqui não prende a tela
+
+    def _manter_restaurados(self, instalados):
+        """Itens de tema trocam o tema em uso, e alguns ajustes só existem depois de instalar.
+
+        Se cancelar ou falhar, o que faltou continua pendente."""
+        antes, self.antes = self.antes, None
+        if antes is None or not self.restauracao:
+            return
+        self.restauracao.chaves = ajustes.manter(self.restauracao.texto, antes)
+        self._esquecer_pendentes(instalados)
 
     def _guardar_registro(self, titulo, acao, itens):
         saida = Gio.MemoryOutputStream.new_resizable()
@@ -701,14 +801,14 @@ class Janela(Gtk.ApplicationWindow):
             self.registro = montar_registro(titulo, acao, itens, texto)
             salvar_registro(self.registro)
         except (GLib.Error, OSError) as e:
-            print(f"Não foi possível guardar o registro: {e}")
-        self.b_copiar.set_label("Copiar registro")
+            print(t("Não foi possível guardar o registro: {erro}", erro=e))
+        self.b_copiar.set_label(t("Copiar registro"))
         self.b_copiar.set_visible(bool(self.registro))
         return False
 
     def _copiar_registro(self, botao):
         Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).set_text(self.registro, -1)
-        botao.set_label("Copiado")
+        botao.set_label(t("Copiado"))
 
     def _abrir_registros(self):
         Gio.AppInfo.launch_default_for_uri(pasta_registros().as_uri(), None)
@@ -720,10 +820,10 @@ class Janela(Gtk.ApplicationWindow):
         linha.get_style_context().add_class("aviso")
         self.texto_versao = rotulo("", "nome")
         linha.pack_start(self.texto_versao, True, True, 0)
-        atualizar = Gtk.Button(label="Atualizar")
+        atualizar = Gtk.Button(label=t("Atualizar"))
         atualizar.get_style_context().add_class("claro")
         atualizar.connect("clicked", lambda *_: self.executar("instalar", [self.catalogo.itens[ATUALIZAR]]))
-        depois = Gtk.Button(label="Agora não")
+        depois = Gtk.Button(label=t("Agora não"))
         depois.connect("clicked", lambda *_: self.revelador_versao.set_reveal_child(False))
         linha.pack_end(atualizar, False, False, 0)
         linha.pack_end(depois, False, False, 0)
@@ -732,14 +832,15 @@ class Janela(Gtk.ApplicationWindow):
 
     def _mostrar_versao(self, versao):
         if versao:
-            self.texto_versao.set_text(f"O Linix {versao} está disponível. Você usa o {VERSAO}.")
+            self.texto_versao.set_text(t("O Linix {nova} está disponível. Você usa o {atual}.", nova=versao, atual=VERSAO))
             self.revelador_versao.set_reveal_child(True)
         return False
 
     def _cancelar(self):
-        if self._perguntar("Cancelar a execução?",
-                           "Interromper no meio pode deixar pacotes pela metade. "
-                           "Se acontecer, use Sistema > Reparar pacotes.", "Interromper", "Continuar executando"):
+        if self._perguntar(t("Cancelar a execução?"),
+                           t("Interromper no meio pode deixar pacotes pela metade. "
+                             "Se acontecer, use Sistema > Reparar pacotes."),
+                           t("Interromper"), t("Continuar executando")):
             if self.pid:
                 self.terminal.feed_child(b"\x03")  # Ctrl+C: alcança também o que roda com sudo
             return True
@@ -750,7 +851,7 @@ class Janela(Gtk.ApplicationWindow):
         if not self.pid:
             return False
         if self._cancelar():
-            self.exec_sub.set_text("Interrompendo… feche a janela quando terminar.")
+            self.exec_sub.set_text(t("Interrompendo… feche a janela quando terminar."))
         return True
 
     def _ao_teclar(self, _janela, evento):
@@ -777,7 +878,7 @@ class Janela(Gtk.ApplicationWindow):
                 return True
         return False
 
-    def _perguntar(self, titulo, texto, confirmar, recusar="Cancelar"):
+    def _perguntar(self, titulo, texto, confirmar, recusar=t("Cancelar")):
         dialogo = Gtk.MessageDialog(transient_for=self, modal=True, message_type=Gtk.MessageType.QUESTION,
                                     text=titulo, secondary_text=texto)
         dialogo.add_button(recusar, Gtk.ResponseType.CANCEL)
@@ -796,7 +897,7 @@ class Janela(Gtk.ApplicationWindow):
     def _sobre(self):
         dialogo = Gtk.AboutDialog(transient_for=self, modal=True, program_name="Linix",
                                   version=VERSAO, logo_icon_name=APP_ID,
-                                  comments="Pós-instalação para Ubuntu e derivados",
+                                  comments=t("Pós-instalação para Ubuntu e derivados"),
                                   website="https://github.com/douglaswcastro/linix",
                                   license_type=Gtk.License.MIT_X11, authors=["Douglas Castro"])
         dialogo.run()

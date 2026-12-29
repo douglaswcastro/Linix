@@ -1,4 +1,4 @@
-"""O que o Linix guarda entre execuções: registros. Também consulta se há versão nova."""
+"""O que o Linix guarda entre execuções. Também consulta se há versão nova."""
 import os
 import platform
 import urllib.request
@@ -6,6 +6,7 @@ from datetime import datetime
 from pathlib import Path
 
 from catalogo import RAIZ
+from idioma import t
 
 VERSAO = (RAIZ / "VERSAO").read_text().strip()
 ULTIMA = "https://github.com/douglaswcastro/Linix/releases/latest"
@@ -16,8 +17,12 @@ def _pasta(variavel, padrao):
     return Path(os.environ.get(variavel) or Path.home() / padrao) / "linix"
 
 
+def pasta_estado():
+    return _pasta("XDG_STATE_HOME", ".local/state")
+
+
 def pasta_registros():
-    pasta = _pasta("XDG_STATE_HOME", ".local/state") / "registros"
+    pasta = pasta_estado() / "registros"
     pasta.mkdir(parents=True, exist_ok=True)
     return pasta
 
@@ -28,8 +33,10 @@ def montar_registro(titulo, acao, itens, texto):
         sistema = platform.freedesktop_os_release().get("PRETTY_NAME", "Linux")
     except OSError:
         sistema = "Linux"
+    acoes = {"instalar": t("instalar"), "remover": t("remover")}
     cabecalho = (f"Linix {VERSAO} · {sistema} · {platform.machine()}\n"
-                 f"{datetime.now():%d/%m/%Y %H:%M} · {acao}: {', '.join(itens)}\nResultado: {titulo}\n{'-' * 60}\n")
+                 f"{datetime.now().strftime(t('%d/%m/%Y %H:%M'))} · {acoes.get(acao, acao)}: {', '.join(itens)}\n"
+                 + t("Resultado: {titulo}", titulo=titulo) + f"\n{'-' * 60}\n")
     return cabecalho + texto.strip().replace(str(Path.home()), "~") + "\n"
 
 

@@ -1,0 +1,208 @@
+# Linix, es: interface. Uma linha por texto: português<TAB>tradução.
+Só funciona no GNOME	Solo funciona en GNOME
+Não serve para este computador	No sirve para este equipo
+Não disponível para esta versão do Ubuntu	No disponible para esta versión de Ubuntu
+o arquivo tem mais de 1 MB	el archivo ocupa más de 1 MB
+\nReinicie o computador para aplicar todas as mudanças.	\nReinicia el equipo para aplicar todos los cambios.
+\nSaia da sessão e entre de novo para aplicar as mudanças.	\nCierra la sesión y vuelve a entrar para aplicar los cambios.
+\nVai instalar:	\nSe instalará:
+\nVai remover:	\nSe quitará:
+  {nome}: {motivo}, pulando	  {nome}: {motivo}, se omite
+ (cerca de {tamanho})	 (cerca de {tamanho})
+ e mais {n}	 y {n} más
+%d/%m/%Y %H:%M	%d/%m/%Y %H:%M
+({n} itens)	({n} elementos)
+Abrir pasta de registros	Abrir carpeta de registros
+Agora não	Ahora no
+Aguarde um instante	Espera un momento
+Ajustes ignorados (inválidos ou que não existem neste computador): {n}	Ajustes omitidos (no válidos o que no existen en este equipo): {n}
+Ajustes inválidos ou que não existem neste computador: {n}	Ajustes no válidos o que no existen en este equipo: {n}
+Ajustes não restaurados	Ajustes no restaurados
+Ajustes não restaurados: não foi possível guardar os atuais ({erro})	Ajustes no restaurados: no se pudieron guardar los actuales ({erro})
+Ajustes restaurados	Ajustes restaurados
+Amarelo	Amarillo
+Aplique com: linix aplicar ARQUIVO	Aplica con: linix aplicar ARCHIVO
+Arc claro	Arc claro
+As mudanças valem na hora, para o sistema todo.	Los cambios se aplican al instante, a todo el sistema.
+Atualizar	Actualizar
+Azul	Azul
+Backup salvo, mas incompleto	Copia guardada, pero incompleta
+Baixar mais temas e ícones	Descargar más temas e iconos
+Barra superior e menus	Barra superior y menús
+Busca: {texto}	Búsqueda: {texto}
+Buscar no catálogo	Buscar en el catálogo
+Cancelado	Cancelado
+Cancelar	Cancelar
+Cancelar a execução?	¿Cancelar la ejecución?
+Cantos arredondados	Esquinas redondeadas
+Categorias:	Categorías:
+Cinza	Gris
+Claro	Claro
+Clique para instalar	Clic para instalar
+Clássico, com barra azulada	Clásico, con barra azulada
+Colloid escuro	Colloid oscuro
+Completar	Completar
+Concluir	Finalizar
+Conjuntos prontos	Conjuntos listos
+Continuar	Continuar
+Continuar executando	Seguir ejecutando
+Continuar?	¿Continuar?
+Copia o texto do terminal para pedir ajuda	Copia el texto de la terminal para pedir ayuda
+Copiado	Copiado
+Copiar registro	Copiar registro
+Cor de destaque: {nome}	Color de énfasis: {nome}
+Desfazer mudanças	Deshacer cambios
+Desmarque o que não quiser e clique em “Instalar selecionados”.	Desmarca lo que no quieras y haz clic en “Instalar seleccionados”.
+Disco em uso	Disco en uso
+Do catálogo	Del catálogo
+Escolha o idioma e clique em “Executar”.	Elige el idioma y haz clic en “Ejecutar”.
+Escolha programas, drivers e ajustes. O Linix instala tudo e mostra cada passo.	Elige programas, controladores y ajustes. Linix lo instala todo y muestra cada paso.
+Escolha um arquivo comum.	Elige un archivo normal.
+Escuro	Oscuro
+Escuro, azul e violeta	Oscuro, azul y violeta
+Escuro, com roxo e rosa	Oscuro, con morado y rosa
+Escuro, em azul gelado	Oscuro, en azul hielo
+Escuro, em tons pastel	Oscuro, en tonos pastel
+Escuro, em verde suave	Oscuro, en verde suave
+Escuro, quente e retrô	Oscuro, cálido y retro
+Espaço aproximado em disco	Espacio aproximado en disco
+Espaço: cerca de {total}. Livre no disco: {livre}.	Espacio: cerca de {total}. Libre en disco: {livre}.
+Esta tela só funciona no GNOME, o ambiente padrão do Ubuntu.	Esta pantalla solo funciona en GNOME, el entorno predeterminado de Ubuntu.
+Estilo Windows 11	Estilo Windows 11
+Executar	Ejecutar
+Executar {nome}?	¿Ejecutar {nome}?
+Fazer backup…	Hacer copia de seguridad…
+Ficaram fora do backup, no todo ou em parte: {n} ajuste(s) ({chaves})	Quedaron fuera de la copia, total o parcialmente: {n} ajuste(s) ({chaves})
+Ficaram fora, no todo ou em parte, {n} ajuste(s): {chaves}	Quedaron fuera, total o parcialmente, {n} ajuste(s): {chaves}
+Fluent claro	Fluent claro
+Grande	Grande
+Graphite escuro	Graphite oscuro
+Idioma do sistema	Idioma del sistema
+Ignorados (não estão no catálogo):	Omitidos (no están en el catálogo):
+Incompleto	Incompleto
+Indisponível	No disponible
+Inspirado no Material	Inspirado en Material
+Instalado	Instalado
+Instalados	Instalados
+Instalar	Instalar
+Instalar a extensão que permite mudar	Instalar la extensión que permite cambiarlo
+Instalar selecionados	Instalar seleccionados
+Instalar {nome}?	¿Instalar {nome}?
+Instalar {n} itens?	¿Instalar {n} elementos?
+Interrompendo… feche a janela quando terminar.	Interrumpiendo… cierra la ventana cuando termine.
+Interromper	Interrumpir
+Interromper no meio pode deixar pacotes pela metade. Se acontecer, use Sistema > Reparar pacotes.	Interrumpir a medias puede dejar paquetes incompletos. Si ocurre, usa Sistema > Reparar paquetes.
+Início	Inicio
+Itens que não estão no catálogo: {itens}	Elementos que no están en el catálogo: {itens}
+Janelas	Ventanas
+Janelas, ponteiro e letras	Ventanas, puntero y letras
+Laranja	Naranja
+Letra da interface	Letra de la interfaz
+Letra do terminal	Letra de la terminal
+Limpar seleção	Limpiar selección
+Manter os atuais	Mantener los actuales
+Manutenção	Mantenimiento
+Marcam vários itens de uma vez. Você revisa antes de instalar.	Marcan varios elementos a la vez. Los revisas antes de instalar.
+Marque pelo menos um item antes de salvar.	Marca al menos un elemento antes de guardar.
+Marrom	Marrón
+Memória em uso	Memoria en uso
+Menu	Menú
+Meu perfil	Mi perfil
+Modo e cor	Modo y color
+Muda o idioma dos menus e programas	Cambia el idioma de los menús y programas
+Muito grande	Muy grande
+Nada encontrado. Tente outro termo, como “navegador” ou “vídeo”.	No se encontró nada. Prueba otro término, como “navegador” o “vídeo”.
+Nada para salvar	Nada que guardar
+Nenhum item do catálogo está instalado.	No hay ningún elemento del catálogo instalado.
+Nenhum item neste filtro.	No hay elementos en este filtro.
+Normal	Normal
+Não encontrado no catálogo:	No se encuentra en el catálogo:
+Não foi concluído	No se completó
+Não foi possível abrir o arquivo	No se pudo abrir el archivo
+Não foi possível guardar o registro: {erro}	No se pudo guardar el registro: {erro}
+Não foi possível guardar os atuais: {erro}	No se pudieron guardar los actuales: {erro}
+Não foi possível ler o perfil: {erro}	No se pudo leer el perfil: {erro}
+Não foi possível salvar o arquivo	No se pudo guardar el archivo
+Não foi possível salvar: {erro}	No se pudo guardar: {erro}
+Não instalados	No instalados
+Números separados por espaço (Enter volta): 	Números separados por espacios (Enter vuelve): 
+O Linix ainda está verificando o que está instalado.	Linix todavía está comprobando qué está instalado.
+O Linix {nova} está disponível. Você usa o {atual}.	Linix {nova} está disponible. Usas la {atual}.
+O original, em versão escura	El original, en versión oscura
+O visual original	El aspecto original
+Orchis claro	Orchis claro
+Os anteriores estão em {arquivo}	Los anteriores están en {arquivo}
+Os aplicativos mais novos do GNOME não usam o tema de janelas: eles seguem só o modo e a cor de destaque.	Las aplicaciones más nuevas de GNOME no usan el tema de ventanas: solo siguen el modo y el color de énfasis.
+Padrão	Predeterminado
+Padrão do Ubuntu	Predeterminado de Ubuntu
+Parte do arquivo será ignorada	Parte del archivo se omitirá
+Pequeno	Pequeño
+Perfil {nome} - {descricao}	Perfil {nome} - {descricao}
+Perfil: {nome}	Perfil: {nome}
+Perfis prontos	Perfiles listos
+Ponteiro do mouse	Puntero del ratón
+Preparando…	Preparando…
+Pós-instalação para Ubuntu e derivados	Posinstalación para Ubuntu y derivados
+Reinicie o computador para aplicar as mudanças.	Reinicia el equipo para aplicar los cambios.
+Remover	Quitar
+Remover {nome}?	¿Quitar {nome}?
+Restaurar	Restaurar
+Restaurar backup ou perfil	Restaurar copia o perfil
+Restaurar backup ou perfil…	Restaurar copia o perfil…
+Restaurar {n} ajuste de aparência e do GNOME?	¿Restaurar {n} ajuste de apariencia y de GNOME?
+Restaurar {n} ajuste(s) de aparência e do GNOME?	¿Restaurar {n} ajuste(s) de apariencia y de GNOME?
+Restaurar {n} ajustes de aparência e do GNOME?	¿Restaurar {n} ajustes de apariencia y de GNOME?
+Resultado: {titulo}	Resultado: {titulo}
+Rosa	Rosa
+Roxo	Morado
+Roxo escuro	Morado oscuro
+Saia da sessão e entre de novo para aplicar as mudanças.	Cierra la sesión y vuelve a entrar para aplicar los cambios.
+Salvar	Guardar
+Salvar seleção como perfil…	Guardar selección como perfil…
+Se o terminal pedir, digite sua senha e tecle Enter. Ela não aparece enquanto você digita.	Si la terminal la pide, escribe tu contraseña y pulsa Enter. No se muestra mientras escribes.
+Selecionar {nome}	Seleccionar {nome}
+Seu Linux pronto em poucos cliques	Tu Linux listo en pocos clics
+Sobre o Linix	Acerca de Linix
+Tamanho do texto	Tamaño del texto
+Temas	Temas
+Terminou com falhas	Terminó con errores
+Todos	Todos
+Tons de cinza	Tonos de gris
+Tudo pronto	Todo listo
+Ubuntu claro	Ubuntu claro
+Ubuntu escuro	Ubuntu oscuro
+Uso: linix [comando]\n\n  (sem comando)            abre a interface gráfica, ou o menu se não houver tela\n  menu                     menu de texto\n  listar [categoria]       mostra o catálogo; ● = instalado, × = não serve aqui\n                           ◐ = incompleto: instalar completa, remover tira o que sobrou\n  buscar TERMO             procura no catálogo\n  instalar ITEM...         instala ou executa itens\n  remover ITEM...          remove itens\n  perfis                   mostra os perfis prontos\n  aplicar PERFIL|ARQUIVO   instala o que falta de um perfil ou backup e restaura os\n                           ajustes do GNOME que o arquivo tiver, depois de perguntar\n  exportar ARQUIVO         faz backup: o que está instalado, a aparência e os ajustes\n  ajuda                    mostra esta ajuda\n\nUse -s para responder "sim" às confirmações. Exemplo: linix instalar -s vlc steam	Uso: linix [comando]\n\n  (sin comando)            abre la interfaz gráfica, o el menú si no hay pantalla\n  menu                     menú de texto\n  listar [categoría]       muestra el catálogo; ● = instalado, × = no sirve aquí\n                           ◐ = incompleto: instalar lo completa, remover quita lo que quedó\n  buscar TÉRMINO           busca en el catálogo\n  instalar ELEMENTO...     instala o ejecuta elementos\n  remover ELEMENTO...      quita elementos\n  perfis                   muestra los perfiles listos\n  aplicar PERFIL|ARCHIVO   instala lo que falta de un perfil o copia de seguridad y\n                           restaura los ajustes de GNOME del archivo, tras preguntar\n  exportar ARCHIVO         hace una copia: lo instalado, la apariencia y los ajustes\n  ajuda                    muestra esta ayuda\n\nUsa -s para responder "sí" a las confirmaciones. Ejemplo: linix instalar -s vlc steam
+Valem na hora. Os atuais ficam guardados num arquivo novo em {pasta}, que você pode restaurar por este mesmo menu.	Se aplican al instante. Los actuales se guardan en un archivo nuevo en {pasta}, que puedes restaurar desde este mismo menú.
+Verde	Verde
+Verde-azulado	Verde azulado
+Verificando…	Comprobando…
+Verificar instalados de novo	Volver a comprobar lo instalado
+Vermelho	Rojo
+WhiteSur claro	WhiteSur claro
+WhiteSur escuro	WhiteSur oscuro
+Yaru roxo com ícones Papirus	Yaru morado con iconos Papirus
+[s/N]	[s/N]
+instalar	instalar
+já instalado	ya instalado
+macOS claro	macOS claro
+macOS escuro	macOS oscuro
+meu-linix.txt	mi-linix.txt
+não instalado	no instalado
+não tem remoção automática	no se puede quitar automáticamente
+remover	quitar
+versão {versao}	versión {versao}
+{atual} de {total} · {descricao}	{atual} de {total} · {descricao}
+{descricao} · {n} itens	{descricao} · {n} elementos
+{feitos} de {total} concluídos antes de parar.	{feitos} de {total} completados antes de parar.
+{feitos} de {total} concluídos.	{feitos} de {total} completados.
+{feitos} de {total} concluídos. Falhou: {falhas}. O motivo está no terminal abaixo.	{feitos} de {total} completados. Falló: {falhas}. El motivo está en la terminal de abajo.
+{instalados} de {total} instalados	{instalados} de {total} instalados
+{itens} itens e {ajustes} ajustes salvos em {arquivo}	{itens} elementos y {ajustes} ajustes guardados en {arquivo}
+{n} ajuste(s) restaurados. Para voltar: linix aplicar {arquivo}	{n} ajuste(s) restaurados. Para volver: linix aplicar {arquivo}
+{n} resultado	{n} resultado
+{n} resultados	{n} resultados
+{n} selecionado: {nomes}	{n} seleccionado: {nomes}
+{n} selecionados: {nomes}	{n} seleccionados: {nomes}
+{usado} de {total}	{usado} de {total}
+Ícones	Iconos
+⚠ Pode faltar espaço. {detalhe}	⚠ Puede faltar espacio. {detalhe}

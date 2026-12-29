@@ -1,0 +1,8 @@
+# nome: Escritório
+# descricao: Documentos, e-mail, impressão e reuniões
+escritorio/libreoffice
+escritorio/onlyoffice
+escritorio/thunderbird
+escritorio/okular
+sistema/impressoras
+internet/zoom

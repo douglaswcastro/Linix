@@ -20,7 +20,7 @@ instalar() {
       apt_ install -y --install-recommends winehq-staging winetricks
     fi
   else
-    aviso "WineHQ sem pacotes para $c; usando a versão do Ubuntu."
+    aviso "WineHQ sem pacotes para %s; usando a versão do Ubuntu." "$c"
     apt_instalar wine winetricks
   fi
 }

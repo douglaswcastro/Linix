@@ -50,7 +50,7 @@ instalar() {
   fim=$((SECONDS + PROTON_LIMITE))
   while kill -0 "$PROTON_PID" 2>/dev/null; do
     if bnet_aberto; then
-      info "Battle.net instalado. A janela de login fecha em $BNET_ESPERA segundos; não entre nela agora."
+      info "Battle.net instalado. A janela de login fecha em %s segundos; não entre nela agora." "$BNET_ESPERA"
       sleep "$BNET_ESPERA"
       break
     fi
@@ -63,10 +63,10 @@ instalar() {
   done
   if ! kill -0 "$PROTON_PID" 2>/dev/null; then
     wait "$PROTON_PID" || codigo=$?
-    PROTON_PID="" saiu=" (código $codigo)"
+    PROTON_PID="" saiu=" $(t "(código %s)" "$codigo")"
   fi
   proton_encerrar
-  bnet_completo || falhar "O instalador terminou$saiu, mas o Battle.net não ficou completo."
+  bnet_completo || falhar "O instalador terminou%s, mas o Battle.net não ficou completo." "$saiu"
   proton_atalho
 }
 

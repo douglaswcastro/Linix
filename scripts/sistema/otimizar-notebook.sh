@@ -9,5 +9,6 @@
 . "$LINIX_RAIZ/lib/otimizacao.sh"
 instalar() {
   otim_salvar
-  sudo bash "$OTIM_SCRIPT"
+  # O sudo limpa o ambiente: o idioma vai por extenso.
+  sudo env LINIX_IDIOMA="${LINIX_IDIOMA:-pt}" bash "$OTIM_SCRIPT"
 }

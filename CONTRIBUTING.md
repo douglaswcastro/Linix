@@ -57,6 +57,44 @@ Para os demais, acrescente antes a origem em `ORIGENS`, no próprio script. Os a
 
 O espaço que cada item ocupa fica em `dados/tamanhos.json`. Para atualizar, rode `dev/medir-tamanhos.py`; ele só consulta, não instala nada. Sem medida, o item aparece sem tamanho.
 
+## Traduções
+
+O português é a origem e também a chave: sem tradução, o texto aparece em português. O `linix.sh` escolhe o idioma pelo sistema e exporta `LINIX_IDIOMA` (`pt`, `en` ou `es`); para testar, rode `LINIX_IDIOMA=en ./linix.sh`.
+
+| Arquivo em `dados/idiomas/<en ou es>/` | O que traduz |
+|---|---|
+| `catalogo.tsv` | `nome`, `descricao`, `confirmar` e `requer_aviso` dos scripts; `categoria.conf`; perfis. Não precisa mudar os scripts |
+| `interface.tsv` | textos marcados com `t()` em `app/` |
+| `terminal.tsv` | mensagens de `linix.sh`, `otimizar-ubuntu-geral.sh`, `lib/` e `scripts/` |
+
+Cada linha é `português<TAB>tradução`, com um único TAB; `#` no começo é comentário. `\n` é quebra de linha e `\\` é uma barra invertida; não há outros escapes. A chave é o texto exato. Um texto que já está em `catalogo.tsv` não se repete em `interface.tsv`.
+
+Em Python, o primeiro argumento de `t()` é um texto fixo, nunca uma f-string nem uma variável, e os valores vão em campos:
+
+```python
+from idioma import t
+t("Instalados")
+t("{n} itens salvos em {arquivo}", n=3, arquivo=caminho)
+```
+
+Em listas e constantes, marque o texto onde ele é escrito: `("todos", t("Todos"))`.
+
+No shell, `info`, `ok`, `aviso`, `erro`, `falhar` e `perguntar` já traduzem. Com um argumento, o texto é literal; com valores, ele vira formato do `printf`: use `%s` para cada valor, na mesma ordem em todos os idiomas, e `%%` para um `%`. Para os demais textos, use `t`:
+
+```bash
+info "Baixando %s" "$url"
+perguntar "Apagar os modelos em %s?" "$pasta"
+echo "$(t "Resumo")"
+```
+
+Não ponha variável dentro do texto (`info "Baixando $url"`): ele não tem como ser traduzido.
+
+`python3 tests/test_traducao.py --faltam en` lista o que falta. Os testes recusam chave repetida ou que o código não usa e marcadores diferentes. Todo texto novo precisa das duas traduções.
+
+## Backup e restauração
+
+O backup é um perfil seguido de linhas `#@ esquema chave valor`, com o valor no formato GVariant (sem valor, volta ao padrão). Para incluir um ajuste, acrescente a chave em `PERMITIDOS`, em [app/ajustes.py](app/ajustes.py), e atualize a tabela do README. O arquivo restaurado não é confiável: confira se a validação de tipo, faixa e texto serve para a chave nova, e não inclua ajustes que possam deixar a pessoa sem usar o computador.
+
 ## O que roda no GitHub
 
 | Workflow | Quando | O que faz |
@@ -79,7 +117,7 @@ scripts/        catálogo, uma pasta por categoria
 perfis/         listas prontas de itens
 empacotar.sh    gera o .deb
 instalar.sh     instala a última release
-dados/          logo, ícones dos programas e atalho do menu
+dados/          logo, ícones dos programas, atalho do menu e traduções
 dev/            versão das releases, ícones, tamanhos e verificação do catálogo
 ```
 

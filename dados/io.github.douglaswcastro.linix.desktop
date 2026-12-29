@@ -2,9 +2,13 @@
 Type=Application
 Name=Linix
 Comment=Pós-instalação, programas e ajustes para o Ubuntu
+Comment[en]=Post-install setup, programs and tweaks for Ubuntu
+Comment[es]=Posinstalación, programas y ajustes para Ubuntu
 Exec=linix
 Icon=io.github.douglaswcastro.linix
 Terminal=false
 Categories=System;
 Keywords=instalar;programas;drivers;jogos;tema;
+Keywords[en]=install;programs;drivers;games;theme;
+Keywords[es]=instalar;programas;controladores;juegos;tema;
 StartupNotify=true

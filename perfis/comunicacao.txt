@@ -1,0 +1,7 @@
+# nome: Comunicação
+# descricao: Mensagens e videochamadas
+internet/telegram
+internet/zapzap
+internet/signal
+internet/discord
+internet/zoom

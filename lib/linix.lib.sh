@@ -1,17 +1,64 @@
 # shellcheck shell=bash
 # Funções compartilhadas pelos scripts do catálogo.
 
-info()  { printf '\e[1;96m::\e[0m %s\n' "$*"; }
-ok()    { printf '\e[1;32m✔\e[0m %s\n' "$*"; }
-aviso() { printf '\e[1;33m!\e[0m %s\n' "$*"; }
-erro()  { printf '\e[1;31m✖\e[0m %s\n' "$*" >&2; }
-falhar() { erro "$*"; exit 1; }
+# Traduções do terminal. LINIX_IDIOMA vem do linix.sh; o português é a origem e a chave.
+# O caminho é absoluto porque os scripts trocam de pasta antes de mostrar mensagens.
+_LINIX_IDIOMAS="${BASH_SOURCE[0]}"
+[[ $_LINIX_IDIOMAS = /* ]] || _LINIX_IDIOMAS="$PWD/$_LINIX_IDIOMAS"
+_LINIX_IDIOMAS="${_LINIX_IDIOMAS%/*}/../dados/idiomas"
+_LINIX_CARREGADO=""
+declare -gA _LINIX_TRADUCOES=()
 
-# perguntar "Texto?" -> 0 se sim. Com LINIX_SIM=1 responde sim sozinho.
+# No TSV, "\n" é quebra de linha e "\\" é uma barra invertida. Resultado em REPLY.
+_linix_desescapar() {
+  REPLY="${1//'\\'/$'\1'}"
+  REPLY="${REPLY//'\n'/$'\n'}"
+  REPLY="${REPLY//$'\1'/'\'}"
+}
+
+# Lê terminal.tsv na primeira mensagem; em português não lê nada.
+_linix_carregar() {
+  local linha="" chave arquivo REPLY
+  case "${LINIX_IDIOMA:-}" in en|es) ;; *) return 0 ;; esac
+  [ "$_LINIX_CARREGADO" != "$LINIX_IDIOMA" ] || return 0
+  _LINIX_CARREGADO="$LINIX_IDIOMA"
+  _LINIX_TRADUCOES=()
+  arquivo="$_LINIX_IDIOMAS/$LINIX_IDIOMA/terminal.tsv"
+  [ -r "$arquivo" ] || return 0
+  while IFS= read -r linha || [ -n "$linha" ]; do
+    [[ $linha == [!#]*$'\t'?* ]] || continue
+    _linix_desescapar "${linha%%$'\t'*}"; chave="$REPLY"
+    _linix_desescapar "${linha#*$'\t'}"; _LINIX_TRADUCOES[$chave]="$REPLY"
+  done < "$arquivo"
+}
+
+# _linix_t texto [valores]: deixa em REPLY. Só com valores o texto é formato do printf (%s e %%).
+_linix_t() {
+  _linix_carregar
+  REPLY="${1-}"
+  case "${LINIX_IDIOMA:-}" in en|es) [ -z "$REPLY" ] || REPLY="${_LINIX_TRADUCOES[$REPLY]-$REPLY}" ;; esac
+  if [ $# -gt 1 ]; then
+    # shellcheck disable=SC2059
+    printf -v REPLY -- "$REPLY" "${@:2}"
+  fi
+}
+
+# t texto [valores]: o texto traduzido, sem quebra de linha no fim. Para usar em "$(t ...)".
+t() { local REPLY; _linix_t "$@"; printf '%s' "$REPLY"; }
+
+info()  { local REPLY; _linix_t "$@"; printf '\e[1;96m::\e[0m %s\n' "$REPLY"; }
+ok()    { local REPLY; _linix_t "$@"; printf '\e[1;32m✔\e[0m %s\n' "$REPLY"; }
+aviso() { local REPLY; _linix_t "$@"; printf '\e[1;33m!\e[0m %s\n' "$REPLY"; }
+erro()  { local REPLY; _linix_t "$@"; printf '\e[1;31m✖\e[0m %s\n' "$REPLY" >&2; }
+falhar() { erro "$@"; exit 1; }
+
+# perguntar "Texto?" [valores] -> 0 se sim. Com LINIX_SIM=1 responde sim sozinho.
 perguntar() {
   [ "${LINIX_SIM:-0}" = 1 ] && return 0
-  local r
-  read -rp "$1 [s/N] " r || return 1
+  local r REPLY opcoes="[s/N]"
+  [ "${LINIX_IDIOMA:-}" != en ] || opcoes="[y/N]"
+  _linix_t "$@"
+  read -rp "$REPLY $opcoes " r || return 1
   [[ $r =~ ^[sSyY] ]]
 }
 
@@ -73,19 +120,19 @@ flatpak_remover() {
 snap_instalar() { command -v snap >/dev/null || apt_instalar snapd; sudo snap install "$@"; }
 snap_remover() { sudo snap remove "$1"; }
 
-baixar() { info "Baixando $1"; curl -fL --retry 3 --progress-bar -o "$2" "$1"; }
+baixar() { info "Baixando %s" "$1"; curl -fL --retry 3 --progress-bar -o "$2" "$1"; }
 
-# Põe ~/.local/bin no PATH dos terminais novos. O Ubuntu só faz isso no ~/.profile, que o zsh não lê
-# e que o bash só lê ao entrar na sessão.
+# path_local [pasta]: põe ~/.local/bin, ou outra pasta de ~, no PATH dos terminais novos. O Ubuntu só faz
+# isso no ~/.profile, que o zsh não lê e que o bash só lê ao entrar na sessão.
 path_local() {
-  local rc
+  local rc pasta="${1:-.local/bin}"
   for rc in "$HOME/.bashrc" "$HOME/.zshrc"; do
     [ -e "$rc" ] || [ "${SHELL##*/}rc" = "${rc##*/.}" ] || continue
-    if grep -qF '# Linix: ~/.local/bin' "$rc" 2>/dev/null; then continue; fi
-    cat >> "$rc" <<'RC'
+    if grep -qF "# Linix: ~/$pasta" "$rc" 2>/dev/null; then continue; fi
+    cat >> "$rc" <<RC
 
-# Linix: ~/.local/bin no PATH
-case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="$HOME/.local/bin:$PATH" ;; esac
+# Linix: ~/$pasta no PATH
+case ":\$PATH:" in *":\$HOME/$pasta:"*) ;; *) export PATH="\$HOME/$pasta:\$PATH" ;; esac
 RC
   done
 }
@@ -100,9 +147,9 @@ github_localizar() {
     *) falhar "Não há pacote para esta arquitetura." ;;
   esac
   curl -fsSL --retry 3 -o "$LINIX_TMP/github.sums" "https://github.com/$1/releases/latest/download/SHA256SUMS.txt" ||
-    falhar "Não foi possível consultar a última versão de $1."
+    falhar "Não foi possível consultar a última versão de %s." "$1"
   GH_ARQUIVO="$(sed -nE "s/^[0-9a-f]{64} [ *]([A-Za-z0-9._+-]+-[0-9][A-Za-z0-9._+-]*-linux-$arq\.deb)\$/\1/p" "$LINIX_TMP/github.sums" | sed -n 1p)"
-  [ -n "$GH_ARQUIVO" ] || falhar "A última versão de $1 não traz um .deb para $arq."
+  [ -n "$GH_ARQUIVO" ] || falhar "A última versão de %s não traz um .deb para %s." "$1" "$arq"
 }
 
 # github_instalar dono/repo: baixa, confere o SHA-256 e instala.
@@ -142,7 +189,7 @@ gset() {
   if gsettings writable "$1" "$2" >/dev/null 2>&1; then
     gsettings set "$1" "$2" "$3"
   else
-    aviso "Configuração indisponível aqui: $1 $2"
+    aviso "Configuração indisponível aqui: %s %s" "$1" "$2"
   fi
 }
 
@@ -168,7 +215,7 @@ tema_do_github() {
 }
 
 # Extensões do GNOME, do site oficial. Ficam na pasta do usuário, sem sudo.
-EXTENSOES="$HOME/.local/share/gnome-shell/extensions"
+EXTENSOES="${HOME:-}/.local/share/gnome-shell/extensions"
 # extensao_marcar ligar|desligar uuid: edita as listas, porque o GNOME só conhece a extensão no próximo login
 extensao_marcar() {
   python3 - "$@" <<'PY'
@@ -192,7 +239,7 @@ extensao_instalar() {
   curl -fsSL --retry 3 -o "$LINIX_TMP/extensao.json" \
     "https://extensions.gnome.org/extension-info/?uuid=$1&shell_version=$v" || falhar "O site de extensões não respondeu."
   url="$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1])).get("download_url", ""))' "$LINIX_TMP/extensao.json")"
-  [ -n "$url" ] || falhar "Esta extensão ainda não tem versão para o GNOME $v."
+  [ -n "$url" ] || falhar "Esta extensão ainda não tem versão para o GNOME %s." "$v"
   baixar "https://extensions.gnome.org$url" "$LINIX_TMP/extensao.zip"
   gnome-extensions install --force "$LINIX_TMP/extensao.zip"
   extensao_marcar ligar "$1"
@@ -203,7 +250,7 @@ extensao_remover() {
   rm -rf "${EXTENSOES:?}/${1:?}"
 }
 
-clonar() { info "Clonando $1"; git clone --depth 1 "$1" "$2"; }
+clonar() { info "Clonando %s" "$1"; git clone --depth 1 "$1" "$2"; }
 
 # Implementação padrão, guiada pelo cabeçalho. Scripts podem redefinir.
 instalar() {
