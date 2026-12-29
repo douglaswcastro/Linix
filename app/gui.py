@@ -79,6 +79,7 @@ class Janela(Gtk.ApplicationWindow):
         super().__init__(application=app, title="Linix")
         self.set_default_size(1180, 760)
         self.catalogo = Catalogo()
+        self.idiomas = [self.catalogo.itens[i] for i in sorted(self.catalogo.itens) if i.startswith("sistema/idioma-")]
         self.selecao = {}          # id -> Item, na ordem em que foi marcado
         self.categoria = None      # categoria aberta, ou None na busca
         self.pid = None            # processo da fila em execução
@@ -228,6 +229,11 @@ class Janela(Gtk.ApplicationWindow):
             item = self.catalogo.itens[ident]
             rapidas.add(self._cartao(item.nome, item.descricao, icone_item(item),
                                      lambda *_, i=item: self.executar("instalar", [i])))
+        if self.idiomas:
+            sistema = next(c for c in self.catalogo.categorias if c.id == "sistema")
+            rapidas.add(self._cartao("Idioma do sistema", "Muda o idioma dos menus e programas",
+                                     emblema(sistema, icone="preferences-desktop-locale-symbolic"),
+                                     lambda *_: self.abrir_idiomas()))
         caixa.pack_start(rapidas, False, False, 0)
 
         self._secao(caixa, "Perfis prontos", "Marcam vários itens de uma vez. Você revisa antes de instalar.")
@@ -282,7 +288,7 @@ class Janela(Gtk.ApplicationWindow):
         caixa = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin=24)
         self.lista_titulo = rotulo("", "titulo")
         self.lista_sub = rotulo("", esmaecido=True)
-        filtros = Gtk.Box(margin_top=8, margin_bottom=12)
+        self.barra_filtros = filtros = Gtk.Box(margin_top=8, margin_bottom=12)
         filtros.get_style_context().add_class("linked")
         self.filtros = {}
         primeiro = None
@@ -369,6 +375,11 @@ class Janela(Gtk.ApplicationWindow):
         self.tela_temas.abrir()
         self.ir("temas")
 
+    def abrir_idiomas(self):
+        self.categoria, self.buscando = None, False
+        self.busca.set_text("")
+        self._preencher("Idioma do sistema", "Escolha o idioma e clique em “Executar”.", self.idiomas)
+
     def abrir_categoria(self, categoria):
         self.categoria, self.buscando = categoria, False
         self.busca.set_text("")
@@ -392,6 +403,8 @@ class Janela(Gtk.ApplicationWindow):
         self.lista_titulo.set_text(titulo)
         self.lista_sub.set_text(subtitulo)
         self.visiveis = itens
+        # Ações nunca ficam "instaladas": filtrar só esvaziaria a lista.
+        self.barra_filtros.set_visible(not all(i.acao for i in itens))
         self.filtros["todos"].set_active(True)
         self._redesenhar()
         self.lista_rolagem.get_vadjustment().set_value(0)
@@ -401,7 +414,8 @@ class Janela(Gtk.ApplicationWindow):
         for filho in self.lista.get_children():
             filho.destroy()
         itens = [i for i in self.visiveis if self.filtro == "todos" or
-                 (i.instalado if self.filtro == "instalados" else not i.instalado and not i.acao and not i.impedimento)]
+                 (i.instalado if self.filtro == "instalados"
+                  else i.parcial or not (i.instalado or i.acao or i.impedimento))]
         for item in itens:
             self.lista.add(self._cartao_item(item))
         self.lista.show_all()
@@ -432,15 +446,18 @@ class Janela(Gtk.ApplicationWindow):
         nome.set_ellipsize(Pango.EllipsizeMode.END)
         cabeca.pack_start(nome, False, True, 0)
         tamanho = tamanho_legivel(item.tamanho) if item.tamanho else ""
-        selo = ("Instalado" if item.instalado else "Indisponível" if item.impedimento
+        selo = ("Instalado" if item.instalado else "Incompleto" if item.parcial
+                else "Indisponível" if item.impedimento
                 else " · ".join(filter(None, (item.origem, tamanho))))
         if selo:
             etiqueta = rotulo(selo, "selo")
             etiqueta.set_valign(Gtk.Align.CENTER)
-            if tamanho and not item.instalado and not item.impedimento:
+            if tamanho and not (item.instalado or item.parcial or item.impedimento):
                 etiqueta.set_tooltip_text("Espaço aproximado em disco")
             if item.instalado:
                 etiqueta.get_style_context().add_class("instalado")
+            elif item.parcial:
+                etiqueta.get_style_context().add_class("incompleto")
             cabeca.pack_start(etiqueta, False, False, 0)
         textos.pack_start(cabeca, False, False, 0)
         descricao = rotulo(item.impedimento or item.descricao, quebra=True, esmaecido=True)
@@ -448,14 +465,20 @@ class Janela(Gtk.ApplicationWindow):
         textos.pack_start(descricao, False, False, 0)
         linha.pack_start(textos, True, True, 0)
 
-        if not item.instalado or item.removivel:
-            acao = "remover" if item.instalado else "instalar"
-            texto = "Remover" if item.instalado else "Executar" if item.acao else "Instalar"
-            botao = Gtk.Button(label=texto, valign=Gtk.Align.CENTER, sensitive=self.detectado and not (item.impedimento and not item.instalado))
-            botao.connect("clicked", lambda *_: self.executar(acao, [item]))
+        botoes = []  # (texto, ação, habilitado)
+        if not item.instalado:
+            texto = "Completar" if item.parcial else "Executar" if item.acao else "Instalar"
+            botoes.append((texto, "instalar", not item.impedimento))
+        if (item.instalado or item.parcial) and item.removivel:
+            botoes.append(("Remover", "remover", True))
+        coluna = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, valign=Gtk.Align.CENTER)
+        for texto, acao, habilitado in botoes:
+            botao = Gtk.Button(label=texto, sensitive=self.detectado and habilitado)
+            botao.connect("clicked", lambda *_, a=acao: self.executar(a, [item]))
             if item.destaque:
                 botao.get_style_context().add_class("claro")
-            linha.pack_end(botao, False, False, 0)
+            coluna.add(botao)
+        linha.pack_end(coluna, False, False, 0)
         filho = Gtk.FlowBoxChild(can_focus=False)
         filho.add(linha)
         return filho
@@ -536,11 +559,12 @@ class Janela(Gtk.ApplicationWindow):
     def atualizar_estado(self):
         def trabalhar():
             estado = self.catalogo.detectar_estado()
-            GLib.idle_add(self._estado_pronto, estado, self.catalogo.detectar_impedimentos())
+            GLib.idle_add(self._estado_pronto, estado, self.catalogo.detectar_impedimentos(),
+                          self.catalogo.detectar_parciais(estado))
         threading.Thread(target=trabalhar, daemon=True).start()
 
-    def _estado_pronto(self, estado, impedimentos):
-        self.catalogo.aplicar_estado(estado, impedimentos)
+    def _estado_pronto(self, estado, impedimentos, parciais):
+        self.catalogo.aplicar_estado(estado, impedimentos, parciais)
         self.detectado = True
         for ident in [i for i, item in self.selecao.items() if item.instalado or item.impedimento]:
             del self.selecao[ident]
@@ -651,7 +675,7 @@ class Janela(Gtk.ApplicationWindow):
             titulo, texto = "Não foi concluído", f"{len(certos)} de {len(self.fila)} concluídos."
         if self.acao_atual == "instalar" and any(self.catalogo.itens[i].reiniciar for i in certos):
             texto += " Reinicie o computador para aplicar as mudanças."
-        elif any("extensao" in self.catalogo.itens[i].meta for i in certos):
+        elif any(self.catalogo.itens[i].sair for i in certos):
             texto += " Saia da sessão e entre de novo para aplicar as mudanças."
         self.exec_titulo.set_text(titulo)
         self.exec_sub.set_text(texto)

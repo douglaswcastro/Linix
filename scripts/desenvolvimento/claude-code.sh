@@ -2,6 +2,7 @@
 # nome: Claude Code + Claude Desktop
 # descricao: Assistente da Anthropic no terminal e no aplicativo para computador
 # verificar: { test -x "$HOME/.local/bin/claude" || command -v claude; } && apt_instalado claude-desktop
+# parcial: test -e "$HOME/.local/bin/claude" || test -L "$HOME/.local/bin/claude" || apt_instalado claude-desktop
 # palavras: ia ai cli
 
 # O aplicativo não traz o comando "claude": são duas instalações.
@@ -24,7 +25,7 @@ instalar() {
 }
 remover() {
   if apt_instalado claude-desktop; then apt_remover claude-desktop; repo_apt_remover claude-desktop; fi
-  if [ -e "$HOME/.local/bin/claude" ]; then
+  if [ -e "$HOME/.local/bin/claude" ] || [ -L "$HOME/.local/bin/claude" ]; then
     rm -f "$HOME/.local/bin/claude"
     rm -rf "$HOME/.local/share/claude"
   elif command -v claude >/dev/null; then

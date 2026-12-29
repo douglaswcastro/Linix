@@ -14,7 +14,8 @@ FILA = RAIZ / "lib" / "fila.sh"
 EXTENSOES = Path.home() / ".local/share/gnome-shell/extensions"
 
 CHAVES = {"nome", "descricao", "icone", "apt", "flatpak", "snap", "github", "verificar",
-          "confirmar", "reiniciar", "acao", "remover", "palavras", "destaque", "requer", "requer_aviso", "extensao"}
+          "confirmar", "reiniciar", "acao", "remover", "palavras", "destaque", "requer", "requer_aviso", "extensao",
+          "parcial"}
 
 
 def normalizar(texto):
@@ -54,6 +55,7 @@ class Item:
     removivel: bool
     tamanho: int = 0          # MB aproximados em disco; 0 = desconhecido
     instalado: bool = False
+    parcial: bool = False     # não está completo, mas sobrou algo que dá para remover
     impedimento: str = ""     # por que não serve para esta máquina
 
     @property
@@ -76,6 +78,11 @@ class Item:
     @property
     def reiniciar(self):
         return self.meta.get("reiniciar") == "sim"
+
+    @property
+    def sair(self):
+        """Só vale depois de sair da sessão e entrar de novo."""
+        return self.meta.get("reiniciar") == "sessao" or "extensao" in self.meta
 
     @property
     def confirmar(self):
@@ -232,10 +239,16 @@ class Catalogo:
                     motivos.setdefault(item.id, "Não disponível para esta versão do Ubuntu")
         return motivos
 
-    def aplicar_estado(self, estado, impedimentos=None):
+    def detectar_parciais(self, estado):
+        """Ids dos itens incompletos, entre os que declaram "parcial" no cabeçalho."""
+        testes = {i.id: i.meta["parcial"] for i in self.itens.values() if "parcial" in i.meta and not estado.get(i.id)}
+        return {ident for ident, teste in testes.items() if _verificar(teste)}
+
+    def aplicar_estado(self, estado, impedimentos=None, parciais=()):
         for ident, instalado in estado.items():
             self.itens[ident].instalado = instalado
         for item in self.itens.values():
+            item.parcial = item.id in parciais and not item.instalado
             item.impedimento = "" if item.instalado else (impedimentos or {}).get(item.id, "")
 
 
@@ -262,7 +275,7 @@ def pendentes(itens, acao):
     """Tira da fila o que já está no estado pedido ou não serve, preservando a ordem."""
     if acao == "instalar":
         return [i for i in itens if not i.instalado and not i.impedimento]
-    return [i for i in itens if i.instalado and i.removivel]
+    return [i for i in itens if (i.instalado or i.parcial) and i.removivel]
 
 
 def contagem(itens):

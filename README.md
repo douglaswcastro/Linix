@@ -32,7 +32,7 @@ Se preferir, baixe o `linix.deb` na página de [Releases](https://github.com/dou
 
 | Categoria | Alguns exemplos |
 |---|---|
-| **Sistema** | atualização geral, limpeza, zram, firewall, economia de bateria |
+| **Sistema** | idioma do sistema, atualização geral, touchpad com mouse, limpeza, zram, firewall, economia de bateria |
 | **Internet** | Chrome, Brave, Telegram, Discord, ZapZap, Onedriver |
 | **Multimídia e criação** | codecs, VLC, Spotify, GIMP, Blender, OBS, DaVinci Resolve |
 | **Craft Apps** | FilmCraft, PhotoCraft, WordCraft, MailCraft e o resto da suíte do ArtCraft |
@@ -76,7 +76,7 @@ linix menu                  # menu de texto
 O aplicativo avisa quando sai uma versão nova. Clique em Atualizar, use Sistema > "Atualizar o Linix", ou rode de novo o comando de instalação.
 
 **"Atualizar tudo" atualiza mesmo tudo?**
-Ele cobre APT, Flatpak e Snap. Os Craft Apps são baixados do GitHub e têm um item próprio: "Atualizar os Craft Apps".
+Ele cobre APT, Flatpak, Snap e os Craft Apps instalados, que são baixados do GitHub. Para atualizar só os Craft Apps, use "Atualizar os Craft Apps".
 
 **Uma instalação parou no meio. E agora?**
 Use Sistema > "Reparar pacotes" e tente de novo.

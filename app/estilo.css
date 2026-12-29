@@ -37,6 +37,7 @@ button.claro:hover { background-color: #efe4ff; }
 button.claro:disabled { opacity: 0.6; }
 .selo { font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 99px; background-color: alpha(@theme_fg_color, 0.1); }
 .selo.instalado { color: white; background-color: #26794a; }
+.selo.incompleto { color: white; background-color: #8a5a00; }
 .emblema { color: white; font-weight: 800; font-size: 17px; }
 .barra { padding: 10px 16px; border-top: 1px solid alpha(@theme_fg_color, 0.12); }
 flowboxchild { padding: 0; background: none; outline: none; }
