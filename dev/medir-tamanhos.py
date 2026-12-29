@@ -30,11 +30,21 @@ DEB = {
     "desenvolvimento/cursor": "https://api2.cursor.sh/updates/download/golden/linux-x64-deb/cursor/latest",
     "jogos/epic-games": "https://launcher-public-service-prod06.ol.epicgames.com/launcher/api/installer/"
                         "download/EpicGamesLauncher-x86_64.deb",
+    "internet/chatgpt": "https://persistent.oaistatic.com/codex-app-prod/linux/deb/latest/chatgpt_amd64.deb",
+    "internet/edge": "https://go.microsoft.com/fwlink?linkid=2149051",
+}
+# Repositórios de terceiros: (lista de pacotes, pacote). O apt desta máquina pode não os conhecer.
+REPO = {
+    "internet/anydesk": ("https://deb.anydesk.com/dists/all/main/binary-amd64/Packages", "anydesk"),
+    "internet/signal": ("https://updates.signal.org/desktop/apt/dists/xenial/main/binary-amd64/Packages",
+                        "signal-desktop"),
 }
 # Sem fonte que dê para consultar: as lojas e o Proton baixam o resto ao instalar.
+# Bun e Ollama vêm de instaladores próprios: valor do pacote amd64 descompactado, sem o extra de placa AMD.
 # Bottles, GE-Proton e steamrt4 (2887 MB) são das três lojas com Proton e não podem contar três vezes:
 # entram só no EA app. Por isso o "confirmar" das outras avisa dos 3 GB.
-FIXOS = {"jogos/ea-app": 4490, "jogos/ubisoft-connect": 1200, "jogos/battlenet": 1500}
+FIXOS = {"jogos/ea-app": 4490, "jogos/ubisoft-connect": 1200, "jogos/battlenet": 1500,
+         "desenvolvimento/bun": 159, "desenvolvimento/ollama": 2760}
 UNIDADE = {"B": 1e-6, "kB": 1e-3, "MB": 1, "GB": 1e3}
 
 
@@ -70,6 +80,16 @@ def deb(url):
     return int(re.search(r"^Installed-Size: (\d+)", texto, re.M)[1]) / 1000
 
 
+def repo(lista, pacote):
+    """Installed-Size da maior versão estável publicada."""
+    achados = []
+    for bloco in baixar(lista).decode().split("\n\n"):
+        campos = dict(re.findall(r"^([\w-]+): (.*)$", bloco, re.M))
+        if campos.get("Package") == pacote and "~" not in campos["Version"]:
+            achados.append(([int(n) for n in re.findall(r"\d+", campos["Version"])], int(campos["Installed-Size"])))
+    return max(achados)[1] / 1000
+
+
 def github(alvo):
     base = f"https://github.com/{alvo.split()[0]}/releases/latest/download/"
     nome = re.search(r"[ *]([\w.+-]+-linux-x86_64\.deb)$", baixar(base + "SHA256SUMS.txt").decode(), re.M)[1]
@@ -89,6 +109,8 @@ def medir(item):
         return apt(APT[item.id])
     if item.id in DEB:
         return deb(DEB[item.id])
+    if item.id in REPO:
+        return repo(*REPO[item.id])
     total = 0
     if "apt" in item.meta:
         total += apt(item.meta["apt"])

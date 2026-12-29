@@ -75,17 +75,17 @@ snap_remover() { sudo snap remove "$1"; }
 
 baixar() { info "Baixando $1"; curl -fL --retry 3 --progress-bar -o "$2" "$1"; }
 
-# Põe ~/.local/bin no PATH dos terminais novos. O Ubuntu só faz isso no ~/.profile, que o zsh não lê
-# e que o bash só lê ao entrar na sessão.
+# path_local [pasta]: põe ~/.local/bin, ou outra pasta de ~, no PATH dos terminais novos. O Ubuntu só faz
+# isso no ~/.profile, que o zsh não lê e que o bash só lê ao entrar na sessão.
 path_local() {
-  local rc
+  local rc pasta="${1:-.local/bin}"
   for rc in "$HOME/.bashrc" "$HOME/.zshrc"; do
     [ -e "$rc" ] || [ "${SHELL##*/}rc" = "${rc##*/.}" ] || continue
-    if grep -qF '# Linix: ~/.local/bin' "$rc" 2>/dev/null; then continue; fi
-    cat >> "$rc" <<'RC'
+    if grep -qF "# Linix: ~/$pasta" "$rc" 2>/dev/null; then continue; fi
+    cat >> "$rc" <<RC
 
-# Linix: ~/.local/bin no PATH
-case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="$HOME/.local/bin:$PATH" ;; esac
+# Linix: ~/$pasta no PATH
+case ":\$PATH:" in *":\$HOME/$pasta:"*) ;; *) export PATH="\$HOME/$pasta:\$PATH" ;; esac
 RC
   done
 }

@@ -18,14 +18,16 @@ sys.dont_write_bytecode = True
 from catalogo import Catalogo  # noqa: E402
 
 DESTINO = RAIZ / "dados" / "icones"
-SIMPLE = "https://cdn.jsdelivr.net/npm/simple-icons@16.41.0"
+SIMPLE = "https://cdn.jsdelivr.net/npm/simple-icons"
+VERSAO_SIMPLE = "16.41.0"
 CRUS = "https://raw.githubusercontent.com"
 
-# (tipo, valor): flathub = id; simples = nome no Simple Icons; deb = pacote do Ubuntu; url = endereço
+# (tipo, valor): flathub = id; simples = nome[@versão] no Simple Icons; deb = pacote do Ubuntu; url = endereço
 ORIGENS = {
     "aparencia/gnome-ajustes": ("deb", "gnome-tweaks"),
     "desenvolvimento/android-studio": ("flathub", "com.google.AndroidStudio"),
     "desenvolvimento/basico": ("simples", "git"),
+    "desenvolvimento/bun": ("simples", "bun"),
     "desenvolvimento/claude-code": ("simples", "claudecode"),
     "desenvolvimento/cursor": ("simples", "cursor"),
     "desenvolvimento/distrobox": ("simples", "distrobox"),
@@ -38,6 +40,7 @@ ORIGENS = {
     "desenvolvimento/kubectl": ("simples", "kubernetes"),
     "desenvolvimento/neovim": ("flathub", "io.neovim.nvim"),
     "desenvolvimento/node": ("simples", "nodedotjs"),
+    "desenvolvimento/ollama": ("simples", "ollama"),
     "desenvolvimento/php": ("simples", "php"),
     "desenvolvimento/podman": ("simples", "podman"),
     "desenvolvimento/postgresql": ("simples", "postgresql"),
@@ -51,9 +54,15 @@ ORIGENS = {
     "drivers/amd": ("simples", "amd"),
     "drivers/nvidia": ("simples", "nvidia"),
     "escritorio/libreoffice": ("flathub", "org.libreoffice.LibreOffice"),
+    "escritorio/okular": ("flathub", "org.kde.okular"),
     "escritorio/thunderbird": ("flathub", "org.mozilla.Thunderbird"),
+    "internet/anydesk": ("flathub", "com.anydesk.Anydesk"),
+    # A marca saiu das versões novas do Simple Icons.
+    "internet/chatgpt": ("simples", "openai@15.0.0"),
     "internet/chrome": ("flathub", "com.google.Chrome"),
+    "internet/edge": ("flathub", "com.microsoft.Edge"),
     "internet/qbittorrent": ("flathub", "org.qbittorrent.qBittorrent"),
+    "internet/signal": ("flathub", "org.signal.Signal"),
     "jogos/battlenet": ("simples", "battledotnet"),
     "jogos/ea-app": ("simples", "ea"),
     "jogos/epic-games": ("simples", "epicgames"),
@@ -93,8 +102,11 @@ def flathub(ident):
 
 def simples(nome):
     """Glifo branco sobre um quadrado com a cor da marca."""
-    cores = {i["slug"]: i["hex"] for i in json.loads(baixar(f"{SIMPLE}/data/simple-icons.json"))}
-    svg = baixar(f"{SIMPLE}/icons/{nome}.svg").decode()
+    nome, _, versao = nome.partition("@")
+    base = f"{SIMPLE}@{versao or VERSAO_SIMPLE}"
+    # Até a versão 15 não há "slug" nos dados.
+    cores = {i.get("slug", i["title"].lower()): i["hex"] for i in json.loads(baixar(f"{base}/data/simple-icons.json"))}
+    svg = baixar(f"{base}/icons/{nome}.svg").decode()
     traco = svg.split(' d="', 1)[1].split('"', 1)[0]
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 44 44">'
             f'<rect width="44" height="44" rx="11" fill="#{cores[nome]}"/>'
