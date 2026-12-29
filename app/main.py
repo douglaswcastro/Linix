@@ -11,6 +11,7 @@ Uso: linix [comando]
   (sem comando)            abre a interface gráfica, ou o menu se não houver tela
   menu                     menu de texto
   listar [categoria]       mostra o catálogo; ● = instalado, × = não serve aqui
+                           ◐ = incompleto: instalar completa, remover tira o que sobrou
   buscar TERMO             procura no catálogo
   instalar ITEM...         instala ou executa itens
   remover ITEM...          remove itens
@@ -26,15 +27,21 @@ def estilo(codigo, texto):
     return f"\033[{codigo}m{texto}\033[0m" if sys.stdout.isatty() else texto
 
 
+def detectar(catalogo):
+    estado = catalogo.detectar_estado()
+    catalogo.aplicar_estado(estado, catalogo.detectar_impedimentos(), catalogo.detectar_parciais(estado))
+
+
 def carregar():
     catalogo = Catalogo()
-    catalogo.aplicar_estado(catalogo.detectar_estado(), catalogo.detectar_impedimentos())
+    detectar(catalogo)
     return catalogo
 
 
 def mostrar(itens):
     for item in itens:
-        marca = estilo("32", "●") if item.instalado else "×" if item.impedimento else "▸" if item.acao else "○"
+        marca = (estilo("32", "●") if item.instalado else estilo("33", "◐") if item.parcial
+                 else "×" if item.impedimento else "▸" if item.acao else "○")
         print(f"  {marca} {item.id:<34} {item.nome} {estilo('2', '- ' + (item.impedimento or item.descricao))}")
 
 
@@ -50,7 +57,7 @@ def executar(acao, itens, automatico=False):
     for item in itens:
         if item not in fila:
             motivo = item.impedimento if acao == "instalar" and item.impedimento else ("já instalado" if acao == "instalar" else
-                      "não instalado" if not item.instalado else "não tem remoção automática")
+                      "não instalado" if not (item.instalado or item.parcial) else "não tem remoção automática")
             print(f"  {item.nome}: {motivo}, pulando")
     if not fila:
         return 0
@@ -69,6 +76,8 @@ def executar(acao, itens, automatico=False):
         return 130
     if acao == "instalar" and any(i.reiniciar for i in fila):
         print("\nReinicie o computador para aplicar todas as mudanças.")
+    elif acao == "instalar" and any(i.sair for i in fila):
+        print("\nSaia da sessão e entre de novo para aplicar as mudanças.")
     return codigo
 
 
@@ -90,10 +99,10 @@ def menu():
             if not escolha:
                 return 0
             titulo, itens = grupos[escolha[0]]
-            marcados = escolher(titulo, [f"{'●' if i.instalado else ' '} {i.nome} - {i.descricao}" for i in itens])
+            marcados = escolher(titulo, [f"{'●' if i.instalado else '◐' if i.parcial else ' '} {i.nome} - {i.descricao}" for i in itens])
             if marcados:
                 executar("instalar", [itens[n] for n in marcados])
-                catalogo.aplicar_estado(catalogo.detectar_estado(), catalogo.detectar_impedimentos())
+                detectar(catalogo)
     except (EOFError, KeyboardInterrupt):
         print()
         return 0

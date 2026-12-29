@@ -58,6 +58,26 @@ foto("2-categoria")
 janela.abrir_categoria(next(c for c in janela.catalogo.categorias if c.id == "extensoes"))
 foto("9-extensoes")
 
+janela.abrir_idiomas()
+foto("10-idiomas")
+assert janela.visiveis and all(i.id.startswith("sistema/idioma-") for i in janela.visiveis)
+
+
+def botoes(widget):
+    if isinstance(widget, Gtk.Button) and widget.get_label():
+        return [widget.get_label()]
+    return [t for f in widget.get_children() for t in botoes(f)] if isinstance(widget, Gtk.Container) else []
+
+
+# Item incompleto: estado forçado só na memória, para ver o cartão.
+claude = janela.catalogo.achar("claude-code")
+real = claude.instalado, claude.parcial
+claude.instalado, claude.parcial = False, True
+janela._preencher("Incompleto", "", [claude])
+foto("11-incompleto")
+assert sorted(botoes(janela.lista)) == ["Completar", "Remover"], botoes(janela.lista)
+claude.instalado, claude.parcial = real
+
 janela.busca.set_text("editor")
 esperar(lambda: janela.buscando, 5, True)
 foto("3-busca")

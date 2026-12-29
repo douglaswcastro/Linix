@@ -5,7 +5,8 @@
 # acao: sim
 # destaque: sim
 
-# Estes apps não têm repositório APT, então o "Atualizar tudo" não os alcança.
+# Estes apps não têm repositório APT: a versão nova vem das releases do GitHub.
+# O "Atualizar tudo" (sistema/atualizar) também chama este script.
 instalar() {
   local script alvo repo pacote nova atual falhas=0
   for script in "$LINIX_RAIZ"/scripts/*/*.sh; do

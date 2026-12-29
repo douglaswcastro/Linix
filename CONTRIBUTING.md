@@ -30,8 +30,9 @@ Crie `scripts/<categoria>/<id>.sh`. Ele aparece sozinho no app. Para um programa
 | `extensao` | UUID em [extensions.gnome.org](https://extensions.gnome.org): instala a versão certa para o GNOME da máquina. Pacotes de que ela precisa vão em `apt` |
 | `github` | `dono/repo pacote`: instala o `.deb` da última release, conferindo o `SHA256SUMS.txt` |
 | `verificar` | Comando que retorna 0 se o item está instalado |
+| `parcial` | Comando que retorna 0 se um item incompleto deixou algo removível: aparece "Incompleto", com Completar e Remover. O `remover()` precisa aceitar cada metade sozinha |
 | `confirmar` | Aviso mostrado antes de instalar |
-| `reiniciar: sim` | Avisa que é preciso reiniciar |
+| `reiniciar: sim` | Avisa que é preciso reiniciar. Com `sessao`, avisa para sair da sessão e entrar de novo |
 | `requer` | Comando que retorna 0 se o item serve para o computador, como `test -d /sys/...`. Pacotes `apt` que não existem na versão do Ubuntu já são percebidos sem isso |
 | `requer_aviso` | Motivo mostrado quando `requer` falha |
 | `acao: sim` | Ação avulsa, como limpeza; nunca fica "instalada" |
