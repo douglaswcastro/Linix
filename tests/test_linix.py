@@ -372,6 +372,88 @@ class TestEpic(ComFalsos):
         self.assertEqual(self.log(), "")
 
 
+class TestClaude(ComFalsos):
+    """O comando e o aplicativo são instalados juntos, e o comando funciona no shell da pessoa."""
+
+    ITEM = "desenvolvimento/claude-code"
+    FALSOS = {
+        **ComFalsos.FALSOS,
+        "apt-cache": '[ -z "$COM_REPO" ] || echo "  Candidate: 1.0"',
+        "dpkg-query": '[ -z "$COM_APP" ] || printf installed',
+    }
+
+    def setUp(self):
+        super().setUp()
+        self.env.update(PATH=f"{self.d}/bin:/usr/bin:/bin", SHELL="/usr/bin/zsh")
+        self.instalador = self.d / "instalador.sh"
+        self.instalador.write_text('mkdir -p "$HOME/.local/bin"\n'
+                                   'printf "#!/bin/sh\\necho oi\\n" > "$HOME/.local/bin/claude"\n'
+                                   'chmod +x "$HOME/.local/bin/claude"\n')
+        self.claude = self.casa / ".local/bin/claude"
+
+    def instalado(self, **env):
+        teste = Catalogo().itens[self.ITEM].meta["verificar"]
+        return subprocess.run(["bash", "-c", f'. "{RAIZ}/lib/linix.lib.sh"\n{teste}'], env={**self.env, **env},
+                              capture_output=True).returncode == 0
+
+    def test_instala_o_comando_e_o_aplicativo(self):
+        (self.casa / ".bashrc").write_text("# meu")
+        r = self.item("instalar", self.ITEM, BAIXADO=str(self.instalador), COM_REPO="1")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertTrue(self.claude.exists())
+        self.assertIn("install -y claude-desktop", self.log())
+        self.assertNotIn("sources.list.d", self.log())  # já cadastrado: não cadastra de novo
+        for rc in (".bashrc", ".zshrc"):
+            with self.subTest(rc):
+                r = subprocess.run(["bash", "-c", f'. "$HOME/{rc}"; . "$HOME/{rc}"; claude; echo "$PATH"'],
+                                   env=self.env, capture_output=True, text=True)
+                self.assertEqual(r.stdout, f"oi\n{self.claude.parent}:{self.env['PATH']}\n")
+
+    def test_cadastra_o_repositorio_que_falta(self):
+        r = self.item("instalar", self.ITEM, BAIXADO=str(self.instalador))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("tee /etc/apt/sources.list.d/claude-desktop.list", self.log())
+
+    def test_completa_quem_so_tem_o_comando(self):
+        subprocess.run(["bash", str(self.instalador)], env=self.env, check=True)
+        self.assertFalse(self.instalado())
+        for _ in range(2):
+            r = self.item("instalar", self.ITEM, COM_REPO="1")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertNotIn("install.sh", r.stdout)
+        self.assertEqual((self.casa / ".zshrc").read_text().count("# Linix:"), 1)
+        self.assertTrue(self.instalado(COM_APP="1"))
+
+    def test_so_o_aplicativo_nao_conta_como_instalado(self):
+        self.assertFalse(self.instalado(COM_APP="1"))
+
+    def test_zsh_instalado_depois_mantem_o_comando_e_o_oh_my_zsh(self):
+        omz = self.casa / ".oh-my-zsh"
+        for p in ("templates", "custom/plugins/zsh-autosuggestions", "custom/plugins/zsh-syntax-highlighting"):
+            (omz / p).mkdir(parents=True)
+        (omz / "templates/zshrc.zsh-template").write_text("plugins=(git)\nsource $ZSH/oh-my-zsh.sh\n")
+        criar_falsos(self.d / "bin2", {"zsh": ""})
+        env = {"PATH": f"{self.d}/bin2:{self.env['PATH']}", "USER": "teste"}
+        zshrc = self.casa / ".zshrc"
+        self.item("instalar", self.ITEM, BAIXADO=str(self.instalador), COM_REPO="1")
+        for _ in range(2):
+            r = self.item("instalar", "desenvolvimento/zsh", **env)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn("oh-my-zsh.sh", zshrc.read_text())
+            self.assertEqual(zshrc.read_text().count("# Linix:"), 1)
+        zshrc.write_text("alias meu=ls\n")  # um .zshrc da pessoa nunca é trocado
+        self.item("instalar", "desenvolvimento/zsh", **env)
+        self.assertIn("alias meu=ls", zshrc.read_text())
+
+    def test_remove_os_dois(self):
+        subprocess.run(["bash", str(self.instalador)], env=self.env, check=True)
+        r = self.item("remover", self.ITEM, COM_APP="1")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("remove -y claude-desktop", self.log())
+        self.assertIn("rm -f /etc/apt/sources.list.d/claude-desktop.list", self.log())
+        self.assertFalse(self.claude.exists())
+
+
 class LojaComProton:
     """Cenários que valem para as três lojas de Windows. As classes abaixo dizem qual é a loja."""
 
