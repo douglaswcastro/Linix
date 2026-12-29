@@ -16,7 +16,8 @@ from catalogo import Catalogo, comando_fila  # noqa: E402
 
 JA_VINHAM = set()
 LIMITE = 20 * 60
-PULAR = {"multimidia/davinci-resolve": "precisa de um arquivo baixado à mão"}
+PULAR = {"multimidia/davinci-resolve": "precisa de um arquivo baixado à mão",
+         "jogos/ea-app": "o instalador da EA precisa de tela"}
 
 
 def escolhidos(catalogo, categoria, ref):

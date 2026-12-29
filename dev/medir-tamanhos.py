@@ -27,7 +27,11 @@ APT = {
 DEB = {
     "internet/chrome": "https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb",
     "desenvolvimento/cursor": "https://api2.cursor.sh/updates/download/golden/linux-x64-deb/cursor/latest",
+    "jogos/epic-games": "https://launcher-public-service-prod06.ol.epicgames.com/launcher/api/installer/"
+                        "download/EpicGamesLauncher-x86_64.deb",
 }
+# Sem fonte que dê para consultar: o EA app e o Proton baixam o resto ao instalar.
+FIXOS = {"jogos/ea-app": 2600}
 UNIDADE = {"B": 1e-6, "kB": 1e-3, "MB": 1, "GB": 1e3}
 
 
@@ -76,6 +80,8 @@ def snap(nome):
 
 
 def medir(item):
+    if item.id in FIXOS:
+        return FIXOS[item.id]
     if item.id in APT:
         return apt(APT[item.id])
     if item.id in DEB:

@@ -3,7 +3,9 @@
 jogos/steam
 jogos/protonup
 jogos/heroic
+jogos/epic-games
 jogos/wine
 jogos/mangohud
 jogos/gamemode
 internet/discord
+jogos/ea-app
