@@ -46,9 +46,9 @@ otim_salvar() {
 }
 
 otim_religar() { # nome: liga no boot e, se não for da fase de inicialização, agora também
-  sudo systemctl enable "$1.service" || { aviso "Não foi possível religar $1"; return 0; }
+  sudo systemctl enable "$1.service" || { aviso "Não foi possível religar %s" "$1"; return 0; }
   case "$1" in cloud-*|kdump-tools|NetworkManager-wait-online) return 0 ;; esac
-  [ "$2" != active ] || sudo systemctl start "$1.service" || aviso "$1 volta no próximo início"
+  [ "$2" != active ] || sudo systemctl start "$1.service" || aviso "%s volta no próximo início" "$1"
 }
 
 otim_desfazer() {
@@ -76,7 +76,7 @@ otim_desfazer() {
   else
     for s in $(otim_servicos); do
       if [ "$(systemctl is-enabled "$s.service" 2>/dev/null || true)" = disabled ]; then
-        sudo systemctl preset "$s.service" || aviso "Não foi possível religar $s"
+        sudo systemctl preset "$s.service" || aviso "Não foi possível religar %s" "$s"
       fi
     done
   fi
@@ -97,7 +97,7 @@ otim_desfazer() {
     for s in $(cat "$OTIM_ESTADO/pacotes-novos"); do if apt_instalado "$s"; then novos+=("$s"); fi; done
     if [ ${#novos[@]} -gt 0 ]; then
       info "Pacotes que a otimização instalou"
-      apt_remover "${novos[@]}" || aviso "Pacotes mantidos: ${novos[*]}"
+      apt_remover "${novos[@]}" || aviso "Pacotes mantidos: %s" "${novos[*]}"
     fi
     rm -rf "$OTIM_ESTADO"
   fi

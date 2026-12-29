@@ -6,17 +6,18 @@ from pathlib import Path
 from gi.repository import Gio
 
 from catalogo import EXTENSOES
+from idioma import t
 
 INTERFACE = "org.gnome.desktop.interface"
 SHELL = "org.gnome.shell.extensions.user-theme"
 
 # cor do GNOME: (nome, hexadecimal, variante do Yaru mais próxima)
 CORES = {
-    "orange": ("Laranja", "#e95420", ""), "yellow": ("Amarelo", "#c88800", "yellow"),
-    "green": ("Verde", "#3a944a", "olive"), "teal": ("Verde-azulado", "#2190a4", "prussiangreen"),
-    "blue": ("Azul", "#3584e4", "blue"), "purple": ("Roxo", "#9141ac", "purple"),
-    "pink": ("Rosa", "#d56199", "magenta"), "red": ("Vermelho", "#e62d42", "red"),
-    "slate": ("Cinza", "#6f8396", "sage"), "brown": ("Marrom", "#8a6a4f", "wartybrown"),
+    "orange": (t("Laranja"), "#e95420", ""), "yellow": (t("Amarelo"), "#c88800", "yellow"),
+    "green": (t("Verde"), "#3a944a", "olive"), "teal": (t("Verde-azulado"), "#2190a4", "prussiangreen"),
+    "blue": (t("Azul"), "#3584e4", "blue"), "purple": (t("Roxo"), "#9141ac", "purple"),
+    "pink": (t("Rosa"), "#d56199", "magenta"), "red": (t("Vermelho"), "#e62d42", "red"),
+    "slate": (t("Cinza"), "#6f8396", "sage"), "brown": (t("Marrom"), "#8a6a4f", "wartybrown"),
 }
 
 # Existem só para completar outros temas.
@@ -24,23 +25,37 @@ ICONES_INTERNOS = {"hicolor", "locolor", "default", "LoginIcons", "ubuntu-mono-d
 
 # (nome, descrição, escuro, cor, janelas, ícones, cursor, item do catálogo que o instala)
 CONJUNTOS = (
-    ("Ubuntu claro", "O visual original", False, "orange", "Yaru", "Yaru", "Yaru", None),
-    ("Ubuntu escuro", "O original, em versão escura", True, "orange", "Yaru", "Yaru", "Yaru", None),
-    ("Roxo escuro", "Yaru roxo com ícones Papirus", True, "purple", "Yaru", "Papirus", "Yaru", "aparencia/papirus"),
-    ("macOS claro", "WhiteSur claro", False, "blue", "WhiteSur", "WhiteSur", "WhiteSur-cursors", "aparencia/whitesur"),
-    ("macOS escuro", "WhiteSur escuro", True, "blue", "WhiteSur", "WhiteSur", "WhiteSur-cursors", "aparencia/whitesur"),
-    ("Colloid escuro", "Cantos arredondados", True, "blue", "Colloid", "Yaru", "Yaru", "aparencia/colloid"),
-    ("Dracula", "Escuro, com roxo e rosa", True, "purple", "Dracula", "Yaru", "Yaru", "aparencia/dracula"),
-    ("Nordic", "Escuro, em azul gelado", True, "blue", "Nordic", "Yaru", "Yaru", "aparencia/nordic"),
-    ("Tokyo Night", "Escuro, azul e violeta", True, "purple", "Tokyonight", "Yaru", "Yaru", "aparencia/tokyonight"),
-    ("Catppuccin", "Escuro, em tons pastel", True, "purple", "Catppuccin", "Yaru", "Yaru", "aparencia/catppuccin"),
-    ("Gruvbox", "Escuro, quente e retrô", True, "yellow", "Gruvbox", "Yaru", "Yaru", "aparencia/gruvbox"),
-    ("Everforest", "Escuro, em verde suave", True, "green", "Everforest", "Yaru", "Yaru", "aparencia/everforest"),
-    ("Orchis claro", "Inspirado no Material", False, "blue", "Orchis", "Yaru", "Yaru", "aparencia/orchis"),
-    ("Fluent claro", "Estilo Windows 11", False, "blue", "Fluent", "Yaru", "Yaru", "aparencia/fluent"),
-    ("Graphite escuro", "Tons de cinza", True, "slate", "Graphite", "Yaru", "Yaru", "aparencia/graphite"),
-    ("Arc claro", "Clássico, com barra azulada", False, "blue", "Arc", "Yaru", "Yaru", "aparencia/arc"),
+    ("Ubuntu claro", t("O visual original"), False, "orange", "Yaru", "Yaru", "Yaru", None),
+    ("Ubuntu escuro", t("O original, em versão escura"), True, "orange", "Yaru", "Yaru", "Yaru", None),
+    ("Roxo escuro", t("Yaru roxo com ícones Papirus"), True, "purple", "Yaru", "Papirus", "Yaru", "aparencia/papirus"),
+    ("macOS claro", t("WhiteSur claro"), False, "blue", "WhiteSur", "WhiteSur", "WhiteSur-cursors", "aparencia/whitesur"),
+    ("macOS escuro", t("WhiteSur escuro"), True, "blue", "WhiteSur", "WhiteSur", "WhiteSur-cursors", "aparencia/whitesur"),
+    ("Colloid escuro", t("Cantos arredondados"), True, "blue", "Colloid", "Yaru", "Yaru", "aparencia/colloid"),
+    ("Dracula", t("Escuro, com roxo e rosa"), True, "purple", "Dracula", "Yaru", "Yaru", "aparencia/dracula"),
+    ("Nordic", t("Escuro, em azul gelado"), True, "blue", "Nordic", "Yaru", "Yaru", "aparencia/nordic"),
+    ("Tokyo Night", t("Escuro, azul e violeta"), True, "purple", "Tokyonight", "Yaru", "Yaru", "aparencia/tokyonight"),
+    ("Catppuccin", t("Escuro, em tons pastel"), True, "purple", "Catppuccin", "Yaru", "Yaru", "aparencia/catppuccin"),
+    ("Gruvbox", t("Escuro, quente e retrô"), True, "yellow", "Gruvbox", "Yaru", "Yaru", "aparencia/gruvbox"),
+    ("Everforest", t("Escuro, em verde suave"), True, "green", "Everforest", "Yaru", "Yaru", "aparencia/everforest"),
+    ("Orchis claro", t("Inspirado no Material"), False, "blue", "Orchis", "Yaru", "Yaru", "aparencia/orchis"),
+    ("Fluent claro", t("Estilo Windows 11"), False, "blue", "Fluent", "Yaru", "Yaru", "aparencia/fluent"),
+    ("Graphite escuro", t("Tons de cinza"), True, "slate", "Graphite", "Yaru", "Yaru", "aparencia/graphite"),
+    ("Arc claro", t("Clássico, com barra azulada"), False, "blue", "Arc", "Yaru", "Yaru", "aparencia/arc"),
 )
+
+# Só para mostrar: o nome original continua sendo a chave. Os demais são nomes próprios.
+NOMES = {
+    "Ubuntu claro": t("Ubuntu claro"),
+    "Ubuntu escuro": t("Ubuntu escuro"),
+    "Roxo escuro": t("Roxo escuro"),
+    "macOS claro": t("macOS claro"),
+    "macOS escuro": t("macOS escuro"),
+    "Colloid escuro": t("Colloid escuro"),
+    "Orchis claro": t("Orchis claro"),
+    "Fluent claro": t("Fluent claro"),
+    "Graphite escuro": t("Graphite escuro"),
+    "Arc claro": t("Arc claro"),
+}
 
 # Fundo e destaque de cada conjunto na miniatura, tirados dos próprios temas.
 MINIATURAS = {
@@ -62,7 +77,7 @@ def _listar(tipo, serve):
     achados = set()
     for pasta in _pastas(tipo):
         try:
-            achados |= {t.name for t in pasta.iterdir() if serve(t)}
+            achados |= {tema.name for tema in pasta.iterdir() if serve(tema)}
         except OSError:
             continue
     return achados
@@ -77,20 +92,20 @@ def _tem_icones(tema):
 
 
 def temas_janelas():
-    return _listar("themes", lambda t: (t / "gtk-3.0" / "gtk.css").exists()
-                   and not t.name.endswith("hdpi")) | {"Adwaita"}
+    return _listar("themes", lambda tema: (tema / "gtk-3.0" / "gtk.css").exists()
+                   and not tema.name.endswith("hdpi")) | {"Adwaita"}
 
 
 def temas_icones():
-    return _listar("icons", lambda t: t.name not in ICONES_INTERNOS and _tem_icones(t))
+    return _listar("icons", lambda tema: tema.name not in ICONES_INTERNOS and _tem_icones(tema))
 
 
 def temas_cursor():
-    return _listar("icons", lambda t: (t / "cursors").is_dir() and t.name != "default")
+    return _listar("icons", lambda tema: (tema / "cursors").is_dir() and tema.name != "default")
 
 
 def temas_shell():
-    return _listar("themes", lambda t: (t / "gnome-shell" / "gnome-shell.css").exists())
+    return _listar("themes", lambda tema: (tema / "gnome-shell" / "gnome-shell.css").exists())
 
 
 MODO = re.compile(r"-(dark|light)(?=-|$)", re.I)
@@ -102,7 +117,7 @@ def familia(nome):
 
 
 def familias(temas):
-    return sorted({familia(t) for t in temas}, key=str.lower)
+    return sorted({familia(tema) for tema in temas}, key=str.lower)
 
 
 def variante(nome_familia, escuro, cor, temas):
@@ -118,7 +133,7 @@ def variante(nome_familia, escuro, cor, temas):
         achado = MODO.search(tema)
         modo = achado[1].lower() if achado else ""
         return (modo != ("dark" if escuro else "light"), modo != "", tema)
-    return min((t for t in temas if familia(t) == nome_familia), key=ordem, default=None)
+    return min((tema for tema in temas if familia(tema) == nome_familia), key=ordem, default=None)
 
 
 def _ajustes_do_painel():

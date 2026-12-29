@@ -53,6 +53,7 @@ Se preferir, baixe o `linix.deb` na página de [Releases](https://github.com/dou
 - **Mude a cara do sistema.** A tela Temas troca modo claro ou escuro, cor, janelas, ícones, ponteiro e letras, com efeito na hora e botão para desfazer.
 - **Saiba antes.** Cada item mostra o espaço que ocupa, e o que não serve para o seu computador aparece como indisponível, com o motivo.
 - **Peça ajuda com facilidade.** Cada execução fica registrada; um botão copia o texto para você colar onde precisar.
+- **Use no seu idioma.** O Linix segue o idioma do sistema: português, inglês ou espanhol.
 - **Comece por um perfil.** Essencial, Escritório, Estudos, Comunicação, Jogos, Desenvolvimento e Criação já vêm prontos.
 - **Leve para outra máquina.** Pelo menu, faça um backup dos programas, da aparência e dos ajustes do GNOME e restaure no outro computador.
 

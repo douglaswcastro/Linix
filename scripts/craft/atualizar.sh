@@ -18,10 +18,10 @@ instalar() {
     nova="$(github_localizar "$repo" && sed -E 's/.*-([0-9][^-]*)-linux-.*/\1/' <<< "$GH_ARQUIVO")" || { falhas=1; continue; }
     atual="$(dpkg-query -W -f='${Version}' "$pacote")"
     if dpkg --compare-versions "${atual%-*}" ge "$nova"; then
-      ok "$pacote $nova já é a última versão"
+      ok "%s %s já é a última versão" "$pacote" "$nova"
     else
       info "$pacote: ${atual%-*} → $nova"
-      bash "$LINIX_RAIZ/lib/item.sh" instalar "$script" || { erro "$pacote falhou"; falhas=1; }
+      bash "$LINIX_RAIZ/lib/item.sh" instalar "$script" || { erro "%s falhou" "$pacote"; falhas=1; }
     fi
   done
   [ $falhas = 0 ]

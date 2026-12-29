@@ -16,7 +16,7 @@ idioma_avisar_fixados() {
     variaveis="LC_ALL|LC_MESSAGES"
     if [ "$arquivo" != .pam_environment ] || [ "${1:-0}" = 1 ]; then variaveis="$variaveis|LANG|LANGUAGE"; fi
     if grep -Eqs "^[[:space:]]*(export[[:space:]]+)?($variaveis)(=|[[:space:]]+(DEFAULT|OVERRIDE)=)" "$HOME/$arquivo"; then
-      aviso "O arquivo ~/$arquivo fixa o idioma e pode impedir a troca. O Linix não mexeu nele."
+      aviso "O arquivo ~/%s fixa o idioma e pode impedir a troca. O Linix não mexeu nele." "$arquivo"
     fi
   done
   if [[ ${XDG_CURRENT_DESKTOP:-} == *KDE* ]]; then
@@ -27,18 +27,18 @@ idioma_avisar_fixados() {
 # idioma_mudar ll_CC
 idioma_mudar() {
   local novo="$1"
-  [[ $novo =~ ^[a-z]{2}_[A-Z]{2}$ ]] || falhar "Idioma inválido: $novo"
+  [[ $novo =~ ^[a-z]{2}_[A-Z]{2}$ ]] || falhar "Idioma inválido: %s" "$novo"
   local utf8="$novo.UTF-8" pacotes
 
   apt_atualizar
   command -v check-language-support >/dev/null || apt_instalar language-selector-common
-  pacotes="$(check-language-support -l "$novo")" || falhar "Não foi possível listar as traduções de $novo."
+  pacotes="$(check-language-support -l "$novo")" || falhar "Não foi possível listar as traduções de %s." "$novo"
   # shellcheck disable=SC2086
   apt_instalar "language-pack-${novo%_*}" $pacotes
 
   if ! idioma_existe "$utf8"; then
     sudo locale-gen "$utf8"
-    idioma_existe "$utf8" || falhar "O sistema não gerou o idioma $utf8."
+    idioma_existe "$utf8" || falhar "O sistema não gerou o idioma %s." "$utf8"
   fi
 
   local efetivos tempo manter=0 nome valor formatos=() ajustes=()

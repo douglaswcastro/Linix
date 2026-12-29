@@ -26,9 +26,9 @@ proton_achar() {
 }
 
 proton_preparar() {
-  [ "$(id -u)" != 0 ] || falhar "Instale o $PROTON_NOME com o seu usuário, sem sudo."
-  [ -n "${DISPLAY:-}" ] || falhar "O $PROTON_NOME precisa de uma sessão com tela para ser instalado."
-  [ -z "$(proton_processos)" ] || falhar "Feche o $PROTON_NOME e os jogos dele antes de instalar."
+  [ "$(id -u)" != 0 ] || falhar "Instale o %s com o seu usuário, sem sudo." "$PROTON_NOME"
+  [ -n "${DISPLAY:-}" ] || falhar "O %s precisa de uma sessão com tela para ser instalado." "$PROTON_NOME"
+  [ -z "$(proton_processos)" ] || falhar "Feche o %s e os jogos dele antes de instalar." "$PROTON_NOME"
   flatpak_instalar com.usebottles.bottles
   apt_instalar osslsigncode
 }
@@ -46,7 +46,7 @@ proton_conferir() {
   novo="${antigo//,/\\\\,}"
   sed -n "/^Signer's certificate:/,/Subject:/{p;/Subject:/q}" "$saida" |
     grep -E "/O=$antigo(/|\$)|(Subject: |[^\\\\],)O=$novo(,|\$)" >/dev/null ||
-    falhar "O instalador não foi assinado por $2; nada foi executado."
+    falhar "O instalador não foi assinado por %s; nada foi executado." "$2"
 }
 
 # PIDs desta instalação. O Proton roda fora da árvore do "flatpak run" (quem o cria é o
@@ -107,30 +107,35 @@ proton_copiar() {
 proton_executar() {
   proton_copiar "$1"; shift
   PROTON_CODIGO=0
-  info "Instalando o $PROTON_NOME. O primeiro uso também baixa o Proton e pode demorar."
+  info "Instalando o %s. O primeiro uso também baixa o Proton e pode demorar." "$PROTON_NOME"
   timeout --foreground "$PROTON_LIMITE" "${PROTON_RODAR[@]}" "$PROTON_EXE" "$@" || PROTON_CODIGO=$?
 }
 
 # Há loja que abre o cliente no fim e não devolve o controle: o limite não apaga o que ficou pronto.
 proton_pronto_no_limite() {
   [ "$PROTON_CODIGO" = 124 ] && [ -n "$(proton_achar)" ] || return 1
-  aviso "O tempo acabou, mas o $PROTON_NOME está instalado. Fechando o instalador."
+  aviso "O tempo acabou, mas o %s está instalado. Fechando o instalador." "$PROTON_NOME"
   proton_encerrar
 }
 
 proton_falhou() {
   [ "$1" != 124 ] ||
-    falhar "O instalador do $PROTON_NOME demorou demais (limite de $((PROTON_LIMITE / 60)) minutos) e foi interrompido."
-  falhar "O instalador do $PROTON_NOME falhou (código $1)."
+    falhar "O instalador do %s demorou demais (limite de %s minutos) e foi interrompido." "$PROTON_NOME" "$((PROTON_LIMITE / 60))"
+  falhar "O instalador do %s falhou (código %s)." "$PROTON_NOME" "$1"
 }
 
 # Ícone, comando para abrir e, por último, o atalho, que marca a instalação como concluída.
 proton_atalho() {
-  [ -n "$(proton_achar)" ] || falhar "O instalador terminou, mas o $PROTON_NOME não apareceu."
+  [ -n "$(proton_achar)" ] || falhar "O instalador terminou, mas o %s não apareceu." "$PROTON_NOME"
   mkdir -p "$(dirname "$PROTON_ICONE")" "$(dirname "$PROTON_ABRIR")" "$(dirname "$PROTON_ATALHO")"
   cp "$LINIX_RAIZ/dados/icones/linix-jogos-$PROTON_ID.svg" "$PROTON_ICONE"
+  # O atalho roda sem a lib: os avisos são gravados já no idioma da instalação.
+  local PROTON_SEM_BOTTLES PROTON_SEM_PROGRAMA
+  PROTON_SEM_BOTTLES="$(t "O Bottles não está instalado. Instale o Bottles pelo Linix e abra o %s de novo." "$PROTON_NOME")"
+  PROTON_SEM_PROGRAMA="$(t "%s não encontrado. Remova o %s pelo Linix e instale de novo." "$PROTON_NOME" "$PROTON_NOME")"
   { printf '#!/usr/bin/env bash\n# Abre o %s. Criado pelo Linix.\n' "$PROTON_NOME"
     declare -p PROTON_NOME PROTON_PREFIXO PROTON_PROGRAMA PROTON_UMU
+    declare -p PROTON_SEM_BOTTLES PROTON_SEM_PROGRAMA
     declare -f proton_achar
     cat <<'ABRIR'
 # Aberto pelo menu não há terminal: o erro também vai numa notificação.
@@ -140,9 +145,9 @@ avisar() {
   exit 1
 }
 flatpak info com.usebottles.bottles >/dev/null 2>&1 ||
-  avisar "O Bottles não está instalado. Instale o Bottles pelo Linix e abra o $PROTON_NOME de novo."
+  avisar "$PROTON_SEM_BOTTLES"
 exe="$(proton_achar)"
-[ -n "$exe" ] || avisar "$PROTON_NOME não encontrado. Remova o $PROTON_NOME pelo Linix e instale de novo."
+[ -n "$exe" ] || avisar "$PROTON_SEM_PROGRAMA"
 exec flatpak run "${PROTON_UMU[@]}" com.usebottles.bottles "$exe" "$@"
 ABRIR
   } > "$PROTON_ABRIR"
@@ -155,15 +160,15 @@ ABRIR
 proton_remover() {
   rm -f "$PROTON_ATALHO" "$PROTON_ABRIR" "$PROTON_ICONE"
   [ -d "$PROTON_PREFIXO" ] || return 0
-  info "O $PROTON_NOME e os jogos baixados ocupam $(du -sh "$PROTON_PREFIXO" | cut -f1) em $PROTON_PREFIXO"
+  info "O %s e os jogos baixados ocupam %s em %s" "$PROTON_NOME" "$(du -sh "$PROTON_PREFIXO" | cut -f1)" "$PROTON_PREFIXO"
   # Os jogos só saem com uma resposta de verdade: perguntar() diria "sim" sozinho com LINIX_SIM=1.
-  if [ "${LINIX_SIM:-0}" != 1 ] && [ -t 0 ] && perguntar "Apagar também o $PROTON_NOME e os jogos baixados?"; then
+  if [ "${LINIX_SIM:-0}" != 1 ] && [ -t 0 ] && perguntar "Apagar também o %s e os jogos baixados?" "$PROTON_NOME"; then
     if [ -z "$(proton_processos)" ]; then
       rm -rf "${PROTON_PREFIXO:?}"
       return 0
     fi
-    aviso "O $PROTON_NOME está aberto. Feche-o e os jogos dele antes de apagar a pasta; nada foi fechado."
+    aviso "O %s está aberto. Feche-o e os jogos dele antes de apagar a pasta; nada foi fechado." "$PROTON_NOME"
   fi
-  info "Jogos preservados em $PROTON_PREFIXO. Instalar de novo aproveita essa pasta."
-  info "Para apagar à mão: rm -rf \"$PROTON_PREFIXO\""
+  info "Jogos preservados em %s. Instalar de novo aproveita essa pasta." "$PROTON_PREFIXO"
+  info 'Para apagar à mão: rm -rf "%s"' "$PROTON_PREFIXO"
 }

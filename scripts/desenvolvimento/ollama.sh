@@ -29,10 +29,10 @@ remover() {
   fi
   sudo test -d "$modelos" || return 0
   # Os modelos só saem com uma resposta de verdade: perguntar() diria "sim" sozinho com LINIX_SIM=1.
-  if [ "${LINIX_SIM:-0}" != 1 ] && [ -t 0 ] && perguntar "Apagar também os modelos baixados, em $modelos?"; then
+  if [ "${LINIX_SIM:-0}" != 1 ] && [ -t 0 ] && perguntar "Apagar também os modelos baixados, em %s?" "$modelos"; then
     sudo rm -rf "${modelos:?}"
     return 0
   fi
-  info "Modelos preservados em $modelos. Instalar de novo os aproveita."
-  info "Para apagar à mão: sudo rm -rf $modelos"
+  info "Modelos preservados em %s. Instalar de novo os aproveita." "$modelos"
+  info "Para apagar à mão: sudo rm -rf %s" "$modelos"
 }

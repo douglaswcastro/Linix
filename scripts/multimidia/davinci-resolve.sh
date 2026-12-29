@@ -12,9 +12,9 @@ instalar() {
   zip="$(find "$pasta" -maxdepth 2 -name 'DaVinci_Resolve_*_Linux.zip' -printf '%T@ %p\n' 2>/dev/null | sort -rn | head -n 1 | cut -d' ' -f2-)"
   if [ -z "$zip" ]; then
     xdg-open https://www.blackmagicdesign.com/products/davinciresolve >/dev/null 2>&1 || true
-    falhar "Baixe o .zip para Linux em $pasta e rode este item de novo."
+    falhar "Baixe o .zip para Linux em %s e rode este item de novo." "$pasta"
   fi
-  info "Usando $zip"
+  info "Usando %s" "$zip"
   apt_atualizar
   local t=""
   if apt_existe libapr1t64; then t=t64; fi  # sufixo usado do Ubuntu 24.04 em diante

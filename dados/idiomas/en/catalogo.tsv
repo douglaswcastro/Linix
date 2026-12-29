@@ -1,0 +1,439 @@
+# Linix, en: catalogo. Uma linha por texto: português<TAB>tradução.
+Sistema	System
+Atualização, limpeza, desempenho e segurança	Updates, cleanup, performance and security
+Atualizar tudo	Update everything
+Atualiza pacotes APT, Flatpaks, Snaps e os Craft Apps instalados	Updates APT packages, Flatpaks, Snaps and the installed Craft Apps
+Essencial	Essentials
+Para quem acabou de formatar	For a fresh installation
+Aparência	Appearance
+Temas, ícones, fontes e GNOME	Themes, icons, fonts and GNOME
+Craft Apps	Craft Apps
+Suíte de código aberto do ArtCraft para imagem, vídeo, escritório e 3D	ArtCraft's open source suite for image, video, office and 3D
+Desenvolvimento	Development
+Editores, linguagens e containers	Editors, languages and containers
+Drivers	Drivers
+Placas de vídeo e firmware	Graphics cards and firmware
+Escritório	Office
+Documentos, e-mail e notas	Documents, email and notes
+Extensões e widgets	Extensions and widgets
+Recursos novos para o GNOME. Aparecem depois de sair da sessão e entrar de novo	New features for GNOME. They appear after you log out and back in
+Internet	Internet
+Navegadores, mensageiros e nuvem	Browsers, messengers and cloud
+Jogos	Games
+Steam, Proton, Wine e monitoramento	Steam, Proton, Wine and monitoring
+Multimídia e criação	Multimedia and creation
+Vídeo, áudio, imagem e 3D	Video, audio, image and 3D
+Utilitários	Utilities
+Ferramentas do dia a dia	Everyday tools
+Comunicação	Communication
+Mensagens e videochamadas	Messages and video calls
+Criação	Creation
+Imagem, áudio, vídeo e 3D	Image, audio, video and 3D
+Ambiente completo para programar	A complete programming environment
+Documentos, e-mail, impressão e reuniões	Documents, email, printing and meetings
+Estudos	Studies
+Textos, notas, leitura e aulas online	Writing, notes, reading and online classes
+Steam, lojas e ferramentas	Steam, stores and tools
+adw-gtk3	adw-gtk3
+Deixa os programas antigos com a cara dos novos do GNOME	Makes older apps look like the new GNOME ones
+Arc	Arc
+Tema clássico, plano, com barra azulada	Classic flat theme with a bluish bar
+Ponteiro Bibata	Bibata pointer
+Ponteiro do mouse arredondado, preto ou branco	Rounded mouse pointer, black or white
+Ponteiro Breeze	Breeze pointer
+Ponteiro do mouse do KDE Plasma	The KDE Plasma mouse pointer
+Catppuccin	Catppuccin
+Tema em tons pastel	Theme in pastel tones
+Ícones Colloid	Colloid icons
+Ícones coloridos de cantos arredondados	Colorful icons with rounded corners
+Colloid	Colloid
+Tema moderno de cantos arredondados	Modern theme with rounded corners
+Dock flutuante	Floating dock
+Dock embaixo, que se esconde, e minimiza ao clicar no ícone	Auto-hiding dock at the bottom; click an icon to minimize
+Precisa da dock do Ubuntu	Requires the Ubuntu dock
+Dracula	Dracula
+Tema escuro com roxo e rosa	Dark theme with purple and pink
+Everforest	Everforest
+Tema em verde suave, confortável para os olhos	Soft green theme, easy on the eyes
+Ícones Fluent	Fluent icons
+Ícones no estilo do Windows 11	Windows 11 style icons
+Fluent	Fluent
+Tema claro e escuro no estilo do Windows 11	Light and dark theme in Windows 11 style
+Fontes para código e interface	Fonts for code and interface
+Inter, Fira Code e JetBrains Mono	Inter, Fira Code and JetBrains Mono
+Ajustes do GNOME	GNOME tweaks
+GNOME Tweaks e visualização rápida com a barra de espaço	GNOME Tweaks and quick preview with the space bar
+Graphite	Graphite
+Tema em tons de cinza, claro e escuro	Grayscale theme, light and dark
+Gruvbox	Gruvbox
+Tema de cores quentes e ar retrô	Theme with warm colors and a retro feel
+Nordic	Nordic
+Tema escuro em azul gelado	Icy blue dark theme
+Ícones Numix Circle	Numix Circle icons
+Todos os ícones em forma de círculo	All icons shaped as circles
+Orchis	Orchis
+Tema claro e escuro inspirado no Material Design	Light and dark theme inspired by Material Design
+Ícones Papirus	Papirus icons
+O conjunto de ícones mais completo	The most complete icon set
+Ícones Qogir	Qogir icons
+Ícones planos e discretos	Flat and subtle icons
+Ícones Tela	Tela icons
+Ícones planos e coloridos	Flat and colorful icons
+Tokyo Night	Tokyo Night
+Tema em azul e violeta, inspirado em Tóquio à noite	Blue and violet theme inspired by Tokyo at night
+WhiteSur (estilo macOS)	WhiteSur (macOS style)
+Tema, ícones e cursor inspirados no macOS	Theme, icons and cursor inspired by macOS
+AniCraft	AniCraft
+Animação vetorial 2D	2D vector animation
+ArtCraft	ArtCraft
+Criação de imagens e vídeos com inteligência artificial	Image and video creation with artificial intelligence
+Atualizar os Craft Apps	Update the Craft Apps
+Traz para a última versão os que já estão instalados	Updates the installed ones to the latest version
+CADCraft	CADCraft
+Desenho técnico assistido por computador	Computer-aided technical drawing
+Craft Anything	Craft Anything
+Ajuda a entender como um programa funciona e a criar o seu	Helps you understand how a program works and build your own
+DeckCraft	DeckCraft
+Apresentações	Presentations
+DesignCraft	DesignCraft
+Diagramação de páginas e publicações	Page layout and publications
+EffectCraft	EffectCraft
+Animação gráfica e efeitos visuais	Motion graphics and visual effects
+FigCraft	FigCraft
+Design de interfaces e protótipos	Interface design and prototypes
+FilmCraft	FilmCraft
+Edição de vídeo, cor e som	Video, color and sound editing
+GridCraft	GridCraft
+Planilhas	Spreadsheets
+ArtCraft Launcher	ArtCraft Launcher
+Instala, atualiza e abre os Craft Apps em uma janela própria	Installs, updates and opens the Craft Apps in their own window
+LightCraft	LightCraft
+Biblioteca de fotos e revelação de RAW	Photo library and RAW development
+MailCraft	MailCraft
+E-mail, agenda e contatos, da UCS Labs (comunidade)	Email, calendar and contacts, by UCS Labs (community)
+MaterialCraft	MaterialCraft
+Criação de materiais procedurais	Procedural material creation
+NoteCraft	NoteCraft
+Notas com quadros livres e importação do OneNote, da AlienTech (comunidade)	Freeform board notes and OneNote import, by AlienTech (community)
+PdfCraft	PdfCraft
+Lê, organiza, preenche e protege PDFs	Reads, organizes, fills in and protects PDFs
+PhotoCraft	PhotoCraft
+Edição de imagens com camadas, máscaras e arquivos PSD	Image editing with layers, masks and PSD files
+SolidCraft	SolidCraft
+CAD 3D paramétrico, da Tangency Labs (comunidade)	Parametric 3D CAD, by Tangency Labs (community)
+SoundCraft	SoundCraft
+Gravação e edição de áudio	Audio recording and editing
+TextureCraft	TextureCraft
+Pintura de texturas em 3D	3D texture painting
+VectorCraft	VectorCraft
+Ilustração vetorial	Vector illustration
+WordCraft	WordCraft
+Editor de textos	Word processor
+Android Studio	Android Studio
+IDE oficial do Android	The official Android IDE
+Ferramentas básicas	Basic tools
+Compilador, Git, curl, wget, Vim e tree	Compiler, Git, curl, wget, Vim and tree
+Bun	Bun
+Executa JavaScript e TypeScript e gerencia pacotes	Runs JavaScript and TypeScript and manages packages
+Claude Code + Claude Desktop	Claude Code + Claude Desktop
+Assistente da Anthropic no terminal e no aplicativo para computador	Anthropic's assistant in the terminal and as a desktop app
+Cursor	Cursor
+Editor com inteligência artificial, baseado no VS Code	Editor with artificial intelligence, based on VS Code
+DBeaver	DBeaver
+Cliente universal de bancos de dados	Universal database client
+Distrobox	Distrobox
+Usa outras distribuições dentro do seu terminal	Uses other distributions inside your terminal
+Docker	Docker
+Docker Engine, Buildx e Compose do repositório oficial	Docker Engine, Buildx and Compose from the official repository
+Seu usuário entrará no grupo docker, o que na prática equivale a acesso root sem senha.	Your user will join the docker group, which in practice equals root access without a password.
+.NET SDK	.NET SDK
+Kit da Microsoft para C# e F#	Microsoft's kit for C# and F#
+GitHub CLI	GitHub CLI
+Comando gh, do repositório oficial	The gh command, from the official repository
+Go	Go
+Linguagem Go	The Go language
+Insomnia	Insomnia
+Testa APIs REST e GraphQL	Tests REST and GraphQL APIs
+Só existe para processadores Intel e AMD de 64 bits	Only available for 64-bit Intel and AMD processors
+IntelliJ IDEA	IntelliJ IDEA
+IDE da JetBrains para Java e Kotlin	JetBrains IDE for Java and Kotlin
+Java (OpenJDK 21)	Java (OpenJDK 21)
+Kit de desenvolvimento Java LTS	Java LTS development kit
+kubectl	kubectl
+Controla clusters Kubernetes	Controls Kubernetes clusters
+lazygit	lazygit
+Git no terminal com interface visual	Git in the terminal with a visual interface
+Neovim	Neovim
+Editor de texto no terminal	Text editor in the terminal
+Node.js LTS	Node.js LTS
+Node e npm do repositório NodeSource	Node and npm from the NodeSource repository
+Ollama	Ollama
+Roda modelos de inteligência artificial no próprio computador	Runs artificial intelligence models on your own computer
+O download tem vários GB, e cada modelo baixado depois ocupa mais alguns. O Ollama fica rodando como serviço do sistema.	The download is several GB, and each model you download later takes a few more. Ollama keeps running as a system service.
+PHP + Composer	PHP + Composer
+PHP no terminal, extensões comuns e Composer	PHP in the terminal, common extensions and Composer
+Podman	Podman
+Containers sem serviço rodando como root	Containers without a service running as root
+PostgreSQL	PostgreSQL
+Banco de dados relacional. Fica ativo em segundo plano	Relational database. Stays running in the background
+Postman	Postman
+Testes de API	API testing
+PyCharm	PyCharm
+IDE da JetBrains para Python	JetBrains IDE for Python
+Python	Python
+pip, venv e pipx	pip, venv and pipx
+Redis	Redis
+Banco em memória para cache e filas. Fica ativo em segundo plano	In-memory database for cache and queues. Stays running in the background
+Rust	Rust
+Compilador, Cargo e rustup	Compiler, Cargo and rustup
+Virt-Manager	Virt-Manager
+Máquinas virtuais com KVM	Virtual machines with KVM
+Visual Studio Code	Visual Studio Code
+Editor da Microsoft (repositório oficial)	Microsoft's editor (official repository)
+Zed	Zed
+Editor rápido, escrito em Rust	Fast editor, written in Rust
+ZSH + Oh My Zsh	ZSH + Oh My Zsh
+Shell com sugestões e cores enquanto você digita	Shell with suggestions and colors as you type
+AMD Radeon	AMD Radeon
+Vulkan, OpenCL e aceleração de vídeo. O driver já vem no kernel	Vulkan, OpenCL and video acceleration. The driver is already in the kernel
+Nenhuma placa AMD encontrada	No AMD card found
+Atualizar firmware	Update firmware
+BIOS, SSD e periféricos compatíveis com o fwupd	BIOS, SSD and peripherals supported by fwupd
+Mantenha o notebook na tomada e não desligue durante a atualização de firmware.	Keep your laptop plugged in and don't turn it off during the firmware update.
+LACT	LACT
+Overclock, ventoinhas e monitoramento da GPU	GPU overclocking, fans and monitoring
+NVIDIA	NVIDIA
+Detecta a placa e instala o driver recomendado pelo Ubuntu	Detects the card and installs the Ubuntu-recommended driver
+Nenhuma placa NVIDIA encontrada	No NVIDIA card found
+Bitwarden	Bitwarden
+Gerenciador de senhas	Password manager
+Joplin	Joplin
+Notas e listas de tarefas em Markdown, com sincronização	Markdown notes and to-do lists, with sync
+LibreOffice	LibreOffice
+Suíte de escritório completa	Complete office suite
+Obsidian	Obsidian
+Notas em Markdown conectadas entre si	Connected Markdown notes
+Okular	Okular
+Lê e anota PDF e outros documentos	Reads and annotates PDF and other documents
+ONLYOFFICE	ONLYOFFICE
+Suíte com boa compatibilidade com o Microsoft Office	Suite with good Microsoft Office compatibility
+Thunderbird	Thunderbird
+E-mail, agenda e contatos	Email, calendar and contacts
+ArcMenu	ArcMenu
+Menu iniciar com vários estilos	Start menu with several styles
+Histórico de cópias	Clipboard history
+Guarda os últimos textos copiados	Keeps the last texts you copied
+O histórico também guarda senhas que você copiar. Dá para pausar pelo ícone na barra.	The history also keeps passwords you copy. You can pause it from the icon on the top bar.
+Bateria do Bluetooth	Bluetooth battery
+Carga de fones, mouse e teclado sem fio	Battery of wireless headphones, mice and keyboards
+Blur my Shell	Blur my Shell
+Efeito de vidro fosco na barra, na dock e na visão geral	Frosted glass effect on the top bar, dock and overview
+Caffeine	Caffeine
+Botão para a tela não apagar nem bloquear	Button to stop the screen from turning off or locking
+Clima na barra	Weather in the top bar
+Temperatura atual na barra superior, com o GNOME Clima	Current temperature in the top bar, using GNOME Weather
+Alt+Tab em 3D	3D Alt+Tab
+Troca de janelas com miniaturas grandes em perspectiva	Window switching with large thumbnails in perspective
+Cubo da área de trabalho	Desktop cube
+Áreas de trabalho nas faces de um cubo 3D	Workspaces on the faces of a 3D cube
+Dash to Panel	Dash to Panel
+Junta a dock e a barra superior em uma barra de tarefas	Merges the dock and the top bar into a taskbar
+Substitui a dock do Ubuntu. Para ter a dock de volta, remova a extensão.	Replaces the Ubuntu dock. To get the dock back, remove the extension.
+Esconder a barra superior	Hide the top bar
+A barra some e volta quando você leva o mouse até ela	The bar hides and comes back when you move the mouse to it
+Gerenciador de extensões	Extension Manager
+Procura e instala extensões do GNOME	Finds and installs GNOME extensions
+GSConnect	GSConnect
+Liga o celular ao computador: notificações, arquivos e área de transferência	Connects your phone to the computer: notifications, files and clipboard
+Burn My Windows	Burn My Windows
+Efeitos ao abrir e fechar janelas	Effects when opening and closing windows
+Just Perfection	Just Perfection
+Esconde e ajusta partes da interface do GNOME	Hides and adjusts parts of the GNOME interface
+Lâmpada mágica	Magic lamp
+Janelas são sugadas pela dock ao minimizar, como no macOS	Minimized windows are sucked into the dock, like on macOS
+Vitals	Vitals
+Temperatura, memória, processador e rede na barra superior	Temperature, memory, processor and network in the top bar
+Temas do painel	Panel themes
+Permite trocar o tema da barra superior e dos menus	Lets you change the theme of the top bar and menus
+Tiling Shell	Tiling Shell
+Organiza as janelas em grades, como no Windows 11	Arranges windows in grids, like on Windows 11
+Faz o mesmo que o "Tiling Assistant" do Ubuntu. Se os dois se atrapalharem, desligue um no Gerenciador de extensões.	It does the same as Ubuntu's "Tiling Assistant". If the two get in each other's way, turn one off in Extension Manager.
+Tocando agora	Now playing
+Capa, progresso e controles da música na barra superior	Cover, progress and music controls in the top bar
+Widgets na tela	Desktop widgets
+Relógio, clima, textos e imagens sobre o papel de parede	Clock, weather, text and images over the wallpaper
+AnyDesk	AnyDesk
+Acesso remoto para ajudar ou receber ajuda	Remote access to give or get help
+É um programa de acesso remoto: quem recebe o seu código e é aceito controla o computador. Nunca passe o código a desconhecidos, nem a quem ligar dizendo ser do banco ou do suporte. O pacote liga um serviço junto com o computador; o Linix não define senha de acesso sem supervisão.	This is a remote access program: whoever gets your code and is accepted controls the computer. Never give the code to strangers, or to callers claiming to be from your bank or tech support. The package starts a service with the computer; Linix doesn't set a password for unattended access.
+Brave	Brave
+Navegador com bloqueio de anúncios	Browser with ad blocking
+ChatGPT	ChatGPT
+Aplicativo oficial da OpenAI (em prévia no Linux)	OpenAI's official app (in preview on Linux)
+Precisa do Ubuntu 24.04 ou mais novo, em 64 bits	Requires Ubuntu 24.04 or newer, 64-bit
+Google Chrome	Google Chrome
+Navegador do Google	Google's browser
+Discord	Discord
+Voz, vídeo e texto para comunidades	Voice, video and text for communities
+Microsoft Edge	Microsoft Edge
+Navegador da Microsoft	Microsoft's browser
+Firefox	Firefox
+Navegador da Mozilla	Mozilla's browser
+LocalSend	LocalSend
+Envia arquivos entre aparelhos na mesma rede	Sends files between devices on the same network
+Onedriver	Onedriver
+Monta o OneDrive como uma pasta do sistema	Mounts OneDrive as a system folder
+qBittorrent	qBittorrent
+Cliente de torrent	Torrent client
+RustDesk	RustDesk
+Acesso remoto de código aberto	Open source remote access
+É um programa de acesso remoto: quem recebe o seu ID e a senha controla o computador. Nunca passe esses dados a desconhecidos, nem a quem ligar dizendo ser do banco ou do suporte. O Linix não ativa o acesso sem supervisão.	This is a remote access program: whoever gets your ID and password controls the computer. Never give them to strangers, or to callers claiming to be from your bank or tech support. Linix doesn't enable unattended access.
+Signal	Signal
+Mensagens com criptografia de ponta a ponta	End-to-end encrypted messaging
+Slack	Slack
+Comunicação de equipes	Team communication
+Telegram	Telegram
+Mensageiro	Messenger
+Vivaldi	Vivaldi
+Navegador cheio de personalização	Highly customizable browser
+ZapZap	ZapZap
+WhatsApp para o desktop (cliente não oficial)	WhatsApp for the desktop (unofficial client)
+Zen Browser	Zen Browser
+Navegador baseado no Firefox, com abas verticais	Firefox-based browser with vertical tabs
+Zoom	Zoom
+Videoconferência	Video conferencing
+Battle.net	Battle.net
+Loja da Blizzard, executada com o Proton	Blizzard's store, run with Proton
+Não é oficial no Linux. Call of Duty não funciona, por causa do anticheat. No fim abre uma janela de login: não entre nela, o Linix a fecha sozinho em cerca de 1 minuto. Instala também o Bottles; a primeira loja com Proton ocupa mais 3 GB.	Not official on Linux. Call of Duty doesn't work because of its anticheat. At the end a login window opens: don't sign in there, Linix closes it by itself in about 1 minute. Also installs Bottles; the first Proton store takes another 3 GB.
+Bottles	Bottles
+Roda programas do Windows em ambientes isolados	Runs Windows programs in isolated environments
+Controles de videogame	Game controllers
+Testa o controle e libera o acesso a controles USB e Bluetooth	Tests your controller and enables access to USB and Bluetooth ones
+EA app	EA app
+Loja da EA, executada com o Proton	EA's store, run with Proton
+Não é oficial no Linux e pode parar após atualizações da EA. Jogos com o anticheat da EA, como Battlefield e EA FC recentes, não funcionam. Instala também o Bottles.	Not official on Linux and may stop working after EA updates. Games with EA's anticheat, such as recent Battlefield and EA FC, don't work. Also installs Bottles.
+Epic Games Launcher	Epic Games Launcher
+Loja oficial da Epic, em versão prévia para Linux	Epic's official store, in preview for Linux
+Versão prévia oficial. Alguns jogos, principalmente com anticheat, não funcionam no Linux.	Official preview. Some games, especially with anticheat, don't work on Linux.
+GameMode	GameMode
+Prioriza o jogo enquanto ele está aberto	Gives priority to the game while it's open
+Heroic Games Launcher	Heroic Games Launcher
+Jogos da Epic, GOG e Amazon	Games from Epic, GOG and Amazon
+Lutris	Lutris
+Reúne jogos de várias lojas e emuladores	Brings together games from several stores and emulators
+MangoHud + GOverlay	MangoHud + GOverlay
+FPS, temperatura e uso de hardware na tela do jogo	FPS, temperature and hardware usage on the game screen
+Limite de memória para jogos	Memory limit for games
+Aumenta o vm.max_map_count, exigido por alguns jogos no Proton	Raises vm.max_map_count, required by some games on Proton
+Moonlight	Moonlight
+Joga neste computador o que roda em outro, pela rede	Play on this computer what runs on another, over the network
+Prism Launcher	Prism Launcher
+Lançador de Minecraft com suporte a mods	Minecraft launcher with mod support
+ProtonUp-Qt	ProtonUp-Qt
+Instala e atualiza o Proton-GE	Installs and updates Proton-GE
+RetroArch	RetroArch
+Emuladores de videogames antigos em um só lugar	Emulators for old video games in one place
+Steam	Steam
+Loja da Valve com as bibliotecas Vulkan de 32 bits	Valve's store with the 32-bit Vulkan libraries
+Sunshine	Sunshine
+Transmite os jogos deste computador para o Moonlight	Streams this computer's games to Moonlight
+Quem você parear vê a tela e controla este computador. Só pareie aparelhos seus.	Anyone you pair sees the screen and controls this computer. Pair only your own devices.
+Ubisoft Connect	Ubisoft Connect
+Loja da Ubisoft, executada com o Proton	Ubisoft's store, run with Proton
+Não é oficial no Linux e pode parar após atualizações da Ubisoft. Rainbow Six Siege não funciona, por causa do anticheat. Instala também o Bottles; a primeira loja com Proton ocupa mais 3 GB.	Not official on Linux and may stop working after Ubisoft updates. Rainbow Six Siege doesn't work because of its anticheat. Also installs Bottles; the first Proton store takes another 3 GB.
+Precisa de processador Intel ou AMD de 64 bits. Do Ubuntu 24.04 ao 25.10 não dá para conferir a assinatura do instalador	Requires a 64-bit Intel or AMD processor. From Ubuntu 24.04 to 25.10 the installer signature can't be checked
+Wine	Wine
+Compatibilidade com programas do Windows (repositório oficial WineHQ)	Compatibility with Windows programs (official WineHQ repository)
+Audacity	Audacity
+Blender	Blender
+Modelagem e animação 3D	3D modeling and animation
+Codecs e extras	Codecs and extras
+MP3, H.264, fontes da Microsoft e RAR	MP3, H.264, Microsoft fonts and RAR
+A instalação das fontes da Microsoft pede que você aceite a licença no terminal (use Tab e Enter).	Installing the Microsoft fonts asks you to accept the license in the terminal (use Tab and Enter).
+DaVinci Resolve	DaVinci Resolve
+Editor de vídeo profissional. Instala a partir do .zip do site oficial	Professional video editor. Installs from the official site's .zip
+A Blackmagic exige cadastro para baixar. Baixe antes o .zip para Linux na pasta Downloads; se ele não estiver lá, o Linix abre o site para você.	Blackmagic requires registration to download. First download the Linux .zip into your Downloads folder; if it isn't there, Linix opens the site for you.
+GIMP	GIMP
+Edição de imagens	Image editing
+HandBrake	HandBrake
+Conversor de vídeo	Video converter
+Inkscape	Inkscape
+Desenho vetorial	Vector drawing
+Kdenlive	Kdenlive
+Editor de vídeo	Video editor
+Krita	Krita
+Pintura digital	Digital painting
+OBS Studio	OBS Studio
+Gravação de tela e transmissão ao vivo	Screen recording and live streaming
+Spotify	Spotify
+Streaming de música	Music streaming
+VLC	VLC
+Toca praticamente qualquer vídeo	Plays almost any video
+Atualizar o Linix	Update Linix
+Baixa e instala a versão mais nova deste aplicativo	Downloads and installs the newest version of this app
+Feche e abra o Linix depois para usar a versão nova.	Close and reopen Linix afterwards to use the new version.
+Economia de bateria (TLP)	Battery saver (TLP)
+Ajustes automáticos de energia para notebook	Automatic power settings for laptops
+O TLP substitui os modos de energia do GNOME (Economia, Equilibrado e Desempenho), que somem do menu. Remover o TLP traz os modos de volta.	TLP replaces GNOME's power modes (Power Saver, Balanced and Performance), which disappear from the menu. Removing TLP brings the modes back.
+Este computador não tem bateria	This computer has no battery
+BleachBit	BleachBit
+Libera espaço e apaga rastros de uso	Frees up space and erases usage traces
+Desfazer otimização	Undo optimization
+Volta serviços, memória e visual ao que eram antes da Otimização completa	Restores services, memory and look to how they were before Full optimization
+Religa os serviços desligados e restaura o visual anterior. Se não houver registro do estado anterior, o Linix pergunta se pode usar os padrões do Ubuntu.	Turns the disabled services back on and restores the previous look. If there is no record of the previous state, Linix asks whether it can use the Ubuntu defaults.
+Proteção contra travamento (earlyoom)	Freeze protection (earlyoom)
+Encerra o programa que mais pesa antes que a memória acabe e tudo trave	Closes the heaviest program before memory runs out and all freezes
+Com a memória quase cheia, o earlyoom fecha programas sem aviso e trabalho não salvo pode se perder.	When memory is almost full, earlyoom closes programs without warning and unsaved work may be lost.
+Firewall (UFW)	Firewall (UFW)
+Bloqueia conexões de entrada e instala a interface Gufw	Blocks incoming connections and installs the Gufw interface
+Flatseal	Flatseal
+Controla as permissões dos aplicativos Flatpak	Controls Flatpak app permissions
+Español	Español
+Coloca o sistema e a sua conta em espanhol (Espanha)	Sets the system and your account to Spanish (Spain)
+Baixa as traduções e atualiza os Flatpaks; vale ao sair e entrar na sessão. As pastas pessoais não mudam agora; no próximo login o Ubuntu pode oferecer renomeá-las (recomendamos manter).	Downloads the translations and updates Flatpaks; applies after you log out and back in. Personal folders don't change now; at the next login Ubuntu may offer to rename them (we recommend keeping them).
+English	English
+Coloca o sistema e a sua conta em inglês (Estados Unidos)	Sets the system and your account to English (United States)
+Português (Brasil)	Português (Brasil)
+Coloca o sistema e a sua conta em português do Brasil	Sets the system and your account to Brazilian Portuguese
+Impressoras e scanners	Printers and scanners
+Drivers e ferramentas para imprimir e digitalizar	Drivers and tools for printing and scanning
+Inicialização mais rápida	Faster startup
+Não espera a rede ficar pronta para terminar o boot	Doesn't wait for the network to be ready to finish booting
+Este computador não usa o serviço que atrasa o boot	This computer doesn't use the service that delays boot
+Limpeza	Cleanup
+Remove pacotes órfãos, cache do APT, runtimes sem uso e logs antigos	Removes orphan packages, APT cache, unused runtimes and old logs
+Mission Center	Mission Center
+Monitor de CPU, GPU, memória e disco	CPU, GPU, memory and disk monitor
+Otimização completa	Full optimization
+zram, kernel, serviços e visual escuro. Pergunta no terminal o que manter	zram, kernel, services and dark look. Asks in the terminal what to keep
+Desliga serviços em segundo plano (impressora, bluetooth, indexador...) e troca o visual do GNOME. Responda às perguntas no terminal para manter o que você usa. Dá para voltar atrás em Sistema > Desfazer otimização.	Turns off background services (printer, bluetooth, indexer...) and changes the GNOME look. Answer the questions in the terminal to keep what you use. You can go back in System > Undo optimization.
+Reparar pacotes	Repair packages
+Conclui instalações interrompidas e corrige dependências quebradas	Finishes interrupted installations and fixes broken dependencies
+Escolher serviços	Choose services
+Liga ou desliga impressora, Bluetooth e outros, um por um	Turns printer, Bluetooth and others on or off, one by one
+Para cada serviço, responda s para mudar ou Enter para deixar como está. Não desligue o Bluetooth se usa teclado ou mouse sem fio.	For each service, answer y to change it or press Enter to leave it as is. Don't turn off Bluetooth if you use a wireless keyboard or mouse.
+Timeshift	Timeshift
+Pontos de restauração do sistema	System restore points
+Desligar o touchpad com mouse	Turn off touchpad with mouse
+Como no Windows: desliga ao conectar um mouse e volta ao desconectar	Like on Windows: off when you plug in a mouse, back on when unplugged
+O receptor USB de um mouse sem fio conta como mouse, mesmo com o mouse desligado. Se ficar sem ponteiro, tire o receptor da porta USB.	A wireless mouse's USB receiver counts as a mouse, even with the mouse turned off. If you're left without a pointer, remove the receiver from the USB port.
+Precisa de um touchpad e do GNOME	Requires a touchpad and GNOME
+TRIM semanal do SSD	Weekly SSD TRIM
+Mantém a velocidade do SSD ao longo do tempo	Keeps the SSD's speed over time
+Memória comprimida (zram)	Compressed memory (zram)
+Swap comprimida na RAM: mais folga em máquinas com pouca memória	Compressed swap in RAM: more room on low-memory machines
+btop + htop	btop + htop
+Monitores de sistema no terminal	System monitors in the terminal
+Compactadores	Archive tools
+ZIP, RAR e 7z	ZIP, RAR and 7z
+Instalar arquivo .deb	Install .deb file
+Escolha um .deb do computador e instale com as dependências	Pick a .deb on your computer and install it with its dependencies
+Fastfetch	Fastfetch
+Resumo do sistema no terminal (sucessor do Neofetch)	System summary in the terminal (successor to Neofetch)
+Gear Lever	Gear Lever
+Integra AppImages ao menu de aplicativos	Adds AppImages to the app menu
+GParted	GParted
+Editor de partições	Partition editor
+Remmina	Remmina
+Acesso remoto por RDP e VNC	Remote access over RDP and VNC
+Synaptic	Synaptic
+Gerenciador avançado de pacotes	Advanced package manager

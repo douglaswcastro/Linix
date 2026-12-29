@@ -10,7 +10,7 @@ instalar() {
     local versao base
     versao="$( . /etc/os-release; echo "$VERSION_ID" )"
     base="https://download.opensuse.org/repositories/home:/jstaf/xUbuntu_$versao"
-    url_existe "$base/Release.key" || falhar "O Onedriver ainda não publica pacotes para o Ubuntu $versao."
+    url_existe "$base/Release.key" || falhar "O Onedriver ainda não publica pacotes para o Ubuntu %s." "$versao"
     repo_apt onedriver "$base/Release.key" "deb [signed-by=@CHAVE@] $base/ /"
   fi
   apt_instalar onedriver

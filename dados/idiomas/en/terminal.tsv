@@ -1,0 +1,158 @@
+# Linix, en: terminal. Uma linha por texto: português<TAB>tradução.
+Atualizando a lista de pacotes	Updating the package list
+Baixando %s	Downloading %s
+Não há pacote para esta arquitetura.	There is no package for this architecture.
+Não rode o Linix como root: ele pede a senha só quando precisa.	Do not run Linix as root: it asks for the password only when needed.
+A interface gráfica precisa de: %s	The graphical interface needs: %s
+Instalar agora?	Install now?
+%s %s já é a última versão	%s %s is already the latest version
+%s falhou	%s failed
+%s não encontrado. Remova o %s pelo Linix e instale de novo.	%s not found. Remove %s with Linix and install it again.
+%s volta no próximo início	%s will be back on the next boot
+%s: LIGADO. Desligar?	%s: ON. Turn off?
+%s: desligado. Ligar?	%s: off. Turn on?
+(código %s)	(code %s)
+A Steam da Valve já cuida do acesso aos controles; o steam-devices fica de fora.	Valve's Steam already handles controller access; steam-devices is left out.
+A assinatura do instalador não é válida; nada foi executado.	The installer's signature is not valid; nothing was run.
+A zram não iniciou.	zram did not start.
+A última versão de %s não traz um .deb para %s.	The latest version of %s has no .deb for %s.
+Abra um terminal novo e digite bun.	Open a new terminal and type bun.
+Ainda há um comando ollama que não veio do instalador oficial. Remova-o pela ferramenta que o instalou.	There is still an ollama command that did not come from the official installer. Remove it with the tool that installed it.
+Apagar também o %s e os jogos baixados?	Also delete %s and the downloaded games?
+Apagar também os modelos baixados, em %s?	Also delete the downloaded models in %s?
+Arquivo não encontrado: %s	File not found: %s
+Arquivos de configuração	Configuration files
+As extensões só funcionam no GNOME.	Extensions only work on GNOME.
+Ativando a arquitetura i386	Enabling the i386 architecture
+Ação inválida: %s	Invalid action: %s
+Baixe o .zip para Linux em %s e rode este item de novo.	Download the Linux .zip to %s and run this item again.
+Battle.net instalado. A janela de login fecha em %s segundos; não entre nela agora.	Battle.net installed. The login window closes in %s seconds; do not sign in now.
+Bluetooth	Bluetooth
+Busca de impressoras na rede	Network printer discovery
+Caminho do arquivo .deb:	Path to the .deb file:
+Cancelado.	Canceled.
+Conferindo a assinatura do instalador	Checking the installer's signature
+Conferindo o arquivo baixado	Checking the downloaded file
+Clonando %s	Cloning %s
+Configuração indisponível aqui: %s %s	Setting not available here: %s %s
+Descoberta de aparelhos na rede	Network device discovery
+Docker já instalado; ajustando só o grupo.	Docker is already installed; only setting up the group.
+Escolha o arquivo .deb	Choose the .deb file
+Esta extensão ainda não tem versão para o GNOME %s.	This extension has no version for GNOME %s yet.
+Estado atual guardado. Para voltar: Sistema > Desfazer otimização.	Current state saved. To go back: System > Undo optimization.
+Este Node não veio do APT (nvm, fnm...?). Remova-o pela ferramenta que o instalou.	This Node did not come from APT (nvm, fnm...?). Remove it with the tool that installed it.
+Este item precisa das suas respostas; rode sem -s.	This item needs your answers; run it without -s.
+Este script não define como instalar.	This script does not define how to install.
+Este script não define como remover.	This script does not define how to remove.
+Feche o %s e os jogos dele antes de instalar.	Close %s and its games before installing.
+Há uma placa NVIDIA sem o driver funcionando. Instale antes o item NVIDIA, em Drivers, reinicie e volte aqui.	There is an NVIDIA card without a working driver. First install the NVIDIA item under Drivers, restart, and come back here.
+Idioma configurado. Saia da sessão e entre de novo para ele valer.	Language set. Log out and back in to apply it.
+Idioma inválido: %s	Invalid language: %s
+Imagens e volumes continuam em /var/lib/docker.	Images and volumes remain in /var/lib/docker.
+Impressão	Printing
+Instalador não encontrado dentro do .zip.	Installer not found inside the .zip.
+Instalando o %s. O primeiro uso também baixa o Proton e pode demorar.	Installing %s. The first run also downloads Proton and may take a while.
+Instalando o Battle.net. O primeiro uso também baixa o Proton e pode demorar.	Installing Battle.net. The first run also downloads Proton and may take a while.
+Instale o %s com o seu usuário, sem sudo.	Install %s as your own user, without sudo.
+Jogos e dados continuam no computador. Para apagá-los, use antes, no próprio launcher: Settings > About > Remove launcher data.	Games and data stay on the computer. To delete them, first use this in the launcher itself: Settings > About > Remove launcher data.
+Jogos preservados em %s. Instalar de novo aproveita essa pasta.	Games kept in %s. Installing again reuses that folder.
+Modelos preservados em %s. Instalar de novo os aproveita.	Models kept in %s. Installing again reuses them.
+Modem 3G/4G	3G/4G modem
+Na Steam: Configurações > Compatibilidade para ativar o Proton em todos os jogos.	In Steam: Settings > Compatibility to enable Proton for all games.
+Nada foi alterado.	Nothing was changed.
+Nada foi removido.	Nothing was removed.
+Nem todos os repositórios responderam; seguindo com os disponíveis.	Not all repositories responded; continuing with the available ones.
+Nenhum arquivo escolhido.	No file chosen.
+Nenhuma bateria encontrada neste computador.	No battery found on this computer.
+Nenhuma placa AMD encontrada.	No AMD card found.
+Nenhuma placa NVIDIA encontrada.	No NVIDIA card found.
+No KDE, o idioma escolhido nas Configurações do Sistema pode prevalecer.	On KDE, the language chosen in System Settings may take precedence.
+No terminal: abra uma janela nova e digite claude. No menu de aplicativos: procure por Claude.	In the terminal: open a new window and type claude. In the applications menu: search for Claude.
+Não foi possível consultar a última versão de %s.	Could not check the latest version of %s.
+Não foi possível listar as traduções de %s.	Could not list the translations for %s.
+Não foi possível mudar o idioma da sua conta.	Could not change your account's language.
+Não foi possível mudar os formatos da sua conta.	Could not change your account's formats.
+Não foi possível mudar os formatos no GNOME.	Could not change the formats in GNOME.
+Não foi possível religar %s	Could not re-enable %s
+Não há registro de como o sistema estava antes da otimização.	There is no record of how the system was before the optimization.
+O %s e os jogos baixados ocupam %s em %s	%s and the downloaded games use %s in %s
+O %s está aberto. Feche-o e os jogos dele antes de apagar a pasta; nada foi fechado.	%s is open. Close it and its games before deleting the folder; nothing was closed.
+O %s precisa de uma sessão com tela para ser instalado.	%s needs a session with a display to be installed.
+O .NET SDK não está disponível nos repositórios desta versão do Ubuntu.	The .NET SDK is not available in the repositories of this Ubuntu version.
+O Bottles não está instalado. Instale o Bottles pelo Linix e abra o %s de novo.	Bottles is not installed. Install Bottles with Linix and open %s again.
+O Cursor não tem pacote para esta arquitetura.	Cursor has no package for this architecture.
+O Linix precisa de permissão de administrador para continuar.	Linix needs administrator permission to continue.
+O Onedriver ainda não publica pacotes para o Ubuntu %s.	Onedriver does not publish packages for Ubuntu %s yet.
+O TLP continua instalado.	TLP is still installed.
+O arquivo baixado não confere com o original.	The downloaded file does not match the original.
+O arquivo baixado não é o Epic Games Launcher para este computador.	The downloaded file is not the Epic Games Launcher for this computer.
+O arquivo ~/%s fixa o idioma e pode impedir a troca. O Linix não mexeu nele.	The file ~/%s sets the language and may prevent the change. Linix did not touch it.
+O comando bun não veio do instalador oficial. Remova-o pela ferramenta que o instalou.	The bun command did not come from the official installer. Remove it with the tool that installed it.
+O comando claude não veio do instalador oficial. Remova-o pela ferramenta que o instalou.	The claude command did not come from the official installer. Remove it with the tool that installed it.
+O estado original já está guardado.	The original state is already saved.
+O instalador do %s demorou demais (limite de %s minutos) e foi interrompido.	The %s installer took too long (%s-minute limit) and was stopped.
+O instalador do %s falhou (código %s).	The %s installer failed (code %s).
+O instalador não foi assinado por %s; nada foi executado.	The installer was not signed by %s; nothing was run.
+O instalador terminou%s, mas o Battle.net não ficou completo.	The installer finished%s, but Battle.net is incomplete.
+O instalador terminou, mas o %s não apareceu.	The installer finished, but %s did not show up.
+O sistema guarda uma cópia por cerca de 31 dias. Para ver: snap saved. Para voltar, reinstale o snap e use: sudo snap restore NÚMERO	The system keeps a copy for about 31 days. To see it: snap saved. To restore, reinstall the snap and use: sudo snap restore NUMBER
+O sistema não gerou o idioma %s.	The system did not generate the %s locale.
+O site de extensões não respondeu.	The extensions site did not respond.
+O tempo acabou, mas o %s está instalado. Fechando o instalador.	Time is up, but %s is installed. Closing the installer.
+O tempo acabou, mas o Battle.net está instalado. Fechando o instalador.	Time is up, but Battle.net is installed. Closing the installer.
+O touchpad não foi configurado.	The touchpad was not configured.
+Os Flatpaks do sistema não foram atualizados.	The system Flatpaks were not updated.
+Os seus Flatpaks não foram atualizados.	Your Flatpaks were not updated.
+Pacotes globais, cache e configurações continuam em ~/.bun.	Global packages, cache, and settings remain in ~/.bun.
+Pacotes mantidos: %s	Packages kept: %s
+Pacotes que a otimização instalou	Packages installed by the optimization
+Para apagar à mão: rm -rf "%s"	To delete by hand: rm -rf "%s"
+Para apagar à mão: sudo rm -rf %s	To delete by hand: sudo rm -rf %s
+Para os controles remotos funcionarem, rode: flatpak run --command=additional-install.sh dev.lizardbyte.app.Sunshine	For remote controllers to work, run: flatpak run --command=additional-install.sh dev.lizardbyte.app.Sunshine
+Pronto. Reinicie para concluir.	Done. Restart to finish.
+Reinicie para concluir a atualização.	Restart to finish the update.
+Reinicie para os modos de energia voltarem.	Restart to get the power modes back.
+Relatórios de erro do Ubuntu	Ubuntu error reports
+Remover o Firefox do Ubuntu apaga favoritos, senhas e histórico deste computador.	Removing Ubuntu's Firefox deletes this computer's bookmarks, passwords, and history.
+Remover o Firefox e esses dados?	Remove Firefox and that data?
+Remover o Sunshine mesmo assim?	Remove Sunshine anyway?
+Resumo	Summary
+Saia da sessão e entre de novo para a extensão aparecer.	Log out and back in for the extension to show up.
+Saia da sessão e entre de novo para o ZSH virar o shell padrão.	Log out and back in for ZSH to become the default shell.
+Saia da sessão e entre de novo para usar o docker sem sudo.	Log out and back in to use docker without sudo.
+Se rodar, desfaça antes de remover o Sunshine: flatpak run --command=remove-additional-install.sh dev.lizardbyte.app.Sunshine	If you run it, undo it before removing Sunshine: flatpak run --command=remove-additional-install.sh dev.lizardbyte.app.Sunshine
+Sem permissão de administrador; nada foi alterado.	No administrator permission; nothing was changed.
+Serviços do sistema	System services
+Serviços do usuário	User services
+Shell padrão de volta ao bash; os arquivos antigos foram renomeados, não apagados.	Default shell is bash again; the old files were renamed, not deleted.
+Suas configurações continuam em ~/.claude e ~/.config/Claude.	Your settings remain in ~/.claude and ~/.config/Claude.
+Tema padrão restaurado.	Default theme restored.
+Usando %s	Using %s
+Usar também datas, moeda e medidas desse idioma?	Also use that language's dates, currency, and units?
+Visual	Appearance
+Você ativou os controles remotos. Para desfazer antes: flatpak run --command=remove-additional-install.sh dev.lizardbyte.app.Sunshine	You enabled remote controllers. To undo it first: flatpak run --command=remove-additional-install.sh dev.lizardbyte.app.Sunshine
+Voltar serviços e visual aos padrões do Ubuntu?	Restore services and appearance to Ubuntu defaults?
+WineHQ sem pacotes para %s; usando a versão do Ubuntu.	WineHQ has no packages for %s; using Ubuntu's version.
+instalar	install
+remover	remove
+Rode com: sudo bash %s	Run with: sudo bash %s
+Rode via sudo a partir do seu usuário.	Run it with sudo from your own user.
+RAM detectada: %s MB	Detected RAM: %s MB
+Perguntas (Enter = não, desliga)	Questions (Enter = no, turn off)
+Usa IMPRESSORA?	Do you use a PRINTER?
+Usa BLUETOOTH?	Do you use BLUETOOTH?
+Usa modem 3G/4G/chip?	Do you use a 3G/4G modem or SIM card?
+Usa login corporativo (AD/LDAP)?	Do you use a corporate login (AD/LDAP)?
+Usa agenda/contatos do GNOME (Evolution)?	Do you use GNOME calendar/contacts (Evolution)?
+Usa a busca de ARQUIVOS no menu (indexador)?	Do you use FILE search in the menu (indexer)?
+Quer manter ícones na área de trabalho?	Keep icons on the desktop?
+Pacotes	Packages
+zram (swap comprimida na RAM)	zram (compressed swap in RAM)
+Kernel / memória	Kernel / memory
+mantido: %s	kept: %s
+Serviços	Services
+indexador off	indexer off
+Visual: escuro roxo, Papirus, Inter, dock flutuante	Look: dark purple, Papirus, Inter, floating dock
+Pronto! Reinicie o notebook.	Done! Restart the laptop.
+Para religar algo depois: sudo systemctl enable --now <serviço>  (ex.: bluetooth, cups)	To turn something back on later: sudo systemctl enable --now <service>  (e.g. bluetooth, cups)
+[s/N]	[y/N]

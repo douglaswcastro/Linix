@@ -10,6 +10,8 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from idioma import IDIOMA, t
+
 RAIZ = Path(__file__).resolve().parent.parent
 FILA = RAIZ / "lib" / "fila.sh"
 EXTENSOES = Path.home() / ".local/share/gnome-shell/extensions"
@@ -43,7 +45,7 @@ def ler_texto(caminho):
     with open(caminho, "rb") as arquivo:
         dados = arquivo.read(MAXIMO_ARQUIVO + 1)
     if len(dados) > MAXIMO_ARQUIVO:
-        raise ValueError("o arquivo tem mais de 1 MB")
+        raise ValueError(t("o arquivo tem mais de 1 MB"))
     return dados.decode("utf-8")
 
 
@@ -75,6 +77,7 @@ class Categoria:
     cor: str
     ordem: int
     itens: list = field(default_factory=list)
+    nome_original: str = ""   # em português, para a busca
 
 
 @dataclass
@@ -90,11 +93,11 @@ class Item:
 
     @property
     def nome(self):
-        return self.meta["nome"]
+        return t(self.meta["nome"])
 
     @property
     def descricao(self):
-        return self.meta["descricao"]
+        return t(self.meta["descricao"])
 
     @property
     def acao(self):
@@ -116,7 +119,7 @@ class Item:
 
     @property
     def confirmar(self):
-        return self.meta.get("confirmar", "")
+        return t(self.meta.get("confirmar", ""))
 
     @property
     def icone_simbolico(self):
@@ -145,8 +148,9 @@ class Item:
         return ""
 
     def combina(self, consulta):
-        alvo = normalizar(" ".join((self.nome, self.descricao, self.id, self.categoria.nome,
-                                    self.meta.get("palavras", ""))))
+        # O texto mostrado e o original em português.
+        alvo = normalizar(" ".join((self.nome, self.descricao, self.meta["nome"], self.meta["descricao"], self.id,
+                                    self.categoria.nome, self.categoria.nome_original, self.meta.get("palavras", ""))))
         return all(termo in alvo for termo in normalizar(consulta).split())
 
 
@@ -167,8 +171,8 @@ class Catalogo:
         self.tamanhos = json.loads(tamanhos.read_text()) if tamanhos.exists() else {}
         for conf in (self.raiz / "scripts").glob("*/categoria.conf"):
             dados = dict(l.split(": ", 1) for l in conf.read_text(encoding="utf-8").splitlines() if ": " in l)
-            categoria = Categoria(conf.parent.name, dados["nome"], dados["descricao"],
-                                  dados["icone"], dados["cor"], int(dados["ordem"]))
+            categoria = Categoria(conf.parent.name, t(dados["nome"]), t(dados["descricao"]),
+                                  dados["icone"], dados["cor"], int(dados["ordem"]), nome_original=dados["nome"])
             for script in conf.parent.glob("*.sh"):
                 item = self._ler_item(script, categoria)
                 categoria.itens.append(item)
@@ -192,7 +196,7 @@ class Catalogo:
     def _ler_perfil(self, caminho):
         meta = ler_cabecalho(caminho)
         itens, _ = self.ler_lista(caminho)
-        return Perfil(caminho.stem, meta.get("nome", caminho.stem), meta.get("descricao", ""), itens)
+        return Perfil(caminho.stem, t(meta.get("nome", caminho.stem)), t(meta.get("descricao", "")), itens)
 
     def ler_lista(self, caminho):
         return self.interpretar_lista(ler_texto(caminho))
@@ -213,7 +217,7 @@ class Catalogo:
 
     def salvar_lista(self, caminho, itens, ajustes=()):
         """ajustes: linhas "#@" de ajustes.exportar(); para a leitura de itens, são comentários."""
-        texto = "# nome: Meu perfil\n# Aplique com: linix aplicar ARQUIVO\n"
+        texto = f"# nome: {t('Meu perfil')}\n# {t('Aplique com: linix aplicar ARQUIVO')}\n"
         gravar_texto(caminho, texto + "".join(f"{linha}\n" for linha in (*(i.id for i in itens), *ajustes)))
 
     def achar(self, ident):
@@ -257,9 +261,10 @@ class Catalogo:
         motivos = {}
         for item in self.itens.values():
             if "requer" in item.meta and not _verificar(item.meta["requer"]):
-                motivos[item.id] = item.meta.get("requer_aviso", "Não serve para este computador")
+                aviso = item.meta.get("requer_aviso")
+                motivos[item.id] = t(aviso) if aviso else t("Não serve para este computador")
             elif "extensao" in item.meta and not shutil.which("gnome-extensions"):
-                motivos[item.id] = "Só funciona no GNOME"
+                motivos[item.id] = t("Só funciona no GNOME")
         pacotes = {p for i in self.itens.values() for p in i.meta.get("apt", "").split()}
         disponiveis, atual = set(), None
         for linha in _linhas("apt-cache", "policy", *sorted(pacotes)):
@@ -271,7 +276,7 @@ class Catalogo:
         if len(disponiveis) > len(pacotes) / 2:
             for item in self.itens.values():
                 if set(item.meta.get("apt", "").split()) - disponiveis:
-                    motivos.setdefault(item.id, "Não disponível para esta versão do Ubuntu")
+                    motivos.setdefault(item.id, t("Não disponível para esta versão do Ubuntu"))
         return motivos
 
     def detectar_parciais(self, estado):
@@ -323,5 +328,11 @@ def comando_fila(acao, itens):
     return ["bash", str(FILA), acao, *(i.id for i in itens)]
 
 
+def numero(valor, casas):
+    """Número com o separador decimal do idioma: ponto em inglês, vírgula nos outros."""
+    texto = f"{valor:.{casas}f}"
+    return texto if IDIOMA == "en" else texto.replace(".", ",")
+
+
 def tamanho_legivel(mb):
-    return f"{mb / 1024:.1f} GB".replace(".", ",") if mb >= 1024 else f"{mb} MB"
+    return f"{numero(mb / 1024, 1)} GB" if mb >= 1024 else f"{mb} MB"

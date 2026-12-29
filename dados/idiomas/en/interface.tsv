@@ -1,0 +1,208 @@
+# Linix, en: interface. Uma linha por texto: português<TAB>tradução.
+Só funciona no GNOME	Only works on GNOME
+Não serve para este computador	Not suitable for this computer
+Não disponível para esta versão do Ubuntu	Not available for this Ubuntu version
+o arquivo tem mais de 1 MB	the file is larger than 1 MB
+\nReinicie o computador para aplicar todas as mudanças.	\nRestart the computer to apply all changes.
+\nSaia da sessão e entre de novo para aplicar as mudanças.	\nLog out and back in to apply the changes.
+\nVai instalar:	\nWill install:
+\nVai remover:	\nWill remove:
+  {nome}: {motivo}, pulando	  {nome}: {motivo}, skipping
+ (cerca de {tamanho})	 (about {tamanho})
+ e mais {n}	 and {n} more
+%d/%m/%Y %H:%M	%Y-%m-%d %H:%M
+({n} itens)	({n} items)
+Abrir pasta de registros	Open logs folder
+Agora não	Not now
+Aguarde um instante	Please wait a moment
+Ajustes ignorados (inválidos ou que não existem neste computador): {n}	Settings skipped (invalid or missing on this computer): {n}
+Ajustes inválidos ou que não existem neste computador: {n}	Settings that are invalid or missing on this computer: {n}
+Ajustes não restaurados	Settings not restored
+Ajustes não restaurados: não foi possível guardar os atuais ({erro})	Settings not restored: could not save the current ones ({erro})
+Ajustes restaurados	Settings restored
+Amarelo	Yellow
+Aplique com: linix aplicar ARQUIVO	Apply with: linix aplicar FILE
+Arc claro	Arc light
+As mudanças valem na hora, para o sistema todo.	Changes apply instantly, to the whole system.
+Atualizar	Update
+Azul	Blue
+Backup salvo, mas incompleto	Backup saved, but incomplete
+Baixar mais temas e ícones	Get more themes and icons
+Barra superior e menus	Top bar and menus
+Busca: {texto}	Search: {texto}
+Buscar no catálogo	Search the catalog
+Cancelado	Canceled
+Cancelar	Cancel
+Cancelar a execução?	Cancel the run?
+Cantos arredondados	Rounded corners
+Categorias:	Categories:
+Cinza	Gray
+Claro	Light
+Clique para instalar	Click to install
+Clássico, com barra azulada	Classic, with a bluish bar
+Colloid escuro	Colloid dark
+Completar	Complete
+Concluir	Done
+Conjuntos prontos	Ready-made sets
+Continuar	Continue
+Continuar executando	Keep running
+Continuar?	Continue?
+Copia o texto do terminal para pedir ajuda	Copies the terminal text so you can ask for help
+Copiado	Copied
+Copiar registro	Copy log
+Cor de destaque: {nome}	Accent color: {nome}
+Desfazer mudanças	Undo changes
+Desmarque o que não quiser e clique em “Instalar selecionados”.	Uncheck what you don't want and click “Install selected”.
+Disco em uso	Disk used
+Do catálogo	From the catalog
+Escolha o idioma e clique em “Executar”.	Choose a language and click “Run”.
+Escolha programas, drivers e ajustes. O Linix instala tudo e mostra cada passo.	Choose programs, drivers and tweaks. Linix installs everything and shows each step.
+Escolha um arquivo comum.	Choose a regular file.
+Escuro	Dark
+Escuro, azul e violeta	Dark, blue and violet
+Escuro, com roxo e rosa	Dark, with purple and pink
+Escuro, em azul gelado	Dark, in icy blue
+Escuro, em tons pastel	Dark, in pastel tones
+Escuro, em verde suave	Dark, in soft green
+Escuro, quente e retrô	Dark, warm and retro
+Espaço aproximado em disco	Approximate disk space
+Espaço: cerca de {total}. Livre no disco: {livre}.	Space: about {total}. Free on disk: {livre}.
+Esta tela só funciona no GNOME, o ambiente padrão do Ubuntu.	This screen only works on GNOME, Ubuntu's default desktop.
+Estilo Windows 11	Windows 11 style
+Executar	Run
+Executar {nome}?	Run {nome}?
+Fazer backup…	Back up…
+Ficaram fora do backup, no todo ou em parte: {n} ajuste(s) ({chaves})	Left out of the backup, fully or partly: {n} setting(s) ({chaves})
+Ficaram fora, no todo ou em parte, {n} ajuste(s): {chaves}	Left out, fully or partly, {n} setting(s): {chaves}
+Fluent claro	Fluent light
+Grande	Large
+Graphite escuro	Graphite dark
+Idioma do sistema	System language
+Ignorados (não estão no catálogo):	Skipped (not in the catalog):
+Incompleto	Incomplete
+Indisponível	Unavailable
+Inspirado no Material	Inspired by Material
+Instalado	Installed
+Instalados	Installed
+Instalar	Install
+Instalar a extensão que permite mudar	Install the extension to change this
+Instalar selecionados	Install selected
+Instalar {nome}?	Install {nome}?
+Instalar {n} itens?	Install {n} items?
+Interrompendo… feche a janela quando terminar.	Stopping… close the window when it finishes.
+Interromper	Stop
+Interromper no meio pode deixar pacotes pela metade. Se acontecer, use Sistema > Reparar pacotes.	Stopping midway can leave packages half installed. If that happens, use System > Repair packages.
+Início	Home
+Itens que não estão no catálogo: {itens}	Items not in the catalog: {itens}
+Janelas	Windows
+Janelas, ponteiro e letras	Windows, pointer and fonts
+Laranja	Orange
+Letra da interface	Interface font
+Letra do terminal	Terminal font
+Limpar seleção	Clear selection
+Manter os atuais	Keep current
+Manutenção	Maintenance
+Marcam vários itens de uma vez. Você revisa antes de instalar.	They select several items at once. You review before installing.
+Marque pelo menos um item antes de salvar.	Select at least one item before saving.
+Marrom	Brown
+Memória em uso	Memory used
+Menu	Menu
+Meu perfil	My profile
+Modo e cor	Mode and color
+Muda o idioma dos menus e programas	Changes the language of menus and programs
+Muito grande	Very large
+Nada encontrado. Tente outro termo, como “navegador” ou “vídeo”.	Nothing found. Try another term, like “browser” or “video”.
+Nada para salvar	Nothing to save
+Nenhum item do catálogo está instalado.	No catalog item is installed.
+Nenhum item neste filtro.	No items in this filter.
+Normal	Normal
+Não encontrado no catálogo:	Not found in the catalog:
+Não foi concluído	Not completed
+Não foi possível abrir o arquivo	Could not open the file
+Não foi possível guardar o registro: {erro}	Could not save the log: {erro}
+Não foi possível guardar os atuais: {erro}	Could not save the current ones: {erro}
+Não foi possível ler o perfil: {erro}	Could not read the profile: {erro}
+Não foi possível salvar o arquivo	Could not save the file
+Não foi possível salvar: {erro}	Could not save: {erro}
+Não instalados	Not installed
+Números separados por espaço (Enter volta): 	Numbers separated by spaces (Enter goes back): 
+O Linix ainda está verificando o que está instalado.	Linix is still checking what is installed.
+O Linix {nova} está disponível. Você usa o {atual}.	Linix {nova} is available. You have {atual}.
+O original, em versão escura	The original, in a dark version
+O visual original	The original look
+Orchis claro	Orchis light
+Os anteriores estão em {arquivo}	The previous ones are in {arquivo}
+Os aplicativos mais novos do GNOME não usam o tema de janelas: eles seguem só o modo e a cor de destaque.	Newer GNOME apps do not use the window theme: they only follow the mode and accent color.
+Padrão	Default
+Padrão do Ubuntu	Ubuntu default
+Parte do arquivo será ignorada	Part of the file will be skipped
+Pequeno	Small
+Perfil {nome} - {descricao}	Profile {nome} - {descricao}
+Perfil: {nome}	Profile: {nome}
+Perfis prontos	Ready-made profiles
+Ponteiro do mouse	Mouse pointer
+Preparando…	Preparing…
+Pós-instalação para Ubuntu e derivados	Post-install tool for Ubuntu and derivatives
+Reinicie o computador para aplicar as mudanças.	Restart the computer to apply the changes.
+Remover	Remove
+Remover {nome}?	Remove {nome}?
+Restaurar	Restore
+Restaurar backup ou perfil	Restore backup or profile
+Restaurar backup ou perfil…	Restore backup or profile…
+Restaurar {n} ajuste de aparência e do GNOME?	Restore {n} appearance and GNOME setting?
+Restaurar {n} ajuste(s) de aparência e do GNOME?	Restore {n} appearance and GNOME setting(s)?
+Restaurar {n} ajustes de aparência e do GNOME?	Restore {n} appearance and GNOME settings?
+Resultado: {titulo}	Result: {titulo}
+Rosa	Pink
+Roxo	Purple
+Roxo escuro	Dark purple
+Saia da sessão e entre de novo para aplicar as mudanças.	Log out and back in to apply the changes.
+Salvar	Save
+Salvar seleção como perfil…	Save selection as profile…
+Se o terminal pedir, digite sua senha e tecle Enter. Ela não aparece enquanto você digita.	If the terminal asks, type your password and press Enter. It does not show as you type.
+Selecionar {nome}	Select {nome}
+Seu Linux pronto em poucos cliques	Your Linux ready in a few clicks
+Sobre o Linix	About Linix
+Tamanho do texto	Text size
+Temas	Themes
+Terminou com falhas	Finished with errors
+Todos	All
+Tons de cinza	Shades of gray
+Tudo pronto	All done
+Ubuntu claro	Ubuntu light
+Ubuntu escuro	Ubuntu dark
+Uso: linix [comando]\n\n  (sem comando)            abre a interface gráfica, ou o menu se não houver tela\n  menu                     menu de texto\n  listar [categoria]       mostra o catálogo; ● = instalado, × = não serve aqui\n                           ◐ = incompleto: instalar completa, remover tira o que sobrou\n  buscar TERMO             procura no catálogo\n  instalar ITEM...         instala ou executa itens\n  remover ITEM...          remove itens\n  perfis                   mostra os perfis prontos\n  aplicar PERFIL|ARQUIVO   instala o que falta de um perfil ou backup e restaura os\n                           ajustes do GNOME que o arquivo tiver, depois de perguntar\n  exportar ARQUIVO         faz backup: o que está instalado, a aparência e os ajustes\n  ajuda                    mostra esta ajuda\n\nUse -s para responder "sim" às confirmações. Exemplo: linix instalar -s vlc steam	Usage: linix [command]\n\n  (no command)             opens the graphical interface, or the menu if there is no display\n  menu                     text menu\n  listar [category]        shows the catalog; ● = installed, × = not available here\n                           ◐ = incomplete: instalar completes it, remover cleans up what is left\n  buscar TERM              searches the catalog\n  instalar ITEM...         installs or runs items\n  remover ITEM...          removes items\n  perfis                   shows the ready-made profiles\n  aplicar PROFILE|FILE     installs what is missing from a profile or backup and restores\n                           the GNOME settings in the file, after asking\n  exportar FILE            backs up what is installed, the appearance and the settings\n  ajuda                    shows this help\n\nUse -s to answer "yes" to confirmations. Example: linix instalar -s vlc steam
+Valem na hora. Os atuais ficam guardados num arquivo novo em {pasta}, que você pode restaurar por este mesmo menu.	They apply instantly. The current ones are saved to a new file in {pasta}, which you can restore from this same menu.
+Verde	Green
+Verde-azulado	Teal
+Verificando…	Checking…
+Verificar instalados de novo	Check installed again
+Vermelho	Red
+WhiteSur claro	WhiteSur light
+WhiteSur escuro	WhiteSur dark
+Yaru roxo com ícones Papirus	Purple Yaru with Papirus icons
+[s/N]	[y/N]
+instalar	install
+já instalado	already installed
+macOS claro	macOS light
+macOS escuro	macOS dark
+meu-linix.txt	my-linix.txt
+não instalado	not installed
+não tem remoção automática	has no automatic removal
+remover	remove
+versão {versao}	version {versao}
+{atual} de {total} · {descricao}	{atual} of {total} · {descricao}
+{descricao} · {n} itens	{descricao} · {n} items
+{feitos} de {total} concluídos antes de parar.	{feitos} of {total} completed before stopping.
+{feitos} de {total} concluídos.	{feitos} of {total} completed.
+{feitos} de {total} concluídos. Falhou: {falhas}. O motivo está no terminal abaixo.	{feitos} of {total} completed. Failed: {falhas}. See the reason in the terminal below.
+{instalados} de {total} instalados	{instalados} of {total} installed
+{itens} itens e {ajustes} ajustes salvos em {arquivo}	{itens} items and {ajustes} settings saved to {arquivo}
+{n} ajuste(s) restaurados. Para voltar: linix aplicar {arquivo}	{n} setting(s) restored. To go back: linix aplicar {arquivo}
+{n} resultado	{n} result
+{n} resultados	{n} results
+{n} selecionado: {nomes}	{n} selected: {nomes}
+{n} selecionados: {nomes}	{n} selected: {nomes}
+{usado} de {total}	{usado} of {total}
+Ícones	Icons
+⚠ Pode faltar espaço. {detalhe}	⚠ There may not be enough space. {detalhe}

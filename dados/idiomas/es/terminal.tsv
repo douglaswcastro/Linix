@@ -1,0 +1,158 @@
+# Linix, es: terminal. Uma linha por texto: português<TAB>tradução.
+Atualizando a lista de pacotes	Actualizando la lista de paquetes
+Baixando %s	Descargando %s
+Não há pacote para esta arquitetura.	No hay paquete para esta arquitectura.
+Não rode o Linix como root: ele pede a senha só quando precisa.	No ejecutes Linix como root: pide la contraseña solo cuando la necesita.
+A interface gráfica precisa de: %s	La interfaz gráfica necesita: %s
+Instalar agora?	¿Instalar ahora?
+%s %s já é a última versão	%s %s ya es la última versión
+%s falhou	%s falló
+%s não encontrado. Remova o %s pelo Linix e instale de novo.	No se encontró %s. Quita %s con Linix e instálalo de nuevo.
+%s volta no próximo início	%s volverá en el próximo arranque
+%s: LIGADO. Desligar?	%s: ACTIVADO. ¿Desactivar?
+%s: desligado. Ligar?	%s: desactivado. ¿Activar?
+(código %s)	(código %s)
+A Steam da Valve já cuida do acesso aos controles; o steam-devices fica de fora.	La Steam de Valve ya gestiona el acceso a los mandos; no se instala steam-devices.
+A assinatura do instalador não é válida; nada foi executado.	La firma del instalador no es válida; no se ejecutó nada.
+A zram não iniciou.	zram no se inició.
+A última versão de %s não traz um .deb para %s.	La última versión de %s no incluye un .deb para %s.
+Abra um terminal novo e digite bun.	Abre una terminal nueva y escribe bun.
+Ainda há um comando ollama que não veio do instalador oficial. Remova-o pela ferramenta que o instalou.	Todavía hay un comando ollama que no vino del instalador oficial. Elimínalo con la herramienta que lo instaló.
+Apagar também o %s e os jogos baixados?	¿Borrar también %s y los juegos descargados?
+Apagar também os modelos baixados, em %s?	¿Borrar también los modelos descargados en %s?
+Arquivo não encontrado: %s	No se encontró el archivo: %s
+Arquivos de configuração	Archivos de configuración
+As extensões só funcionam no GNOME.	Las extensiones solo funcionan en GNOME.
+Ativando a arquitetura i386	Activando la arquitectura i386
+Ação inválida: %s	Acción no válida: %s
+Baixe o .zip para Linux em %s e rode este item de novo.	Descarga el .zip para Linux en %s y vuelve a ejecutar este elemento.
+Battle.net instalado. A janela de login fecha em %s segundos; não entre nela agora.	Battle.net instalado. La ventana de inicio de sesión se cierra en %s segundos; no inicies sesión ahora.
+Bluetooth	Bluetooth
+Busca de impressoras na rede	Búsqueda de impresoras en la red
+Caminho do arquivo .deb:	Ruta del archivo .deb:
+Cancelado.	Cancelado.
+Conferindo a assinatura do instalador	Comprobando la firma del instalador
+Conferindo o arquivo baixado	Comprobando el archivo descargado
+Clonando %s	Clonando %s
+Configuração indisponível aqui: %s %s	Ajuste no disponible aquí: %s %s
+Descoberta de aparelhos na rede	Detección de dispositivos en la red
+Docker já instalado; ajustando só o grupo.	Docker ya está instalado; solo se ajusta el grupo.
+Escolha o arquivo .deb	Elige el archivo .deb
+Esta extensão ainda não tem versão para o GNOME %s.	Esta extensión todavía no tiene versión para GNOME %s.
+Estado atual guardado. Para voltar: Sistema > Desfazer otimização.	Estado actual guardado. Para volver: Sistema > Deshacer optimización.
+Este Node não veio do APT (nvm, fnm...?). Remova-o pela ferramenta que o instalou.	Este Node no vino de APT (¿nvm, fnm...?). Elimínalo con la herramienta que lo instaló.
+Este item precisa das suas respostas; rode sem -s.	Este elemento necesita tus respuestas; ejecútalo sin -s.
+Este script não define como instalar.	Este script no define cómo instalar.
+Este script não define como remover.	Este script no define cómo quitar.
+Feche o %s e os jogos dele antes de instalar.	Cierra %s y sus juegos antes de instalar.
+Há uma placa NVIDIA sem o driver funcionando. Instale antes o item NVIDIA, em Drivers, reinicie e volte aqui.	Hay una tarjeta NVIDIA sin el controlador funcionando. Instala antes el elemento NVIDIA, en Controladores, reinicia y vuelve aquí.
+Idioma configurado. Saia da sessão e entre de novo para ele valer.	Idioma configurado. Cierra la sesión y vuelve a entrar para aplicarlo.
+Idioma inválido: %s	Idioma no válido: %s
+Imagens e volumes continuam em /var/lib/docker.	Las imágenes y los volúmenes siguen en /var/lib/docker.
+Impressão	Impresión
+Instalador não encontrado dentro do .zip.	No se encontró el instalador dentro del .zip.
+Instalando o %s. O primeiro uso também baixa o Proton e pode demorar.	Instalando %s. El primer uso también descarga Proton y puede tardar.
+Instalando o Battle.net. O primeiro uso também baixa o Proton e pode demorar.	Instalando Battle.net. El primer uso también descarga Proton y puede tardar.
+Instale o %s com o seu usuário, sem sudo.	Instala %s con tu usuario, sin sudo.
+Jogos e dados continuam no computador. Para apagá-los, use antes, no próprio launcher: Settings > About > Remove launcher data.	Los juegos y los datos siguen en el equipo. Para borrarlos, usa antes, en el propio launcher: Settings > About > Remove launcher data.
+Jogos preservados em %s. Instalar de novo aproveita essa pasta.	Juegos conservados en %s. Al instalar de nuevo se aprovecha esa carpeta.
+Modelos preservados em %s. Instalar de novo os aproveita.	Modelos conservados en %s. Al instalar de nuevo se aprovechan.
+Modem 3G/4G	Módem 3G/4G
+Na Steam: Configurações > Compatibilidade para ativar o Proton em todos os jogos.	En Steam: Configuración > Compatibilidad para activar Proton en todos los juegos.
+Nada foi alterado.	No se cambió nada.
+Nada foi removido.	No se quitó nada.
+Nem todos os repositórios responderam; seguindo com os disponíveis.	No todos los repositorios respondieron; se continúa con los disponibles.
+Nenhum arquivo escolhido.	No se eligió ningún archivo.
+Nenhuma bateria encontrada neste computador.	No se encontró ninguna batería en este equipo.
+Nenhuma placa AMD encontrada.	No se encontró ninguna tarjeta AMD.
+Nenhuma placa NVIDIA encontrada.	No se encontró ninguna tarjeta NVIDIA.
+No KDE, o idioma escolhido nas Configurações do Sistema pode prevalecer.	En KDE, el idioma elegido en Preferencias del sistema puede prevalecer.
+No terminal: abra uma janela nova e digite claude. No menu de aplicativos: procure por Claude.	En la terminal: abre una ventana nueva y escribe claude. En el menú de aplicaciones: busca Claude.
+Não foi possível consultar a última versão de %s.	No se pudo consultar la última versión de %s.
+Não foi possível listar as traduções de %s.	No se pudieron listar las traducciones de %s.
+Não foi possível mudar o idioma da sua conta.	No se pudo cambiar el idioma de tu cuenta.
+Não foi possível mudar os formatos da sua conta.	No se pudieron cambiar los formatos de tu cuenta.
+Não foi possível mudar os formatos no GNOME.	No se pudieron cambiar los formatos en GNOME.
+Não foi possível religar %s	No se pudo volver a activar %s
+Não há registro de como o sistema estava antes da otimização.	No hay registro de cómo estaba el sistema antes de la optimización.
+O %s e os jogos baixados ocupam %s em %s	%s y los juegos descargados ocupan %s en %s
+O %s está aberto. Feche-o e os jogos dele antes de apagar a pasta; nada foi fechado.	%s está abierto. Ciérralo junto con sus juegos antes de borrar la carpeta; no se cerró nada.
+O %s precisa de uma sessão com tela para ser instalado.	%s necesita una sesión con pantalla para instalarse.
+O .NET SDK não está disponível nos repositórios desta versão do Ubuntu.	El .NET SDK no está disponible en los repositorios de esta versión de Ubuntu.
+O Bottles não está instalado. Instale o Bottles pelo Linix e abra o %s de novo.	Bottles no está instalado. Instala Bottles con Linix y vuelve a abrir %s.
+O Cursor não tem pacote para esta arquitetura.	Cursor no tiene paquete para esta arquitectura.
+O Linix precisa de permissão de administrador para continuar.	Linix necesita permiso de administrador para continuar.
+O Onedriver ainda não publica pacotes para o Ubuntu %s.	Onedriver todavía no publica paquetes para Ubuntu %s.
+O TLP continua instalado.	TLP sigue instalado.
+O arquivo baixado não confere com o original.	El archivo descargado no coincide con el original.
+O arquivo baixado não é o Epic Games Launcher para este computador.	El archivo descargado no es el Epic Games Launcher para este equipo.
+O arquivo ~/%s fixa o idioma e pode impedir a troca. O Linix não mexeu nele.	El archivo ~/%s fija el idioma y puede impedir el cambio. Linix no lo modificó.
+O comando bun não veio do instalador oficial. Remova-o pela ferramenta que o instalou.	El comando bun no vino del instalador oficial. Elimínalo con la herramienta que lo instaló.
+O comando claude não veio do instalador oficial. Remova-o pela ferramenta que o instalou.	El comando claude no vino del instalador oficial. Elimínalo con la herramienta que lo instaló.
+O estado original já está guardado.	El estado original ya está guardado.
+O instalador do %s demorou demais (limite de %s minutos) e foi interrompido.	El instalador de %s tardó demasiado (límite de %s minutos) y se interrumpió.
+O instalador do %s falhou (código %s).	El instalador de %s falló (código %s).
+O instalador não foi assinado por %s; nada foi executado.	El instalador no está firmado por %s; no se ejecutó nada.
+O instalador terminou%s, mas o Battle.net não ficou completo.	El instalador terminó%s, pero Battle.net no quedó completo.
+O instalador terminou, mas o %s não apareceu.	El instalador terminó, pero %s no apareció.
+O sistema guarda uma cópia por cerca de 31 dias. Para ver: snap saved. Para voltar, reinstale o snap e use: sudo snap restore NÚMERO	El sistema guarda una copia durante unos 31 días. Para verla: snap saved. Para recuperarla, reinstala el snap y usa: sudo snap restore NÚMERO
+O sistema não gerou o idioma %s.	El sistema no generó el idioma %s.
+O site de extensões não respondeu.	El sitio de extensiones no respondió.
+O tempo acabou, mas o %s está instalado. Fechando o instalador.	Se acabó el tiempo, pero %s está instalado. Cerrando el instalador.
+O tempo acabou, mas o Battle.net está instalado. Fechando o instalador.	Se acabó el tiempo, pero Battle.net está instalado. Cerrando el instalador.
+O touchpad não foi configurado.	No se configuró el touchpad.
+Os Flatpaks do sistema não foram atualizados.	Los Flatpaks del sistema no se actualizaron.
+Os seus Flatpaks não foram atualizados.	Tus Flatpaks no se actualizaron.
+Pacotes globais, cache e configurações continuam em ~/.bun.	Los paquetes globales, la caché y los ajustes siguen en ~/.bun.
+Pacotes mantidos: %s	Paquetes conservados: %s
+Pacotes que a otimização instalou	Paquetes que instaló la optimización
+Para apagar à mão: rm -rf "%s"	Para borrar a mano: rm -rf "%s"
+Para apagar à mão: sudo rm -rf %s	Para borrar a mano: sudo rm -rf %s
+Para os controles remotos funcionarem, rode: flatpak run --command=additional-install.sh dev.lizardbyte.app.Sunshine	Para que funcionen los mandos remotos, ejecuta: flatpak run --command=additional-install.sh dev.lizardbyte.app.Sunshine
+Pronto. Reinicie para concluir.	Listo. Reinicia para terminar.
+Reinicie para concluir a atualização.	Reinicia para terminar la actualización.
+Reinicie para os modos de energia voltarem.	Reinicia para recuperar los modos de energía.
+Relatórios de erro do Ubuntu	Informes de errores de Ubuntu
+Remover o Firefox do Ubuntu apaga favoritos, senhas e histórico deste computador.	Quitar el Firefox de Ubuntu borra los marcadores, las contraseñas y el historial de este equipo.
+Remover o Firefox e esses dados?	¿Quitar Firefox y esos datos?
+Remover o Sunshine mesmo assim?	¿Quitar Sunshine de todos modos?
+Resumo	Resumen
+Saia da sessão e entre de novo para a extensão aparecer.	Cierra la sesión y vuelve a entrar para que aparezca la extensión.
+Saia da sessão e entre de novo para o ZSH virar o shell padrão.	Cierra la sesión y vuelve a entrar para que ZSH sea el shell predeterminado.
+Saia da sessão e entre de novo para usar o docker sem sudo.	Cierra la sesión y vuelve a entrar para usar docker sin sudo.
+Se rodar, desfaça antes de remover o Sunshine: flatpak run --command=remove-additional-install.sh dev.lizardbyte.app.Sunshine	Si lo ejecutas, deshazlo antes de quitar Sunshine: flatpak run --command=remove-additional-install.sh dev.lizardbyte.app.Sunshine
+Sem permissão de administrador; nada foi alterado.	Sin permiso de administrador; no se cambió nada.
+Serviços do sistema	Servicios del sistema
+Serviços do usuário	Servicios del usuario
+Shell padrão de volta ao bash; os arquivos antigos foram renomeados, não apagados.	El shell predeterminado vuelve a ser bash; los archivos antiguos se renombraron, no se borraron.
+Suas configurações continuam em ~/.claude e ~/.config/Claude.	Tu configuración sigue en ~/.claude y ~/.config/Claude.
+Tema padrão restaurado.	Tema predeterminado restaurado.
+Usando %s	Usando %s
+Usar também datas, moeda e medidas desse idioma?	¿Usar también las fechas, la moneda y las medidas de ese idioma?
+Visual	Apariencia
+Você ativou os controles remotos. Para desfazer antes: flatpak run --command=remove-additional-install.sh dev.lizardbyte.app.Sunshine	Activaste los mandos remotos. Para deshacerlo antes: flatpak run --command=remove-additional-install.sh dev.lizardbyte.app.Sunshine
+Voltar serviços e visual aos padrões do Ubuntu?	¿Restaurar los servicios y la apariencia a los valores predeterminados de Ubuntu?
+WineHQ sem pacotes para %s; usando a versão do Ubuntu.	WineHQ no tiene paquetes para %s; se usa la versión de Ubuntu.
+instalar	instalar
+remover	quitar
+Rode com: sudo bash %s	Ejecuta con: sudo bash %s
+Rode via sudo a partir do seu usuário.	Ejecútalo con sudo desde tu usuario.
+RAM detectada: %s MB	RAM detectada: %s MB
+Perguntas (Enter = não, desliga)	Preguntas (Enter = no, desactivar)
+Usa IMPRESSORA?	¿Usas IMPRESORA?
+Usa BLUETOOTH?	¿Usas BLUETOOTH?
+Usa modem 3G/4G/chip?	¿Usas módem 3G/4G o tarjeta SIM?
+Usa login corporativo (AD/LDAP)?	¿Usas inicio de sesión corporativo (AD/LDAP)?
+Usa agenda/contatos do GNOME (Evolution)?	¿Usas el calendario y los contactos de GNOME (Evolution)?
+Usa a busca de ARQUIVOS no menu (indexador)?	¿Usas la búsqueda de ARCHIVOS en el menú (indexador)?
+Quer manter ícones na área de trabalho?	¿Quieres mantener los iconos en el escritorio?
+Pacotes	Paquetes
+zram (swap comprimida na RAM)	zram (swap comprimida en la RAM)
+Kernel / memória	Kernel / memoria
+mantido: %s	conservado: %s
+Serviços	Servicios
+indexador off	indexador desactivado
+Visual: escuro roxo, Papirus, Inter, dock flutuante	Aspecto: morado oscuro, Papirus, Inter, dock flotante
+Pronto! Reinicie o notebook.	¡Listo! Reinicia el portátil.
+Para religar algo depois: sudo systemctl enable --now <serviço>  (ex.: bluetooth, cups)	Para reactivar algo después: sudo systemctl enable --now <servicio>  (p. ej.: bluetooth, cups)
+[s/N]	[s/N]

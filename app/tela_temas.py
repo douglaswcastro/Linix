@@ -2,10 +2,11 @@
 from gi.repository import GLib, Gtk
 
 from componentes import grade, rolavel, rotulo
-from temas import CONJUNTOS, CORES, MINIATURAS, Aparencia, disponivel, familias, variante
+from idioma import t
+from temas import CONJUNTOS, CORES, MINIATURAS, NOMES, Aparencia, disponivel, familias, variante
 
 AMOSTRAS = ("folder", "user-trash", "utilities-terminal", "text-x-generic")
-TAMANHOS = ((0.9, "Pequeno"), (1.0, "Normal"), (1.15, "Grande"), (1.3, "Muito grande"))
+TAMANHOS = ((0.9, t("Pequeno")), (1.0, t("Normal")), (1.15, t("Grande")), (1.3, t("Muito grande")))
 
 
 def _pintar(widget, cor):
@@ -29,8 +30,8 @@ class TelaTemas(Gtk.Box):
         if not disponivel():
             if not self.get_children():
                 caixa = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin=24)
-                caixa.add(rotulo("Temas", "titulo"))
-                caixa.add(rotulo("Esta tela só funciona no GNOME, o ambiente padrão do Ubuntu.", esmaecido=True))
+                caixa.add(rotulo(t("Temas"), "titulo"))
+                caixa.add(rotulo(t("Esta tela só funciona no GNOME, o ambiente padrão do Ubuntu."), esmaecido=True))
                 self.add(caixa)
                 self.show_all()
             return
@@ -52,28 +53,28 @@ class TelaTemas(Gtk.Box):
         caixa = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin=24)
         topo = Gtk.Box(spacing=8)
         textos = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
-        textos.add(rotulo("Temas", "titulo"))
-        textos.add(rotulo("As mudanças valem na hora, para o sistema todo.", esmaecido=True))
+        textos.add(rotulo(t("Temas"), "titulo"))
+        textos.add(rotulo(t("As mudanças valem na hora, para o sistema todo."), esmaecido=True))
         topo.pack_start(textos, True, True, 0)
-        for texto, funcao in (("Desfazer mudanças", a.desfazer), ("Padrão do Ubuntu", a.restaurar_padrao)):
+        for texto, funcao in ((t("Desfazer mudanças"), a.desfazer), (t("Padrão do Ubuntu"), a.restaurar_padrao)):
             botao = Gtk.Button(label=texto, valign=Gtk.Align.CENTER)
             botao.connect("clicked", lambda *_, f=funcao: f())
             topo.pack_start(botao, False, False, 0)
         caixa.add(topo)
 
-        self._titulo(caixa, "Conjuntos prontos")
+        self._titulo(caixa, t("Conjuntos prontos"))
         conjuntos = grade(4)
         conjuntos.set_min_children_per_line(3)
         for c in CONJUNTOS:
             conjuntos.add(self._cartao_conjunto(c))
         caixa.add(conjuntos)
 
-        self._titulo(caixa, "Modo e cor")
+        self._titulo(caixa, t("Modo e cor"))
         linha = Gtk.Box(spacing=24)
         modos = Gtk.Box()
         modos.get_style_context().add_class("linked")
-        self.claro = Gtk.RadioButton.new_with_label_from_widget(None, "Claro")
-        self.escuro = Gtk.RadioButton.new_with_label_from_widget(self.claro, "Escuro")
+        self.claro = Gtk.RadioButton.new_with_label_from_widget(None, t("Claro"))
+        self.escuro = Gtk.RadioButton.new_with_label_from_widget(self.claro, t("Escuro"))
         for botao in (self.claro, self.escuro):
             botao.set_mode(False)
             modos.add(botao)
@@ -86,7 +87,7 @@ class TelaTemas(Gtk.Box):
             botao = Gtk.RadioButton.new_from_widget(primeiro)
             botao.set_mode(False)
             botao.set_tooltip_text(nome)
-            botao.get_accessible().set_name(f"Cor de destaque: {nome}")
+            botao.get_accessible().set_name(t("Cor de destaque: {nome}", nome=nome))
             botao.get_style_context().add_class("bolinha")
             _pintar(botao, hexadecimal)
             botao.connect("toggled", lambda b, c=cor: b.get_active() and self._mudar(lambda: a.aplicar(cor=c)))
@@ -96,7 +97,7 @@ class TelaTemas(Gtk.Box):
         linha.add(cores)
         caixa.add(linha)
 
-        self._titulo(caixa, "Ícones")
+        self._titulo(caixa, t("Ícones"))
         icones = grade(4)
         icones.set_min_children_per_line(3)
         self.icones, primeiro = {}, None
@@ -113,19 +114,19 @@ class TelaTemas(Gtk.Box):
             icones.add(filho)
         caixa.add(icones)
 
-        self._titulo(caixa, "Janelas, ponteiro e letras")
+        self._titulo(caixa, t("Janelas, ponteiro e letras"))
         tabela = Gtk.Grid(row_spacing=10, column_spacing=16)
         self.janelas = self._lista(familias(a.janelas), lambda n: a.aplicar(janelas=n))
         self.cursor = self._lista(sorted(a.cursores), lambda n: a.interface.set_string("cursor-theme", n))
-        campos = [("Janelas", self.janelas), ("Ponteiro do mouse", self.cursor)]
+        campos = [(t("Janelas"), self.janelas), (t("Ponteiro do mouse"), self.cursor)]
         self.painel = None
         if a.shell and a.shells:
-            self.painel = self._lista(["", *sorted(a.shells)], lambda n: a.shell.set_string("name", n), vazio="Padrão")
-            campos.append(("Barra superior e menus", self.painel))
+            self.painel = self._lista(["", *sorted(a.shells)], lambda n: a.shell.set_string("name", n), vazio=t("Padrão"))
+            campos.append((t("Barra superior e menus"), self.painel))
         elif not a.shell:
-            ativar = Gtk.Button(label="Instalar a extensão que permite mudar")
+            ativar = Gtk.Button(label=t("Instalar a extensão que permite mudar"))
             ativar.connect("clicked", lambda *_: self.instalar("extensoes/temas-do-painel"))
-            campos.append(("Barra superior e menus", ativar))
+            campos.append((t("Barra superior e menus"), ativar))
         self.fonte = self._fonte("font-name")
         self.fonte_mono = self._fonte("monospace-font-name")
         self.tamanho = Gtk.ComboBoxText()
@@ -134,8 +135,8 @@ class TelaTemas(Gtk.Box):
             self.tamanho.append(str(valor), nome)
         self.tamanho.connect("changed", lambda c: c.get_active_id() and self._mudar(
             lambda: a.interface.set_double("text-scaling-factor", float(c.get_active_id()))))
-        campos += [("Letra da interface", self.fonte), ("Letra do terminal", self.fonte_mono),
-                   ("Tamanho do texto", self.tamanho)]
+        campos += [(t("Letra da interface"), self.fonte), (t("Letra do terminal"), self.fonte_mono),
+                   (t("Tamanho do texto"), self.tamanho)]
         for n, (nome, campo) in enumerate(campos):
             etiqueta = rotulo(nome)
             etiqueta.set_mnemonic_widget(campo)
@@ -143,12 +144,12 @@ class TelaTemas(Gtk.Box):
             tabela.attach(etiqueta, 0, n, 1, 1)
             tabela.attach(campo, 1, n, 1, 1)
         caixa.add(tabela)
-        nota = rotulo("Os aplicativos mais novos do GNOME não usam o tema de janelas: "
-                      "eles seguem só o modo e a cor de destaque.", esmaecido=True)
+        nota = rotulo(t("Os aplicativos mais novos do GNOME não usam o tema de janelas: "
+                        "eles seguem só o modo e a cor de destaque."), esmaecido=True)
         nota.set_line_wrap(True)
         caixa.add(nota)
 
-        mais = Gtk.Button(label="Baixar mais temas e ícones", halign=Gtk.Align.START, margin_top=8)
+        mais = Gtk.Button(label=t("Baixar mais temas e ícones"), halign=Gtk.Align.START, margin_top=8)
         mais.connect("clicked", lambda *_: self.abrir_aparencia())
         caixa.add(mais)
         self.pack_start(rolavel(caixa), True, True, 0)
@@ -172,8 +173,8 @@ class TelaTemas(Gtk.Box):
             _pintar(widget, tom)
         miniatura.pack_start(faixa, False, False, 0)
         textos = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=1)
-        textos.add(rotulo(nome, "nome"))
-        textos.add(rotulo("Clique para instalar" if falta else descricao, "miudo", esmaecido=True))
+        textos.add(rotulo(NOMES.get(nome, nome), "nome"))
+        textos.add(rotulo(t("Clique para instalar") if falta else descricao, "miudo", esmaecido=True))
         caixa = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
         caixa.pack_start(miniatura, False, False, 0)
         caixa.add(textos)
