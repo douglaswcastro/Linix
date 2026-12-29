@@ -54,6 +54,8 @@ ORIGENS = {
     "escritorio/thunderbird": ("flathub", "org.mozilla.Thunderbird"),
     "internet/chrome": ("flathub", "com.google.Chrome"),
     "internet/qbittorrent": ("flathub", "org.qbittorrent.qBittorrent"),
+    "jogos/ea-app": ("simples", "ea"),
+    "jogos/epic-games": ("simples", "epicgames"),
     "jogos/mangohud": ("flathub", "io.github.benjamimgois.goverlay"),
     "jogos/steam": ("flathub", "com.valvesoftware.Steam"),
     "jogos/wine": ("flathub", "org.winehq.Wine"),

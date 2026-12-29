@@ -2,11 +2,14 @@
 
 Nada é instalado: os testes trocam sudo e afins por versões falsas."""
 import os
+import pty
 import re
+import signal
 import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -70,6 +73,14 @@ class TestCatalogo(unittest.TestCase):
         vlc.instalado = basico.instalado = True
         self.assertEqual(pendentes([vlc], "instalar"), [])
         self.assertEqual(pendentes([vlc, basico], "remover"), [vlc])
+
+    def test_perfil_jogos_na_ordem(self):
+        itens, desconhecidos = self.c.ler_lista(RAIZ / "perfis/jogos.txt")
+        self.assertEqual(desconhecidos, [])
+        self.assertEqual([i.id.split("/")[1] for i in itens], ["steam", "protonup", "heroic", "epic-games", "wine",
+                                                              "mangohud", "gamemode", "discord", "ea-app"])
+        for ident in ("jogos/epic-games", "jogos/ea-app"):
+            self.assertGreater(self.c.itens[ident].tamanho, 0, ident)
 
     def test_perfil_ida_e_volta(self):
         itens = [self.c.achar("vlc"), self.c.achar("steam")]
@@ -286,6 +297,248 @@ class TestVersao(unittest.TestCase):
         self.assertEqual(self.proxima("v2.3.1", "feat!: y"), "3.0.0")
         self.assertEqual(self.proxima("v2.3.1", "feat: y", arquivo="4.0.0"), "4.0.0")
         self.assertEqual(self.proxima("v2.10.0", "x", arquivo="2.9.0"), "2.10.1")
+
+
+def criar_falsos(pasta, falsos):
+    pasta.mkdir()
+    for nome, corpo in falsos.items():
+        (pasta / nome).write_text(f"#!/bin/bash\n{corpo}\n")
+        (pasta / nome).chmod(0o755)
+
+
+ASSINANTE_ANTIGO = "/C=US/L=Redwood City/O=Electronic Arts, Inc./OU=EAC/CN=Electronic Arts, Inc."
+ASSINANTE_NOVO = r"CN=Electronic Arts\, Inc.,OU=EAC,O=Electronic Arts\, Inc.,L=Redwood City,C=US"
+
+
+class ComFalsos(unittest.TestCase):
+    """HOME temporário e comandos falsos: nada é instalado nem baixado."""
+
+    FALSOS = {
+        "sudo": 'echo "$*" >> "$REGISTRO"',
+        "curl": 'while [ "$1" != -o ]; do shift; done; cp "${BAIXADO:-/dev/null}" "$2"',
+    }
+
+    def setUp(self):
+        pasta = tempfile.TemporaryDirectory()
+        self.addCleanup(pasta.cleanup)
+        self.d = Path(pasta.name)
+        self.casa = self.d / "casa"
+        self.casa.mkdir()
+        (self.d / "tmp").mkdir()
+        (self.d / "log").touch()
+        criar_falsos(self.d / "bin", self.FALSOS)
+        self.env = {**os.environ, "PATH": f"{self.d}/bin:{os.environ['PATH']}", "HOME": str(self.casa),
+                    "LINIX_RAIZ": str(RAIZ), "LINIX_TMP": str(self.d / "tmp"), "REGISTRO": str(self.d / "log"),
+                    "LINIX_SIM": "1", "DISPLAY": ":99"}
+
+    def item(self, acao, item, stdin=subprocess.DEVNULL, **env):
+        return subprocess.run(["bash", str(RAIZ / "lib/item.sh"), acao, str(RAIZ / f"scripts/{item}.sh")],
+                              capture_output=True, text=True, stdin=stdin, timeout=60, env={**self.env, **env})
+
+    def log(self):
+        return (self.d / "log").read_text()
+
+
+class TestEpic(ComFalsos):
+    def pacote(self, nome, arquitetura="amd64"):
+        raiz = self.d / nome
+        (raiz / "DEBIAN").mkdir(parents=True)
+        (raiz / "DEBIAN/control").write_text(f"Package: {nome}\nVersion: 1\nArchitecture: {arquitetura}\n"
+                                             "Maintainer: t <t@t>\nDescription: t\n")
+        subprocess.run(["dpkg-deb", "--build", str(raiz), f"{raiz}.deb"], check=True, capture_output=True)
+        return f"{raiz}.deb"
+
+    def test_instala_o_pacote_certo(self):
+        r = self.item("instalar", "jogos/epic-games", BAIXADO=self.pacote("epic-games-launcher"))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn(f"install -y {self.d}/tmp/epic-games.deb", self.log())
+
+    def test_pacote_de_outra_arquitetura_nao_chega_no_apt(self):
+        r = self.item("instalar", "jogos/epic-games", BAIXADO=self.pacote("epic-games-launcher", "arm64"))
+        self.assertNotEqual(r.returncode, 0)
+        self.assertEqual(self.log(), "")
+
+    def test_pacote_com_outro_nome_nao_chega_no_apt(self):
+        r = self.item("instalar", "jogos/epic-games", BAIXADO=self.pacote("outra-coisa"))
+        self.assertNotEqual(r.returncode, 0)
+        self.assertEqual(self.log(), "")
+
+
+class TestEaApp(ComFalsos):
+    FALSOS = {
+        **ComFalsos.FALSOS,
+        "dpkg": "echo amd64",
+        "notify-send": 'echo "notify-send $*" >> "$REGISTRO"',
+        "osslsigncode": """printf "Signer's certificate:\\n\\tSigner #0:\\n\\t\\tSubject: %s\\n" "$ASSINANTE"
+            exit "${ASSINATURA:-0}"
+            """,
+        # Faz o papel do instalador: cria o EA app no prefixo recebido.
+        "flatpak": """[ "$1" != info ] || exit "${SEM_BOTTLES:-0}"
+            [ "$1" = run ] || exit 0
+            echo "flatpak $*" >> "$REGISTRO"
+            for a; do case $a in --env=WINEPREFIX=*) p=${a#*WINEPREFIX=} ;; esac; done
+            case "$*" in *EAX_LAUNCH_CLIENT=0) ;; *) exit 0 ;; esac
+            d="$p/drive_c/Program Files/Electronic Arts/EA Desktop/EA Desktop"
+            mkdir -p "$d"; touch "$d/EALauncher.exe"
+            if [ -n "${DEMORAR:-}" ]; then sleep "$DEMORAR"; fi
+            exit "${CODIGO:-0}"
+            """,
+    }
+
+    def setUp(self):
+        super().setUp()
+        self.env["ASSINANTE"] = ASSINANTE_NOVO
+        self.prefixo = self.casa / "Games/umu/linix-ea-app"
+        self.atalho = self.casa / ".local/share/applications/linix-ea-app.desktop"
+        self.abrir = self.casa / ".local/share/linix/ea-app"
+
+    def instalar(self, **env):
+        return self.item("instalar", "jogos/ea-app", **env)
+
+    def sobras(self):
+        return list(self.casa.glob("Games/umu/*.exe"))
+
+    def test_sucesso_cria_atalho_e_wrapper(self):
+        for assinante, codigo in ((ASSINANTE_NOVO, "0"), (ASSINANTE_ANTIGO, "3")):
+            with self.subTest(codigo=codigo):
+                r = self.instalar(ASSINANTE=assinante, CODIGO=codigo)
+                self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+                self.assertIn(f'Exec="{self.abrir}"', self.atalho.read_text())
+                self.assertTrue(os.access(self.abrir, os.X_OK))
+                self.assertEqual(self.sobras(), [])
+        verificar = Catalogo().itens["jogos/ea-app"].meta["verificar"]
+        self.assertEqual(subprocess.run(["bash", "-c", verificar], env=self.env).returncode, 0)
+
+    def test_sem_o_bottles_continua_instalado_e_removivel(self):
+        self.assertEqual(self.instalar().returncode, 0)
+        catalogo = Catalogo()
+        ea = catalogo.itens["jogos/ea-app"]
+        with mock.patch.dict(os.environ, {**self.env, "SEM_BOTTLES": "1"}):
+            instalado = subprocess.run(["bash", "-c", ea.meta["verificar"]]).returncode == 0
+        catalogo.aplicar_estado({ea.id: instalado})
+        self.assertEqual(pendentes([ea], "remover"), [ea])
+        r = self.item("remover", "jogos/ea-app", SEM_BOTTLES="1")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertFalse(self.atalho.exists())
+        self.assertTrue(self.prefixo.is_dir())
+        self.assertIn(f'rm -rf "{self.prefixo}"', r.stdout)
+
+    def test_wrapper_diz_o_que_fazer(self):
+        self.assertEqual(self.instalar().returncode, 0)
+        for env, orientacao in (({"SEM_BOTTLES": "1"}, "Instale o Bottles pelo Linix"),
+                                ({}, "Remova o EA app pelo Linix e instale de novo")):
+            with self.subTest(orientacao):
+                if not env:
+                    next(self.prefixo.rglob("EALauncher.exe")).unlink()
+                (self.d / "log").write_text("")
+                r = subprocess.run([str(self.abrir)], env={**self.env, **env}, capture_output=True, text=True)
+                self.assertEqual(r.returncode, 1)
+                self.assertIn(orientacao, r.stderr)
+                self.assertIn(orientacao, self.log())
+                self.assertNotIn("flatpak run", self.log())
+
+    def test_demora_demais_tem_mensagem_propria(self):
+        r = self.instalar(CODIGO="124")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("demorou demais (limite de 30 minutos)", r.stderr)
+        self.assertFalse(self.prefixo.exists())
+
+    def test_variaveis_do_ambiente_nao_mandam_no_trap(self):
+        alheio = self.d / "alheio"
+        alheio.touch()
+        self.prefixo.mkdir(parents=True)
+        self.assertNotEqual(self.instalar(CODIGO="1", EA_PREFIXO_NOVO="1", EA_EXE=str(alheio)).returncode, 0)
+        self.assertTrue(alheio.exists())
+        self.assertTrue(self.prefixo.is_dir())
+
+    def test_assinatura_errada_nao_executa(self):
+        for env in ({"ASSINATURA": "1"}, {"ASSINANTE": "/C=US/O=Outra Empresa/CN=Electronic Arts, Inc."},
+                    {"ASSINANTE": r"CN=x\,O=Electronic Arts\, Inc.\,y,O=Outra,C=US"}):
+            with self.subTest(env):
+                self.assertNotEqual(self.instalar(**env).returncode, 0)
+                self.assertNotIn("flatpak run", self.log())
+                self.assertFalse(self.prefixo.exists())
+
+    def test_sem_tela_falha_cedo(self):
+        self.assertNotEqual(self.instalar(DISPLAY="").returncode, 0)
+        self.assertEqual(self.log(), "")
+
+    def test_falha_apaga_so_o_prefixo_novo(self):
+        self.assertNotEqual(self.instalar(CODIGO="1").returncode, 0)
+        self.assertFalse(self.prefixo.exists())
+        self.assertFalse(self.atalho.exists())
+        self.assertEqual(self.sobras(), [])
+        (self.prefixo / "jogo").mkdir(parents=True)
+        self.assertNotEqual(self.instalar(CODIGO="1").returncode, 0)
+        self.assertTrue((self.prefixo / "jogo").is_dir())
+        self.assertFalse(self.atalho.exists())
+
+    def test_cancelamento_apaga_o_prefixo_novo(self):
+        for sinal in (signal.SIGINT, signal.SIGTERM):
+            with self.subTest(sinal.name):
+                processo = subprocess.Popen(
+                    ["bash", str(RAIZ / "lib/item.sh"), "instalar", str(RAIZ / "scripts/jogos/ea-app.sh")],
+                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True,
+                    env={**self.env, "DEMORAR": "30"})
+                limite = time.monotonic() + 20
+                while not list(self.prefixo.glob("drive_c/*/*/*/*/EALauncher.exe")):
+                    self.assertLess(time.monotonic(), limite)
+                    time.sleep(0.05)
+                os.killpg(processo.pid, sinal)  # como o Ctrl+C do terminal, que alcança o grupo todo
+                self.assertNotEqual(processo.wait(timeout=20), 0)
+                self.assertFalse(self.prefixo.exists())
+                self.assertFalse(self.atalho.exists())
+                self.assertEqual(self.sobras(), [])
+
+    def remover(self, resposta=None, **env):
+        """Instala e remove; com resposta, ela é digitada num terminal de verdade."""
+        self.assertEqual(self.instalar().returncode, 0)
+        if resposta is None:
+            r = self.item("remover", "jogos/ea-app", **env)
+        else:
+            mestre, escravo = pty.openpty()
+            try:
+                os.write(mestre, f"{resposta}\n".encode())
+                r = self.item("remover", "jogos/ea-app", stdin=escravo, **env)
+            finally:
+                os.close(mestre)
+                os.close(escravo)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertFalse(self.atalho.exists() or self.abrir.exists())
+        return self.prefixo.exists()
+
+    def test_remover_preserva_os_jogos_sem_resposta_explicita(self):
+        self.assertTrue(self.remover(LINIX_SIM="1"))
+        self.assertTrue(self.remover("s", LINIX_SIM="1"))
+        self.assertTrue(self.remover(LINIX_SIM="0"))  # sem terminal
+        (self.d / "resposta").write_text("s\n")
+        with open(self.d / "resposta") as arquivo:  # entrada que não é um terminal
+            self.assertEqual(self.item("remover", "jogos/ea-app", stdin=arquivo, LINIX_SIM="0").returncode, 0)
+        self.assertTrue(self.prefixo.exists())
+        self.assertTrue(self.remover("n", LINIX_SIM="0"))
+        self.assertTrue(self.remover("", LINIX_SIM="0"))
+
+    def test_remover_apaga_so_o_prefixo_quando_pedem(self):
+        vizinho = self.casa / "Games/umu/outro-jogo"
+        vizinho.mkdir(parents=True)
+        self.assertFalse(self.remover("s", LINIX_SIM="0"))
+        self.assertTrue(vizinho.is_dir())
+
+    def test_wrapper_escolhe_a_maior_versao(self):
+        self.assertEqual(self.instalar().returncode, 0)
+        programa = self.prefixo / "drive_c/Program Files/Electronic Arts/EA Desktop"
+        for versao in ("13.9.0", "13.100.0", "13.20.0"):
+            (programa / versao / "EA Desktop").mkdir(parents=True)
+            (programa / versao / "EA Desktop/EALauncher.exe").touch()
+        subprocess.run([str(self.abrir)], env=self.env, check=True)
+        self.assertIn("/13.100.0/EA Desktop/EALauncher.exe", self.log().splitlines()[-1])
+
+    def test_falha_na_fila_nao_impede_o_proximo(self):
+        r = subprocess.run(["bash", str(RAIZ / "lib/fila.sh"), "instalar", "jogos/ea-app", "multimidia/vlc"],
+                           capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=60,
+                           env={**self.env, "CODIGO": "1"})
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("install -y vlc", self.log())
 
 
 class TestFila(unittest.TestCase):
